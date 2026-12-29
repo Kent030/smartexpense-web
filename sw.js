@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v19.1';
+const CACHE_NAME = 'smartexpense-ios-pwa-v19.2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-512.png', './favicon.png'];
 
 self.addEventListener('install', event => {
