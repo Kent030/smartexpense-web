@@ -99,13 +99,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
     }
     html {
-      margin: 0; padding: 0; width: 100%; height: 100%;
+      margin: 0; padding: 0; width: 100%;
+      height: 100vh; height: 100dvh;
       overflow: hidden; overscroll-behavior: none;
       background: var(--bg);
     }
     body {
-      position: fixed; inset: 0;
-      margin: 0; padding: 0; width: 100%; height: 100%;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      margin: 0; padding: 0; width: 100%;
       background: var(--bg); color: var(--text);
       display: flex; flex-direction: column;
       overflow: hidden; overscroll-behavior: none;
@@ -166,7 +167,7 @@
       flex: 1 1 auto; min-height: 0; width: 100%;
       overflow-y: auto; overflow-x: hidden;
       -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-      padding: 12px max(14px, calc((100% - 680px) / 2)) 38px;
+      padding: 12px max(14px, calc((100% - 680px) / 2)) 44px;
     }
     .tab-pane { display: none; animation: fadeIn 0.18s ease; }
     .tab-pane.active { display: block; }
@@ -446,7 +447,7 @@
       backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-top: 0.5px solid var(--sep);
-      padding: 6px 6px calc(6px + var(--safe-bottom));
+      padding: 6px 6px max(10px, calc(var(--safe-bottom) - 12px));
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
     }
     .tab-btn {
@@ -1502,7 +1503,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.2</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.3</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1531,7 +1532,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.2 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.3 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1927,10 +1928,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.2</span>
+              <span class="badge blue" id="appVersionBadge">v19.3</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.2</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.3</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -8523,7 +8524,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.2';
+    const APP_VERSION = 'v19.3';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
