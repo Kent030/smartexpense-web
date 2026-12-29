@@ -15,6 +15,32 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script>
+    (function () {
+      function syncAppViewportHeight() {
+        var isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isStandalone && isIOS) {
+          var isLandscape = window.innerWidth > window.innerHeight;
+          var physH = isLandscape
+            ? Math.min(window.screen.width, window.screen.height)
+            : Math.max(window.screen.width, window.screen.height);
+          var targetH = Math.max(window.innerHeight || 0, physH || 0);
+          if (targetH > 0) {
+            document.documentElement.style.setProperty('--app-h', targetH + 'px');
+            return;
+          }
+        }
+        document.documentElement.style.setProperty('--app-h', '100dvh');
+      }
+      window.__syncAppViewportHeight = syncAppViewportHeight;
+      syncAppViewportHeight();
+      window.addEventListener('resize', syncAppViewportHeight);
+      window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
+    })();
+  </script>
   <style>
     :root, [data-theme="dark"] {
       --bg: #0B0E14;
@@ -54,6 +80,7 @@
       --radius: 18px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --app-h: 100dvh;
     }
 
     [data-theme="light"] {
@@ -100,13 +127,14 @@
     }
     html {
       margin: 0; padding: 0; width: 100%;
-      height: 100vh; height: 100dvh;
+      height: var(--app-h); min-height: var(--app-h);
       overflow: hidden; overscroll-behavior: none;
       background: var(--bg);
     }
     body {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      position: relative;
       margin: 0; padding: 0; width: 100%;
+      height: var(--app-h); min-height: var(--app-h);
       background: var(--bg); color: var(--text);
       display: flex; flex-direction: column;
       overflow: hidden; overscroll-behavior: none;
@@ -447,7 +475,7 @@
       backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-top: 0.5px solid var(--sep);
-      padding: 6px 6px max(10px, calc(var(--safe-bottom) - 12px));
+      padding: 6px 6px max(12px, calc(var(--safe-bottom) - 12px));
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
     }
     .tab-btn {
@@ -468,7 +496,7 @@
     .fab-btn:active { transform: scale(0.92); }
 
     /* Sheets */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; height: var(--app-h); background: rgba(0, 0, 0, 0.58); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .sheet {
       background: var(--bg-elev); width: 100%; max-width: 680px; max-height: 94vh;
@@ -1110,7 +1138,7 @@
 
     /* Fullscreen 4-Digit PIN Lock Overlay */
     #pinLockOverlay {
-      position: fixed; inset: 0; z-index: 9999;
+      position: fixed; top: 0; left: 0; right: 0; height: var(--app-h); z-index: 9999;
       background: var(--bg); backdrop-filter: blur(20px);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px 20px calc(24px + var(--safe-bottom));
@@ -1503,7 +1531,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.3</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.4</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1532,7 +1560,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.3 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.4 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1928,10 +1956,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.3</span>
+              <span class="badge blue" id="appVersionBadge">v19.4</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.3</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.4</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -8524,7 +8552,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.3';
+    const APP_VERSION = 'v19.4';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -8685,11 +8713,17 @@ ${result.info.notes || ''}
       checkForAppUpdate(false);
     });
     document.addEventListener('focusout', () => {
-      setTimeout(() => { try { window.scrollTo(0, 0); } catch {} }, 80);
+      const snap = () => {
+        try { window.scrollTo(0, 0); } catch {}
+        if (window.__syncAppViewportHeight) window.__syncAppViewportHeight();
+      };
+      setTimeout(snap, 60);
+      setTimeout(snap, 260);
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         try { window.scrollTo(0, 0); } catch {}
+        if (window.__syncAppViewportHeight) window.__syncAppViewportHeight();
         if (Date.now() - lastOtaCheckAt > 180000) checkForAppUpdate(false);
       }
     });
