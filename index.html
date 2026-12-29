@@ -613,6 +613,124 @@
       border: 1px dashed var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700;
     }
 
+    /* ==================== v16 MOZE-STYLE MORE MENU ==================== */
+    .more-group { margin-bottom: 18px; }
+    .more-group-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px 8px; font-size: 13px; font-weight: 700; color: var(--text-sec);
+      letter-spacing: 0.2px;
+    }
+    .more-group-head-left { display: inline-flex; align-items: center; gap: 7px; }
+    .more-list {
+      background: var(--bg-elev); border-radius: 16px; border: 0.5px solid var(--sep);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .more-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 15px; background: transparent; border: none; color: var(--text);
+      text-align: left; cursor: pointer; font-family: inherit;
+      border-bottom: 0.5px solid var(--sep); transition: background 0.14s ease;
+    }
+    .more-row:last-child { border-bottom: none; }
+    .more-row:active { background: var(--bg-sub); }
+    .more-row-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .more-row-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0; background: var(--bg-sub);
+    }
+    .more-row-title { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .more-row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13px; color: var(--text-sec); font-weight: 600; }
+    .more-row-val.accent { color: var(--accent); }
+    .more-row-val.green { color: var(--income); }
+    .more-row-val.red { color: var(--expense); }
+    .more-row-val.amber { color: var(--amber); }
+    .more-chev { color: var(--text-muted); font-size: 17px; font-weight: 500; line-height: 1; }
+
+    /* iOS Toggle Switch inside MOZE Menu */
+    .ios-switch {
+      position: relative; width: 46px; height: 27px; border-radius: 999px;
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      transition: background 0.2s ease, border-color 0.2s ease; flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 21px; height: 21px; border-radius: 50%; background: #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28); transition: transform 0.2s ease;
+    }
+    .ios-switch.on { background: #38BDF8; border-color: #38BDF8; }
+    .ios-switch.on::after { transform: translateX(19px); }
+
+    /* More Sub-Panel Navigation Bar */
+    .more-sub-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg-elev); border: 0.5px solid var(--sep); border-radius: 14px;
+      padding: 9px 12px; margin-bottom: 12px;
+      position: sticky; top: 64px; z-index: 20; backdrop-filter: blur(14px);
+    }
+    .more-back-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: none; background: var(--accent-soft); color: var(--accent);
+      padding: 6px 11px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .more-back-btn:active { opacity: 0.78; }
+    .more-sub-title { font-size: 14px; font-weight: 800; color: var(--text); }
+
+    /* ==================== v16 MONEYBOOK VISUAL BUDGET CARDS ==================== */
+    .mb-budget-card {
+      background: var(--bg-sub); border: 0.5px solid var(--sep);
+      border-radius: 16px; padding: 12px 13px; margin-bottom: 10px;
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mb-budget-card:active { transform: scale(0.985); }
+    .mb-budget-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .mb-budget-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mb-budget-icon {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0;
+    }
+    .mb-budget-name { font-size: 14.5px; font-weight: 800; }
+    .mb-budget-spent { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mb-budget-track { height: 8px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; margin-bottom: 7px; }
+    .mb-budget-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .mb-budget-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: var(--text-sec); font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== v16 CREDIT CARD REWARD CAP METER ==================== */
+    .reward-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 11px;
+      background: var(--bg-sub); border: 0.5px solid var(--sep);
+    }
+    .reward-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; margin-bottom: 5px; font-variant-numeric: tabular-nums;
+    }
+    .reward-track { height: 6px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; }
+    .reward-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* ==================== v16 DEBTS & CARRIER BARCODE ==================== */
+    .debt-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-bottom: 0.5px solid var(--sep);
+    }
+    .debt-row:last-child { border-bottom: none; }
+    .debt-avatar {
+      width: 36px; height: 36px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; flex-shrink: 0;
+    }
+    .carrier-barcode-card {
+      background: #FFFFFF; color: #111827; border-radius: 16px;
+      padding: 18px 14px 14px; text-align: center; margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .carrier-code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px; font-weight: 800; letter-spacing: 3px; margin-top: 8px; color: #111827;
+    }
+
     .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .subcat-strip::-webkit-scrollbar { display: none; }
     .subcat-pill {
@@ -764,7 +882,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <h1 class="topbar-title" id="headerTitle">明細</h1>
-      <div class="topbar-sub" id="headerSub">MOZE 風格 · 麻布同步 · 統一ETF</div>
+      <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
     </div>
     <div class="topbar-actions">
       <button class="cloud-pill" id="cloudPill" onclick="onCloudPillClick()">
@@ -858,13 +976,13 @@
         <button class="quick-chip" onclick="quickPreset('飲食','午餐')">🍱 記午餐</button>
         <button class="quick-chip" onclick="quickPreset('飲食','手搖飲料')">🧋 記飲料</button>
         <button class="quick-chip" onclick="quickPreset('交通','加油')">⛽ 記加油</button>
-        <button class="quick-chip" onclick="openPayCardModal()">💳 中信轉台新繳卡費</button>
+        <button class="quick-chip" onclick="openPayCardModal()">💳 信用卡繳費</button>
         <button class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
         <button class="quick-chip" onclick="openRecurringModal()">🔁 固定扣款</button>
       </div>
 
       <div class="search-bar">
-        <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、中信/台新..." oninput="renderLedger()" />
+        <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
       </div>
       <div class="chips" id="ledgerFilterChips"></div>
       <div id="ledgerContainer"></div>
@@ -874,7 +992,7 @@
     <section id="tab-accounts" class="tab-pane">
       <div class="seg">
         <button class="seg-btn active" id="accSegBank" onclick="switchAccSub('bank')">🏦 資產與帳戶</button>
-        <button class="seg-btn" id="accSegEtf" onclick="switchAccSub('etf')">📈 統一證券 ETF</button>
+        <button class="seg-btn" id="accSegEtf" onclick="switchAccSub('etf')">📈 台股 / ETF</button>
       </div>
 
       <!-- Sub 1: Moneybook Asset Dashboard + Banks & Cards -->
@@ -891,7 +1009,7 @@
               <div class="hero-stat-val" id="totalCashBankVal" style="color:#6EE7B7">$0</div>
             </div>
             <div>
-              <div class="hero-stat-label">統一 ETF 市值</div>
+              <div class="hero-stat-label">台股 ETF 淨值</div>
               <div class="hero-stat-val" id="totalEtfValHero" style="color:#93C5FD">$0</div>
             </div>
             <div>
@@ -905,7 +1023,7 @@
         </div>
 
         <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn btn-primary" onclick="openPayCardModal()">💳 中信轉台新繳卡費</button>
+          <button class="btn btn-primary" onclick="openPayCardModal()">💳 信用卡快速繳費</button>
           <button class="btn btn-soft" onclick="openQuickAdd('', 'transfer')">⇄ 一般轉帳</button>
         </div>
         <div id="accountsContainer"></div>
@@ -916,7 +1034,7 @@
         <div class="hero-card etf">
           <div class="hero-top">
             <div>
-              <span class="hero-label" id="etfHeroTitleLabel">統一證券 · 台股 ETF 預估庫存總淨值</span>
+              <span class="hero-label" id="etfHeroTitleLabel">台股 / ETF · 預估庫存總淨值</span>
               <div style="font-size:10px;opacity:0.76;margin-top:2px" id="etfLastUpdateText">尚未刷新報價</div>
             </div>
             <button style="border:none;background:rgba(255,255,255,0.2);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer" id="etfRefreshBtn" onclick="refreshAllEtfPrices(true)">🔄 刷新報價</button>
@@ -939,7 +1057,7 @@
         </div>
 
         <div class="btn-row" style="margin-bottom:12px;">
-          <button class="btn btn-primary" onclick="openEtfModal()">＋ 新增統一 ETF</button>
+          <button class="btn btn-primary" onclick="openEtfModal()">＋ 新增台股 / ETF</button>
           <button class="btn btn-gray" style="flex:0.75" onclick="toggleEtfFeeMode()" id="etfFeeToggleBtn">含稅費估算：開</button>
         </div>
 
@@ -955,44 +1073,88 @@
         <button class="seg-btn" id="repSegExpiry" onclick="switchReportSub('expiry')">⏳ 效期折舊</button>
       </div>
 
-      <!-- Report Sub 1: Analytics (Donut + 6-Month Cashflow Trend) -->
+      <!-- Report Sub 1: Multi-Scope Analytics (Single Month / Yearly / Custom Range / #Tag Project) -->
       <div id="rep-analytics">
+        <div class="chips" style="margin-bottom:10px;">
+          <button type="button" class="chip active" id="repScopeMonth" onclick="setReportScope('month')">📅 單月</button>
+          <button type="button" class="chip" id="repScopeYear" onclick="setReportScope('year')">📆 年度總覽</button>
+          <button type="button" class="chip" id="repScopeCustom" onclick="setReportScope('custom')">🗓️ 自訂區間</button>
+          <button type="button" class="chip" id="repScopeTag" onclick="setReportScope('tag')">🏷️ #標籤專案</button>
+        </div>
+
+        <div id="repYearCtrl" class="card" style="display:none;padding:10px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-sec)">統計年份</span>
+            <div class="month-pill" style="background:var(--bg-sub);color:var(--text);">
+              <button type="button" style="color:var(--text)" onclick="shiftReportYear(-1)">‹</button>
+              <span id="repYearLabel">2026 年</span>
+              <button type="button" style="color:var(--text)" onclick="shiftReportYear(1)">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="repCustomCtrl" class="card" style="display:none;">
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;"><label>起始日期</label><input type="date" id="repStartDate" onchange="renderReports()" /></div>
+            <div class="field" style="margin-bottom:0;"><label>結束日期</label><input type="date" id="repEndDate" onchange="renderReports()" /></div>
+          </div>
+          <div class="chips" style="margin-bottom:0;">
+            <button type="button" class="chip" onclick="applyReportRangePreset(30)">近 30 天</button>
+            <button type="button" class="chip" onclick="applyReportRangePreset(90)">近 90 天</button>
+            <button type="button" class="chip" onclick="applyReportRangePreset('ytd')">今年至今</button>
+          </div>
+        </div>
+
+        <div id="repTagCtrl" class="card" style="display:none;">
+          <div class="card-header"><h2 class="card-title">🏷️ 選擇專案 / #標籤</h2></div>
+          <div class="chips" id="repTagChips" style="margin-bottom:0;"></div>
+        </div>
+
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title" id="repMonthTitle">2026 年 12 月分析</h2>
+            <h2 class="card-title" id="repMonthTitle">2026 年 12 月支出分析</h2>
             <div style="display:flex;gap:6px;">
               <button class="chip" id="repTypeExp" onclick="repChartType='expense';renderReports()" style="padding:4px 10px">支出</button>
               <button class="chip" id="repTypeInc" onclick="repChartType='income';renderReports()" style="padding:4px 10px">收入</button>
             </div>
           </div>
+          <div id="repScopeSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;"></div>
           <div class="donut-wrap" id="donutArea"></div>
           <div id="repCatBars"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="repTagDetailCard" style="display:none;">
+          <div class="card-header"><h2 class="card-title" id="repTagDetailTitle">標籤明細</h2></div>
+          <div id="repTagDetailList"></div>
+        </div>
+
+        <div class="card" id="repTrendCard">
           <div class="card-header">
-            <h2 class="card-title">近 6 個月收支趨勢（MOZE 現金流）</h2>
+            <h2 class="card-title" id="repTrendTitle">近 6 個月收支趨勢</h2>
             <span style="font-size:11px;color:var(--text-sec)">綠收 / 紅支</span>
           </div>
           <div id="trendChartArea"></div>
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">本月財務健康指標</h2></div>
+          <div class="card-header">
+            <h2 class="card-title" id="repHealthTitle">本期財務健康指標</h2>
+            <button type="button" class="mini-btn edit" onclick="exportTransactionsCSV()">📥 匯出 CSV</button>
+          </div>
           <div class="form-grid">
             <div style="background:var(--bg-sub);padding:12px;border-radius:12px;">
               <div style="font-size:11px;color:var(--text-sec)">日均消費</div>
               <div style="font-size:18px;font-weight:800;margin-top:3px" id="repDailyAvg">$0</div>
             </div>
             <div style="background:var(--bg-sub);padding:12px;border-radius:12px;">
-              <div style="font-size:11px;color:var(--text-sec)">本月儲蓄率</div>
+              <div style="font-size:11px;color:var(--text-sec)">本期儲蓄率</div>
               <div style="font-size:18px;font-weight:800;margin-top:3px;color:var(--income)" id="repSaveRate">0%</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Report Sub 2: MOZE Category Budgets -->
+      <!-- Report Sub 2: Moneybook-Style Multi-Budget Cards & Card Reward Caps -->
       <div id="rep-budgets" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -1003,9 +1165,17 @@
         </div>
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">各分類預算（點擊項目即可設定上限）</h2>
+            <h2 class="card-title">📊 分類預算看板</h2>
+            <span style="font-size:11px;color:var(--text-sec)">點擊卡片調整上限</span>
           </div>
           <div id="categoryBudgetsList"></div>
+        </div>
+        <div class="card" id="budgetCardRewardsCard" style="display:none;">
+          <div class="card-header">
+            <h2 class="card-title">🎁 信用卡回饋消費上限</h2>
+            <span class="badge green" id="budgetTotalRewardBadge">預估 +$0</span>
+          </div>
+          <div id="budgetCardRewardsList"></div>
         </div>
       </div>
 
@@ -1034,234 +1204,506 @@
 
     <!-- ==================== TAB 4: TOOLS, RECURRING, CLOUD & CUSTOMIZE ==================== -->
     <section id="tab-tools" class="tab-pane">
-      <div class="seg">
-        <button class="seg-btn active" id="toolSegCloud" onclick="switchToolSub('cloud')">☁️ 雲端/固定</button>
-        <button class="seg-btn" id="toolSegReconcile" onclick="switchToolSub('reconcile')">🔍 帳單抓漏</button>
-        <button class="seg-btn" id="toolSegCompare" onclick="switchToolSub('compare')">⚖️ 比價/分攤</button>
-        <button class="seg-btn" id="toolSegManage" onclick="switchToolSub('manage')">⚙️ 分類/備份</button>
+      <!-- ==================== MOZE-STYLE GROUPED LIST MENU HOME ==================== -->
+      <div id="moreMenuHome">
+        <!-- Group 1: 帳本與系統設定 -->
+        <div class="more-group">
+          <div class="more-group-head">
+            <span class="more-group-head-left">👤 帳本與系統</span>
+            <span class="badge blue" id="moreMenuVerBadge">v16</span>
+          </div>
+          <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('cloud')">
+              <span class="more-row-left">
+                <span class="more-row-icon">☁️</span>
+                <span class="more-row-title">雲端同步</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent" id="moreRowCloudStatus">本機模式</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('ota')">
+              <span class="more-row-left">
+                <span class="more-row-icon">📲</span>
+                <span class="more-row-title">App 版本與一鍵更新</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowOtaStatus">v16 最新</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="togglePrivacyMode()">
+              <span class="more-row-left">
+                <span class="more-row-icon">👁️</span>
+                <span class="more-row-title">金額隱私遮蔽</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch" id="morePrivacySwitch"></span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="toggleTheme()">
+              <span class="more-row-left">
+                <span class="more-row-icon">🌙</span>
+                <span class="more-row-title">深色外觀模式</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch on" id="moreThemeSwitch"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 2: 進階記帳工具 -->
+        <div class="more-group">
+          <div class="more-group-head">
+            <span class="more-group-head-left">✨ 進階記帳工具</span>
+          </div>
+          <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('debts')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🤝</span>
+                <span class="more-row-title">借還款 / 代墊追蹤</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowDebtStatus">尚無欠款</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('recurring')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🔁</span>
+                <span class="more-row-title">固定收支 / 訂閱自動入帳</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowRecurringStatus">0 項</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('compare')">
+              <span class="more-row-left">
+                <span class="more-row-icon">⚖️</span>
+                <span class="more-row-title">單價比價與聚餐分攤</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowCompareStatus">即時匯率</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('receipts')">
+              <span class="more-row-left">
+                <span class="more-row-icon">📷</span>
+                <span class="more-row-title">收據相簿</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowReceiptStatus">0 張</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 3: 電子發票與網銀對帳 -->
+        <div class="more-group">
+          <div class="more-group-head">
+            <span class="more-group-head-left">🧾 電子發票與網銀對帳</span>
+          </div>
+          <div class="more-list">
+            <button type="button" class="more-row" onclick="openCarrierModal()">
+              <span class="more-row-left">
+                <span class="more-row-icon">📱</span>
+                <span class="more-row-title">手機條碼載具</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent" id="moreRowCarrierStatus">點擊設定</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('invoice')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🧾</span>
+                <span class="more-row-title">台灣電子發票 QR 解析</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val">快速帶入</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('reconcile')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🔍</span>
+                <span class="more-row-title">網銀帳單抓漏對帳</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">PDF / CSV</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('dedup')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🧹</span>
+                <span class="more-row-title">重複明細清理 / 撤銷匯入</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val">一鍵整理</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 4: 分類、匯出與備份還原 -->
+        <div class="more-group">
+          <div class="more-group-head">
+            <span class="more-group-head-left">💾 分類與備份還原</span>
+          </div>
+          <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('categories')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🎨</span>
+                <span class="more-row-title">自訂分類與圖示管理</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowCatStatus">126 圖示</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="exportTransactionsCSV()">
+              <span class="more-row-left">
+                <span class="more-row-icon">📊</span>
+                <span class="more-row-title">匯出 CSV 明細報表（Excel）</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent">立即下載</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('backup')">
+              <span class="more-row-left">
+                <span class="more-row-icon">📦</span>
+                <span class="more-row-title">JSON 備份還原與帳戶範本</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowTxCountStatus">0 筆明細</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- Tool Sub 1: App OTA Update + MOZE Recurring Bills + Firebase Cloud Sync -->
-      <div id="tool-cloud">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-            <span class="badge blue" id="appVersionBadge">v15.1</span>
-          </div>
-          <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-            目前版本：<strong>v15.1</strong> · 遠端狀態：尚未檢查<br>
-            <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="otaCheckBtn" onclick="checkAndApplyAppUpdate(true)">🚀 檢查並一鍵更新</button>
-            <button type="button" class="btn btn-soft" style="flex:0.85" onclick="applySafeAppUpdate()">⚡ 強制刷新介面</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">🔁 固定收支／訂閱自動入帳（MOZE 週期帳）</h2>
-            <button class="mini-btn edit" onclick="openRecurringModal()">＋ 新增</button>
-          </div>
-          <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;">
-            設定每月固定扣款（如電信費、Spotify、房租、統一證券定期定額），到期開啟 App 自動入帳不再忘記。
-          </p>
-          <div id="recurringList"></div>
-          <button class="btn btn-soft" style="margin-top:8px;min-height:38px;font-size:13px;" onclick="runDueRecurring(true)">立即檢查本月到期項目</button>
+      <!-- ==================== MORE SUB-VIEW CONTAINER ==================== -->
+      <div id="moreSubViewWrap" style="display:none;">
+        <div class="more-sub-nav">
+          <button type="button" class="more-back-btn" onclick="closeMorePanel()">‹ 更多功能</button>
+          <span class="more-sub-title" id="moreSubTitle">功能詳情</span>
+          <span style="width:42px;"></span>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">☁️ Firebase 雲端即時同步</h2>
-            <span class="badge blue" id="cloudStateBadge">未設定</span>
-          </div>
-          <div class="sync-status-card" id="cloudStatusDetail">尚未綁定 Firebase 專案。</div>
-          <div class="field">
-            <label>1. Firebase Web Config</label>
-            <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
-          </div>
-          <div class="field">
-            <label>2. 帳本同步碼（與 GAS 腳本 SYNC_KEY 一致）</label>
+        <!-- Panel 1: App Version & OTA Update -->
+        <div class="more-panel" id="more-panel-ota" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
+              <span class="badge blue" id="appVersionBadge">v16</span>
+            </div>
+            <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
+              目前版本：<strong>v16</strong> · 遠端狀態：尚未檢查<br>
+              <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
+            </div>
             <div class="btn-row">
-              <input type="text" id="fbSyncKeyInput" placeholder="例：moze-8888" style="flex:2" />
-              <button class="btn btn-gray" style="flex:0.8" onclick="generateSyncKey()">隨機產生</button>
+              <button type="button" class="btn btn-primary" id="otaCheckBtn" onclick="checkAndApplyAppUpdate(true)">🚀 檢查並一鍵更新</button>
+              <button type="button" class="btn btn-soft" style="flex:0.85" onclick="applySafeAppUpdate()">⚡ 強制刷新介面</button>
             </div>
           </div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並啟動同步</button>
-            <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.5;display:none" onclick="disconnectFirebase()">中斷</button>
-          </div>
-          <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
-            <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
-            <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製跨裝置配對碼</button>
-            <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼連線</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tool Sub 2: Bank CSV Diff Reconciler & Duplicate Cleaner -->
-      <div id="tool-reconcile" style="display:none;">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">🧹 帳單匯入異常／重複明細清理</h2>
-            <span class="badge amber" id="dupCountBadge">一鍵處理</span>
-          </div>
-          <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            若先前匯入誤把「結餘／餘額」算成扣款，或出現重複 ×2 明細，可點下方一鍵列出並批次刪除（同步清理雲端，不影響手動記帳與 ETF），再重新用 v12 精準匯入。
-          </p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-soft" style="font-size:13px;" onclick="scanDuplicateTransactions()">🔍 掃描重複明細</button>
-            <button type="button" class="btn btn-danger" style="font-size:13px;" onclick="scanImportedStatementTxs()">↩️ 撤銷匯入的帳單明細</button>
-          </div>
-          <div id="dupScanResultArea" style="margin-top:10px;"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">🔍 網銀帳單抓漏（加密 PDF / CSV）</h2>
-            <span class="badge green">🔒 本機解密</span>
-          </div>
-          <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            支援直接匯入<strong>中信／台新加密 PDF 對帳單</strong>或 <strong>Big5／UTF-8 CSV</strong>，全程於手機／電腦瀏覽器本機解密，密碼與明細絕不上傳；系統自動比對日期（<strong>±7天，專治中信簽帳卡延遲入帳</strong>）與金額，只把真正漏記的項目抓出來。
-          </p>
-          <div class="field"><label>比對目標帳戶</label><select id="csvTargetAccount"></select></div>
-          <div class="field">
-            <label>PDF 密碼（銀行加密 PDF 通常為身分證字號首字大寫；匯入 CSV 免填）</label>
+        <!-- Panel 2: Firebase Cloud Sync -->
+        <div class="more-panel" id="more-panel-cloud" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">☁️ Firebase 雲端即時同步</h2>
+              <span class="badge blue" id="cloudStateBadge">未設定</span>
+            </div>
+            <div class="sync-status-card" id="cloudStatusDetail">尚未綁定 Firebase 專案。</div>
+            <div class="field">
+              <label>1. Firebase Web Config</label>
+              <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
+            </div>
+            <div class="field">
+              <label>2. 帳本同步碼（多裝置／家人朋友可填不同同步碼獨立使用）</label>
+              <div class="btn-row">
+                <input type="text" id="fbSyncKeyInput" placeholder="例：my-ledger-8888" style="flex:2" />
+                <button class="btn btn-gray" style="flex:0.8" onclick="generateSyncKey()">隨機產生</button>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並啟動同步</button>
+              <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.5;display:none" onclick="disconnectFirebase()">中斷</button>
+            </div>
+            <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
+              <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
+              <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
+            </div>
             <div class="btn-row">
-              <input type="password" id="pdfPwdInput" placeholder="選填：輸入 PDF 密碼" autocomplete="off" style="flex:2.2" />
-              <button type="button" class="btn btn-gray" style="flex:0.7;min-height:40px;font-size:12px;" onclick="togglePdfPwdVis()" id="pdfPwdVisBtn">顯示</button>
+              <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製跨裝置配對碼</button>
+              <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼連線</button>
             </div>
           </div>
-          <div class="field">
-            <label>選擇帳單檔案（.pdf / .csv / 網銀匯出 .xls）</label>
-            <input type="file" id="csvFileInput" accept=".pdf,.csv,.xls,application/pdf,text/csv,application/vnd.ms-excel" onchange="handleBankStatementFile()" />
-          </div>
-          <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="handleBankStatementFile()">🔍 開始解析並抓漏比對</button>
-          <div id="csvPreviewArea"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">📋 貼上明細文字抓漏（萬用備援）</h2></div>
-          <p style="font-size:12px;color:var(--text-sec);margin:0 0 8px;line-height:1.5;">
-            若 PDF 動態數字被銀行轉成圖片／防複製向量，可直接從電腦網銀或 Excel 複製明細貼到這裡一樣能自動比對漏記。
-          </p>
-          <textarea id="pasteStatementInput" rows="4" placeholder="貼上從網銀或 Excel 複製的明細列（每行含日期、摘要、金額）..."></textarea>
-          <button type="button" class="btn btn-soft" style="margin-top:8px;" onclick="handlePastedStatementText()">解析貼上的明細並抓漏</button>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">🧾 台灣電子發票 QR 快速解析</h2></div>
-          <div class="btn-row">
-            <input type="text" id="invoiceQrInput" placeholder="貼上左方電子發票 QR 內容..." style="flex:2" />
-            <button class="btn btn-soft" style="flex:1" onclick="parseTaiwanInvoice()">解析帶入</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tool Sub 3: Smart Compare & Group Split -->
-      <div id="tool-compare" style="display:none;">
-        <div id="fxStatusBanner" class="api-status warn">
-          <span id="fxStatusText">匯率狀態：初始化中...</span>
-          <button style="border:none;background:rgba(255,255,255,0.16);color:inherit;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer" onclick="fetchExchangeRates(true)">刷新</button>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">⚖️ 智慧比價（含條碼查詢 API）</h2></div>
-          <div class="btn-row" style="margin-bottom:10px;">
-            <input type="text" id="barcodeInput" placeholder="條碼查詢（例：4710088412133）" style="flex:2" />
-            <button class="btn btn-soft" style="flex:1" onclick="lookupBarcode()">查商品</button>
-          </div>
-          <div id="barcodeResult" style="font-size:12px;color:var(--text-sec);margin-bottom:8px;"></div>
-          <div class="field"><label>品名</label><input type="text" id="cmpName" placeholder="例如：全聯鮮奶 936ml" /></div>
-          <div class="form-grid">
-            <div class="field"><label>售價</label><input type="number" id="cmpPrice" inputmode="decimal" placeholder="89" /></div>
-            <div class="field"><label>幣別</label><select id="cmpCurrency"><option value="TWD">TWD</option><option value="JPY">JPY</option><option value="USD">USD</option><option value="KRW">KRW</option><option value="EUR">EUR</option></select></div>
-          </div>
-          <div class="form-grid">
-            <div class="field"><label>容量/數量</label><input type="number" id="cmpQty" inputmode="decimal" placeholder="936" /></div>
-            <div class="field"><label>單位</label><select id="cmpUnit"><option value="ml">ml</option><option value="g">g</option><option value="入">入/個</option></select></div>
-          </div>
-          <div class="btn-row" style="margin-bottom:10px;">
-            <button class="btn btn-primary" onclick="addCompareItem()">加入比較</button>
-            <button class="btn btn-gray" onclick="clearCompareItems()">清空</button>
-          </div>
-          <div id="compareResultList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">👥 合購分攤與 LINE 收款文案</h2></div>
-          <div class="field"><label>活動名稱</label><input type="text" id="splitTitle" oninput="saveSplitState()" /></div>
-          <div class="member-chips" id="memberChips"></div>
-          <div class="btn-row" style="margin-bottom:10px;">
-            <input type="text" id="newMemberInput" placeholder="新增成員" style="flex:2" />
-            <button class="btn btn-soft" style="flex:1" onclick="addSplitMember()">＋ 成員</button>
-          </div>
-          <div class="form-grid">
-            <div class="field"><label>品項</label><input type="text" id="splitItemName" placeholder="例：烤雞" /></div>
-            <div class="field"><label>金額</label><input type="number" id="splitItemAmount" inputmode="decimal" placeholder="500" /></div>
-          </div>
-          <div class="field"><label>墊付人</label><select id="splitPayer"></select></div>
-          <div class="field"><label>平分成員</label><div id="splitParticipants" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
-          <button class="btn btn-primary" onclick="addSplitExpense()">加入分攤</button>
-          <div id="splitExpenseList" style="margin:10px 0;"></div>
-          <div class="field"><label>收款帳號備註</label><input type="text" id="splitBankNote" placeholder="中信 822-xxxx / LINE Pay" oninput="renderSplit()" /></div>
-          <div class="line-box" id="lineSummaryText"></div>
-          <div class="btn-row">
-            <button class="btn btn-green" onclick="copyLineSummary()">📋 複製文案</button>
-            <button class="btn btn-soft" onclick="recordMySplitShare()">存入記帳</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tool Sub 4: Custom Categories, Receipts & Backup -->
-      <div id="tool-manage" style="display:none;">
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">🏷️ 新增自訂分類／擴充子分類</h2></div>
-          <div class="form-grid">
-            <div class="field"><label>類型</label><select id="newCatType"><option value="expense">支出分類</option><option value="income">收入分類</option></select></div>
-            <div class="field"><label>圖示 Emoji</label><input type="text" id="newCatEmoji" value="🐱" placeholder="點下方選或自訂" oninput="renderEmojiAndColorPickers('mgr')" /></div>
-          </div>
-          <div class="field"><label>分類名稱 *（填既有分類名會自動合併新增子分類）</label><input type="text" id="newCatName" placeholder="例：飲食、愛貓、重機改裝" /></div>
-          <div class="field"><label>子分類（用逗號隔開，選填）</label><input type="text" id="newCatSubs" placeholder="例：飼料, 貓砂, 看醫生" /></div>
-          <div class="emoji-picker-wrap">
-            <div style="font-size:11px;color:var(--text-sec);margin-bottom:5px;font-weight:700;">🎨 常用圖示庫（120+ 精選）</div>
-            <div id="mgrEmojiTabs" class="emoji-cat-tabs"></div>
-            <div id="mgrEmojiGrid" class="emoji-grid"></div>
-          </div>
-          <div class="field">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label style="margin:0;">代表色（24 色精選＋自訂色碼）</label>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);margin:0;cursor:pointer;">
-                <span>自訂</span>
-                <input type="color" id="newCatColor" value="#F43F5E" oninput="syncColorSwatches('mgr', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" />
-              </label>
+        <!-- Panel 3: Debts / Lending & Borrowing Tracker -->
+        <div class="more-panel" id="more-panel-debts" style="display:none;">
+          <div class="hero-card asset" style="margin-bottom:12px;">
+            <div class="hero-top">
+              <span class="hero-label">借還款 / 代墊人頭帳本</span>
+              <span class="badge blue" id="debtActiveCountBadge">0 筆進行中</span>
             </div>
-            <div id="mgrColorPalette" class="color-palette-grid"></div>
+            <div class="hero-stats three" style="margin-top:4px;">
+              <div>
+                <div class="hero-stat-label">別人欠我（待收）</div>
+                <div class="hero-stat-val" id="debtOwedToMeVal" style="color:#6EE7B7">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">我欠別人（待還）</div>
+                <div class="hero-stat-val" id="debtIOweVal" style="color:#FDA4AF">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">淨差額</div>
+                <div class="hero-stat-val" id="debtNetVal">$0</div>
+              </div>
+            </div>
           </div>
-          <button class="btn btn-primary" onclick="addCustomCategory()">新增 / 合併分類</button>
-          <div id="customCatList" style="margin-top:10px;"></div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">＋ 新增借還款 / 代墊紀錄</h2></div>
+            <div class="seg" style="margin-bottom:10px;">
+              <button type="button" class="seg-btn active" id="debtDirLend" onclick="setDebtFormDir('lend')">💰 別人欠我（代墊）</button>
+              <button type="button" class="seg-btn" id="debtDirBorrow" onclick="setDebtFormDir('borrow')">💸 我欠別人（借入）</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>對象姓名 *</label><input type="text" id="debtPersonInput" placeholder="例：阿明、家人" /></div>
+              <div class="field"><label>金額 (TWD) *</label><input type="number" id="debtAmountInput" inputmode="decimal" placeholder="500" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>事由 / 品項</label><input type="text" id="debtTitleInput" placeholder="例：聚餐先刷、代買物品" /></div>
+              <div class="field"><label>發生日期</label><input type="date" id="debtDateInput" /></div>
+            </div>
+            <div class="field">
+              <label>連動帳戶（選「僅記錄追蹤」則不動用帳戶餘額）</label>
+              <select id="debtAccountSelect"></select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addDebtRecord()">新增借還款追蹤</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">對象與明細清單</h2>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="chip active" id="debtTabActive" onclick="setDebtListFilter('active')" style="padding:4px 9px">進行中</button>
+                <button type="button" class="chip" id="debtTabSettled" onclick="setDebtListFilter('settled')" style="padding:4px 9px">已結清</button>
+              </div>
+            </div>
+            <div class="chips" id="debtPersonChips" style="margin-bottom:8px;"></div>
+            <div id="debtListContainer"></div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">📷 收據相簿</h2>
-            <span style="font-size:12px;color:var(--text-sec)" id="receiptCount">0 張</span>
+        <!-- Panel 4: Recurring Bills -->
+        <div class="more-panel" id="more-panel-recurring" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🔁 固定收支／訂閱自動入帳</h2>
+              <button class="mini-btn edit" onclick="openRecurringModal()">＋ 新增</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;">
+              設定每月固定扣款（如電信費、串流訂閱、房租、定期定額），到期開啟 App 自動入帳不再忘記。
+            </p>
+            <div id="recurringList"></div>
+            <button class="btn btn-soft" style="margin-top:8px;min-height:38px;font-size:13px;" onclick="runDueRecurring(true)">立即檢查本月到期項目</button>
           </div>
-          <button class="btn btn-primary" style="margin-bottom:12px;" onclick="document.getElementById('quickCameraInput').click()">拍收據並快速記帳</button>
-          <div id="receiptGallery"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">💾 備份還原與帳戶範本</h2></div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn btn-primary" onclick="exportBackupJSON()">匯出 JSON</button>
-            <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">匯入還原</button>
-            <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
+        <!-- Panel 5: Smart Compare & Group Split -->
+        <div class="more-panel" id="more-panel-compare" style="display:none;">
+          <div id="fxStatusBanner" class="api-status warn">
+            <span id="fxStatusText">匯率狀態：初始化中...</span>
+            <button style="border:none;background:rgba(255,255,255,0.16);color:inherit;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer" onclick="fetchExchangeRates(true)">刷新</button>
           </div>
-          <button class="btn btn-gray" style="margin-bottom:8px;" onclick="applyPersonalBankPreset()">🏦 套用「中信簽帳＋台新簽帳＋台新信用卡」帳戶組</button>
-          <button class="btn btn-danger" onclick="clearAllData()">清空本機明細</button>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">⚖️ 智慧比價（含條碼查詢 API）</h2></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <input type="text" id="barcodeInput" placeholder="條碼查詢（例：4710088412133）" style="flex:2" />
+              <button class="btn btn-soft" style="flex:1" onclick="lookupBarcode()">查商品</button>
+            </div>
+            <div id="barcodeResult" style="font-size:12px;color:var(--text-sec);margin-bottom:8px;"></div>
+            <div class="field"><label>品名</label><input type="text" id="cmpName" placeholder="例如：鮮奶 936ml" /></div>
+            <div class="form-grid">
+              <div class="field"><label>售價</label><input type="number" id="cmpPrice" inputmode="decimal" placeholder="89" /></div>
+              <div class="field"><label>幣別</label><select id="cmpCurrency"><option value="TWD">TWD</option><option value="JPY">JPY</option><option value="USD">USD</option><option value="KRW">KRW</option><option value="EUR">EUR</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>容量/數量</label><input type="number" id="cmpQty" inputmode="decimal" placeholder="936" /></div>
+              <div class="field"><label>單位</label><select id="cmpUnit"><option value="ml">ml</option><option value="g">g</option><option value="入">入/個</option></select></div>
+            </div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button class="btn btn-primary" onclick="addCompareItem()">加入比較</button>
+              <button class="btn btn-gray" onclick="clearCompareItems()">清空</button>
+            </div>
+            <div id="compareResultList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">👥 合購分攤與 LINE 收款文案</h2></div>
+            <div class="field"><label>活動名稱</label><input type="text" id="splitTitle" oninput="saveSplitState()" /></div>
+            <div class="member-chips" id="memberChips"></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <input type="text" id="newMemberInput" placeholder="新增成員" style="flex:2" />
+              <button class="btn btn-soft" style="flex:1" onclick="addSplitMember()">＋ 成員</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>品項</label><input type="text" id="splitItemName" placeholder="例：烤雞" /></div>
+              <div class="field"><label>金額</label><input type="number" id="splitItemAmount" inputmode="decimal" placeholder="500" /></div>
+            </div>
+            <div class="field"><label>墊付人</label><select id="splitPayer"></select></div>
+            <div class="field"><label>平分成員</label><div id="splitParticipants" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+            <button class="btn btn-primary" onclick="addSplitExpense()">加入分攤</button>
+            <div id="splitExpenseList" style="margin:10px 0;"></div>
+            <div class="field"><label>收款帳號備註</label><input type="text" id="splitBankNote" placeholder="銀行代碼-帳號 / LINE Pay" oninput="renderSplit()" /></div>
+            <div class="line-box" id="lineSummaryText"></div>
+            <div class="btn-row">
+              <button class="btn btn-green" onclick="copyLineSummary()">📋 複製文案</button>
+              <button class="btn btn-soft" onclick="recordMySplitShare()">存入記帳</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 6: Bank Statement Diff Reconciler -->
+        <div class="more-panel" id="more-panel-reconcile" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🔍 網銀帳單抓漏（加密 PDF / CSV）</h2>
+              <span class="badge green">🔒 本機解密</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              支援直接匯入銀行<strong>加密 PDF 對帳單</strong>或 <strong>Big5／UTF-8 CSV／.xls</strong>，全程於本機瀏覽器解密，密碼與明細絕不上傳；系統自動比對日期（<strong>±7天，相容簽帳卡延遲入帳</strong>）與金額，只抓出漏記項目。
+            </p>
+            <div class="field"><label>比對目標帳戶</label><select id="csvTargetAccount"></select></div>
+            <div class="field">
+              <label>PDF 密碼（銀行加密 PDF 通常為身分證字號首字大寫；匯入 CSV 免填）</label>
+              <div class="btn-row">
+                <input type="password" id="pdfPwdInput" placeholder="選填：輸入 PDF 密碼" autocomplete="off" style="flex:2.2" />
+                <button type="button" class="btn btn-gray" style="flex:0.7;min-height:40px;font-size:12px;" onclick="togglePdfPwdVis()" id="pdfPwdVisBtn">顯示</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>選擇帳單檔案（.pdf / .csv / 網銀匯出 .xls）</label>
+              <input type="file" id="csvFileInput" accept=".pdf,.csv,.xls,application/pdf,text/csv,application/vnd.ms-excel" onchange="handleBankStatementFile()" />
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="handleBankStatementFile()">🔍 開始解析並抓漏比對</button>
+            <div id="csvPreviewArea"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">📋 貼上明細文字抓漏（萬用備援）</h2></div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 8px;line-height:1.5;">
+              若 PDF 動態數字被銀行轉成防複製向量，可直接從電腦網銀或 Excel 複製明細貼到這裡一樣能自動比對漏記。
+            </p>
+            <textarea id="pasteStatementInput" rows="4" placeholder="貼上從網銀或 Excel 複製的明細列（每行含日期、摘要、金額）..."></textarea>
+            <button type="button" class="btn btn-soft" style="margin-top:8px;" onclick="handlePastedStatementText()">解析貼上的明細並抓漏</button>
+          </div>
+        </div>
+
+        <!-- Panel 7: Duplicate Cleaner / Undo Import -->
+        <div class="more-panel" id="more-panel-dedup" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🧹 帳單匯入異常／重複明細清理</h2>
+              <span class="badge amber" id="dupCountBadge">一鍵處理</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              若匯入帳單出現重複明細或需整批撤銷匯入紀錄，可一鍵掃描並批次刪除（同步清理雲端，不影響手動記帳與 ETF）。
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-soft" style="font-size:13px;" onclick="scanDuplicateTransactions()">🔍 掃描重複明細</button>
+              <button type="button" class="btn btn-danger" style="font-size:13px;" onclick="scanImportedStatementTxs()">↩️ 撤銷匯入的帳單明細</button>
+            </div>
+            <div id="dupScanResultArea" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- Panel 8: Taiwan Invoice QR Parser -->
+        <div class="more-panel" id="more-panel-invoice" style="display:none;">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">🧾 台灣電子發票 QR 快速解析</h2></div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              用手機相機掃描電子發票左方 QR Code 複製內容貼上，系統會自動帶入發票號碼、消費日期與總金額到記一筆。
+            </p>
+            <div class="btn-row">
+              <input type="text" id="invoiceQrInput" placeholder="貼上左方電子發票 QR 內容..." style="flex:2" />
+              <button class="btn btn-soft" style="flex:1" onclick="parseTaiwanInvoice()">解析帶入</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 9: Custom Categories & Icon Library -->
+        <div class="more-panel" id="more-panel-categories" style="display:none;">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">🏷️ 新增自訂分類／擴充子分類</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>類型</label><select id="newCatType"><option value="expense">支出分類</option><option value="income">收入分類</option></select></div>
+              <div class="field"><label>圖示 Emoji</label><input type="text" id="newCatEmoji" value="🐱" placeholder="點下方選或自訂" oninput="renderEmojiAndColorPickers('mgr')" /></div>
+            </div>
+            <div class="field"><label>分類名稱 *（填既有分類名會自動合併新增子分類）</label><input type="text" id="newCatName" placeholder="例：飲食、愛貓、重機改裝" /></div>
+            <div class="field"><label>子分類（用逗號隔開，選填）</label><input type="text" id="newCatSubs" placeholder="例：飼料, 貓砂, 看醫生" /></div>
+            <div class="emoji-picker-wrap">
+              <div style="font-size:11px;color:var(--text-sec);margin-bottom:5px;font-weight:700;">🎨 常用圖示庫（120+ 精選）</div>
+              <div id="mgrEmojiTabs" class="emoji-cat-tabs"></div>
+              <div id="mgrEmojiGrid" class="emoji-grid"></div>
+            </div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label style="margin:0;">代表色（24 色精選＋自訂色碼）</label>
+                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);margin:0;cursor:pointer;">
+                  <span>自訂</span>
+                  <input type="color" id="newCatColor" value="#F43F5E" oninput="syncColorSwatches('mgr', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" />
+                </label>
+              </div>
+              <div id="mgrColorPalette" class="color-palette-grid"></div>
+            </div>
+            <button class="btn btn-primary" onclick="addCustomCategory()">新增 / 合併分類</button>
+            <div id="customCatList" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- Panel 10: Receipts Gallery -->
+        <div class="more-panel" id="more-panel-receipts" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📷 收據相簿</h2>
+              <span style="font-size:12px;color:var(--text-sec)" id="receiptCount">0 張</span>
+            </div>
+            <button class="btn btn-primary" style="margin-bottom:12px;" onclick="document.getElementById('quickCameraInput').click()">拍收據並快速記帳</button>
+            <div id="receiptGallery"></div>
+          </div>
+        </div>
+
+        <!-- Panel 11: Backup, CSV Export & Universal Account Presets -->
+        <div class="more-panel" id="more-panel-backup" style="display:none;">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">📊 匯出報表與 JSON 備份還原</h2></div>
+            <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="exportTransactionsCSV()">📊 匯出 CSV 明細報表（Excel UTF-8 不亂碼）</button>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button class="btn btn-primary" onclick="exportBackupJSON()">💾 匯出完整 JSON 備份</button>
+              <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">📥 匯入還原</button>
+              <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速套用帳戶範本（適合新使用者或家人朋友）</div>
+            <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="applyUniversalBankPreset()">🏦 套用「大眾通用帳戶組」（主力銀行＋信用卡＋現金＋行動支付）</button>
+            <button type="button" class="btn btn-gray" style="margin-bottom:12px;" onclick="applyPersonalBankPreset()">⚡ 套用「雙銀行中轉帳戶組」（中信＋台新＋信用卡）</button>
+            <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ 清空本機明細</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1510,7 +1952,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h2 class="sheet-title">💳 中信轉台新繳卡費（一鍵雙轉）</h2>
+        <h2 class="sheet-title">💳 信用卡快速繳費（支援直繳／中轉）</h2>
         <button class="sheet-close" onclick="closePayCardModal()">×</button>
       </div>
       <p style="font-size:12px;color:var(--text-sec);margin:0 0 12px;line-height:1.5;">
@@ -1521,8 +1963,8 @@
         <div class="field"><label>本期應繳卡費金額 *</label><input type="number" id="pcAmount" inputmode="decimal" placeholder="例如：8500" /></div>
         <div class="field"><label>跨行轉帳手續費</label><input type="number" id="pcFee" inputmode="numeric" value="0" /></div>
       </div>
-      <div class="field"><label>出錢帳戶（中信簽帳）</label><select id="pcSourceAcc"></select></div>
-      <div class="field"><label>中轉扣款帳戶（台新簽帳）</label><select id="pcMidAcc"></select></div>
+      <div class="field"><label>扣款出錢帳戶</label><select id="pcSourceAcc"></select></div>
+      <div class="field"><label>中轉扣款帳戶（直接繳卡費時選同一個即可）</label><select id="pcMidAcc"></select></div>
       <div class="field"><label>繳費目標信用卡</label><select id="pcCardAcc" onchange="updatePayCardHint()"></select></div>
       <div class="field"><label>繳款日期</label><input type="date" id="pcDate" /></div>
       <button class="btn btn-primary" onclick="executePayCardFlow()">確認執行繳卡費</button>
@@ -1627,6 +2069,32 @@
     </div>
   </div>
 
+  <!-- ==================== MOBILE CARRIER BARCODE MODAL ==================== -->
+  <div class="modal-backdrop" id="carrierModal" onclick="if(event.target===this) closeCarrierModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">📱 手機條碼載具</h2>
+        <button type="button" class="sheet-close" onclick="closeCarrierModal()">×</button>
+      </div>
+      <div id="carrierBarcodeDisplay" style="display:none;">
+        <div class="carrier-barcode-card">
+          <div id="carrierSvgWrap"></div>
+          <div class="carrier-code-text" id="carrierCodeLabel">/XXXXXXX</div>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-sec);text-align:center;margin:0 0 12px;">結帳時直接出示上方條碼給店員掃描即可存入載具</p>
+      </div>
+      <div class="field">
+        <label>載具條碼（斜線開頭共 8 碼，例：/AB12345）</label>
+        <input type="text" id="carrierCodeInput" placeholder="/AB12345" maxlength="8" style="text-transform:uppercase;font-family:monospace;font-size:16px;letter-spacing:1.5px;" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="saveCarrierCode()">儲存載具條碼</button>
+        <button type="button" class="btn btn-gray" style="flex:0.5" onclick="clearCarrierCode()">清除</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== ACCOUNT MODAL ==================== -->
   <div class="modal-backdrop" id="accountModal" onclick="if(event.target===this) closeAccountModal()">
     <div class="sheet">
@@ -1663,6 +2131,10 @@
       <div class="form-grid" id="accBillingWrap" style="display:none;">
         <div class="field"><label>每月結帳日 (1~28)</label><input type="number" id="accBillingDay" inputmode="numeric" placeholder="例：15" /></div>
         <div class="field"><label>每月繳款截止日</label><input type="number" id="accDueDay" inputmode="numeric" placeholder="例：2" /></div>
+      </div>
+      <div class="form-grid" id="accCashbackWrap" style="display:none;">
+        <div class="field"><label>🎁 刷卡回饋率 (%)</label><input type="number" id="accCashbackRate" inputmode="decimal" step="0.1" placeholder="例：3" /></div>
+        <div class="field"><label>每月回饋刷卡上限 (TWD)</label><input type="number" id="accCashbackCap" inputmode="numeric" placeholder="例：10000（0=無上限）" /></div>
       </div>
       <div id="accReconcileBox" style="display:none;background:var(--bg-sub);padding:12px;border-radius:14px;margin-bottom:12px;">
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 快速對齊網銀餘額（目前帳面：<span id="accCurrentBalHint">$0</span>）</div>
@@ -1709,6 +2181,7 @@
     const STORE_CUST_CATS = 'smartexpense_moze_v5_custom_cats';
     const STORE_COMPARE   = 'smartexpense_ios_compare_v1';
     const STORE_SPLIT     = 'smartexpense_ios_split_v1';
+    const STORE_DEBTS     = 'smartexpense_v16_debts';
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -1756,6 +2229,14 @@
     let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
+    let debts = [];
+    let debtFormDir = 'lend';
+    let debtListFilter = 'active';
+    let debtPersonFilter = '全部';
+    let activeMorePanel = '';
+    let reportScope = 'month';
+    let reportYear = new Date().getFullYear();
+    let reportSelectedTag = '';
 
     // Cloud Sync State
     let cloudCfg = null;
@@ -1993,12 +2474,29 @@
       ];
     }
 
+    function buildUniversalDefaultAccounts() {
+      return [
+        { id: 'acc_bank1',   name: '主力銀行帳戶',    group: 'bank',    initialBalance: 0, creditLimit: 0, color: '#0D9488' },
+        { id: 'acc_credit',  name: '主力信用卡',      group: 'credit',  initialBalance: 0, creditLimit: 50000, billingDay: 15, dueDay: 2, cashbackRate: 3, cashbackCap: 10000, color: '#E11D48' },
+        { id: 'acc_cash',    name: '現金錢包',        group: 'cash',    initialBalance: 0, creditLimit: 0, color: '#10B981' },
+        { id: 'acc_ewallet', name: '行動支付 / 票證', group: 'ewallet', initialBalance: 0, creditLimit: 0, color: '#2563EB' }
+      ];
+    }
+
+    function applyUniversalBankPreset() {
+      if (!confirm('套用「大眾通用帳戶組（主力銀行、主力信用卡、現金、行動支付）」嗎？（現有明細會保留）')) return;
+      accounts = buildUniversalDefaultAccounts();
+      settings.lastAccountId = 'acc_bank1';
+      saveAllData(true); renderAll();
+      showToast('✅ 已套用大眾通用帳戶組！');
+    }
+
     function applyPersonalBankPreset() {
       if (!confirm('套用「中信簽帳卡、台新簽帳卡、台新信用卡、現金」帳戶組嗎？（現有明細會保留）')) return;
       accounts = buildPersonalDefaultAccounts();
       settings.lastAccountId = 'acc_ctbc';
       saveAllData(true); renderAll();
-      showToast('已套用中信／台新專屬帳戶組！');
+      showToast('✅ 已套用雙銀行中轉帳戶組！');
     }
 
     // ==================== FIREBASE CLOUD SYNC ====================
@@ -2070,6 +2568,7 @@
           if (d.customCats && typeof d.customCats === 'object') customCats = { expense: d.customCats.expense || [], income: d.customCats.income || [] };
           if (Array.isArray(d.compareItems)) { compareItems = d.compareItems; localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems)); }
           if (d.splitState?.members) { splitState = d.splitState; localStorage.setItem(STORE_SPLIT, JSON.stringify(splitState)); }
+          if (Array.isArray(d.debts)) debts = d.debts;
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
@@ -2123,7 +2622,7 @@
       try {
         await getLedgerDocRef().set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, updatedAt: Date.now()
         }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
@@ -2149,7 +2648,7 @@
         const ref = getLedgerDocRef();
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const batch = fbDb.batch();
@@ -2201,6 +2700,7 @@
         localStorage.setItem(STORE_RECURRING, JSON.stringify(recurringRules));
         localStorage.setItem(STORE_CAT_BUDG, JSON.stringify(categoryBudgets));
         localStorage.setItem(STORE_CUST_CATS, JSON.stringify(customCats));
+        localStorage.setItem(STORE_DEBTS, JSON.stringify(debts));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
@@ -2208,7 +2708,7 @@
     function loadAll() {
       try { const st = JSON.parse(localStorage.getItem(STORE_SETTINGS) || 'null'); if (st) settings = { ...settings, ...st }; } catch {}
       applyTheme(settings.theme); applyPrivacyUI();
-      try { const a = JSON.parse(localStorage.getItem(STORE_ACCOUNTS) || 'null'); accounts = (Array.isArray(a) && a.length) ? a : buildPersonalDefaultAccounts(); } catch { accounts = buildPersonalDefaultAccounts(); }
+      try { const a = JSON.parse(localStorage.getItem(STORE_ACCOUNTS) || 'null'); accounts = (Array.isArray(a) && a.length) ? a : buildUniversalDefaultAccounts(); } catch { accounts = buildUniversalDefaultAccounts(); }
       try { const t = localStorage.getItem(STORE_TX); transactions = t ? JSON.parse(t) : []; } catch { transactions = []; }
       try { const e = JSON.parse(localStorage.getItem(STORE_ETF) || 'null'); etfHoldings = Array.isArray(e) ? e : []; } catch { etfHoldings = []; }
       try { etfPrices = JSON.parse(localStorage.getItem(STORE_ETF_PX) || '{}') || {}; } catch { etfPrices = {}; }
@@ -2218,6 +2718,7 @@
       try { const cc = JSON.parse(localStorage.getItem(STORE_CUST_CATS) || 'null'); if (cc) customCats = { expense: cc.expense || [], income: cc.income || [] }; } catch {}
       try { compareItems = JSON.parse(localStorage.getItem(STORE_COMPARE) || '[]'); } catch { compareItems = []; }
       try { const sp = JSON.parse(localStorage.getItem(STORE_SPLIT) || 'null'); if (sp?.members) splitState = sp; } catch {}
+      try { const db = JSON.parse(localStorage.getItem(STORE_DEBTS) || 'null'); debts = Array.isArray(db) ? db : []; } catch { debts = []; }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
       saveLocalOnly();
     }
@@ -2227,10 +2728,12 @@
       document.documentElement.setAttribute('data-theme', theme);
       document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
       document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0B0E14' : '#F2F4F8');
+      const swT = document.getElementById('moreThemeSwitch'); if (swT) swT.classList.toggle('on', theme === 'dark');
     }
     function toggleTheme() { applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); saveAllData(true); }
     function applyPrivacyUI() {
       document.getElementById('privacyToggleBtn').textContent = settings.privacyMode ? '🙈' : '👁️';
+      const swP = document.getElementById('morePrivacySwitch'); if (swP) swP.classList.toggle('on', !!settings.privacyMode);
     }
     function togglePrivacyMode() {
       settings.privacyMode = !settings.privacyMode;
@@ -2240,10 +2743,10 @@
 
     // ==================== NAVIGATION ====================
     const TAB_META = {
-      ledger:   ['明細', 'MOZE 流水與月曆 · 網銀自動收件匣'],
-      accounts: ['資產與帳戶', '麻布資產總覽 · 中信/台新 · 統一ETF'],
-      reports:  ['統計報表', '收支趨勢 · 分類預算 · 效期折舊'],
-      tools:    ['更多工具', '固定扣款 · 雲端同步 · CSV抓漏 · 自訂分類']
+      ledger:   ['明細', '極速流水與月曆 · 網銀自動收件匣'],
+      accounts: ['資產與帳戶', '資產總覽 · 銀行卡片 · 台股 ETF'],
+      reports:  ['統計報表', '多維報表 · 多重預算 · 效期折舊'],
+      tools:    ['更多功能', '雲端同步 · 進階工具 · 備份設定']
     };
     function switchTab(tab) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -2251,6 +2754,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('headerTitle').textContent = TAB_META[tab][0];
       document.getElementById('headerSub').textContent = TAB_META[tab][1];
+      if (tab === 'tools') closeMorePanel(true);
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
     }
@@ -2268,12 +2772,107 @@
       });
       renderReports(); renderCategoryBudgets(); renderExpiry();
     }
-    function switchToolSub(sub) {
-      ['cloud', 'reconcile', 'compare', 'manage'].forEach(k => {
-        document.getElementById('tool-' + k).style.display = k === sub ? 'block' : 'none';
-        document.getElementById('toolSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+    const MORE_PANEL_TITLES = {
+      cloud:      '☁️ 雲端即時同步',
+      ota:        '📲 App 版本與一鍵更新',
+      debts:      '🤝 借還款 / 代墊追蹤',
+      recurring:  '🔁 固定收支與訂閱',
+      compare:    '⚖️ 單價比價與聚餐分攤',
+      reconcile:  '🔍 網銀帳單抓漏對帳',
+      dedup:      '🧹 重複明細清理',
+      invoice:    '🧾 台灣電子發票 QR',
+      categories: '🎨 自訂分類與圖示管理',
+      receipts:   '📷 收據相簿',
+      backup:     '📦 備份還原與帳戶範本'
+    };
+
+    function openMorePanel(panelKey) {
+      activeMorePanel = panelKey;
+      const home = document.getElementById('moreMenuHome');
+      const wrap = document.getElementById('moreSubViewWrap');
+      if (home) home.style.display = 'none';
+      if (wrap) wrap.style.display = 'block';
+      document.querySelectorAll('.more-panel').forEach(p => {
+        p.style.display = (p.id === 'more-panel-' + panelKey) ? 'block' : 'none';
       });
+      const titleEl = document.getElementById('moreSubTitle');
+      if (titleEl) titleEl.textContent = MORE_PANEL_TITLES[panelKey] || '功能詳情';
+      window.scrollTo({ top: 0, behavior: 'instant' });
       renderTools();
+    }
+
+    function closeMorePanel(silent = false) {
+      activeMorePanel = '';
+      const home = document.getElementById('moreMenuHome');
+      const wrap = document.getElementById('moreSubViewWrap');
+      if (home) home.style.display = 'block';
+      if (wrap) wrap.style.display = 'none';
+      if (!silent) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        renderMoreMenuStatuses();
+      }
+    }
+
+    function switchToolSub(sub) {
+      const map = { cloud: 'cloud', reconcile: 'reconcile', compare: 'compare', manage: 'categories' };
+      openMorePanel(map[sub] || sub || 'cloud');
+    }
+
+    function renderMoreMenuStatuses() {
+      const verBadge = document.getElementById('moreMenuVerBadge');
+      if (verBadge) verBadge.textContent = APP_VERSION;
+
+      const cloudEl = document.getElementById('moreRowCloudStatus');
+      if (cloudEl) {
+        if (cloudStatus === 'connected') { cloudEl.textContent = '☁️ 已開啟'; cloudEl.className = 'more-row-val accent'; }
+        else if (cloudStatus === 'syncing') { cloudEl.textContent = '同步中...'; cloudEl.className = 'more-row-val amber'; }
+        else if (cloudStatus === 'error') { cloudEl.textContent = '連線異常'; cloudEl.className = 'more-row-val red'; }
+        else { cloudEl.textContent = '本機模式'; cloudEl.className = 'more-row-val'; }
+      }
+
+      const otaEl = document.getElementById('moreRowOtaStatus');
+      if (otaEl) {
+        if (remoteVersionInfo && remoteVersionInfo.version && remoteVersionInfo.version !== APP_VERSION) {
+          otaEl.textContent = `發現 ${remoteVersionInfo.version}`;
+          otaEl.className = 'more-row-val red';
+        } else {
+          otaEl.textContent = `${APP_VERSION} 最新`;
+          otaEl.className = 'more-row-val green';
+        }
+      }
+
+      const debtEl = document.getElementById('moreRowDebtStatus');
+      if (debtEl) {
+        const activeDebts = debts.filter(d => !d.settled);
+        const owedToMe = activeDebts.filter(d => d.direction === 'lend').reduce((s, d) => s + Number(d.amount || 0), 0);
+        const iOwe = activeDebts.filter(d => d.direction === 'borrow').reduce((s, d) => s + Number(d.amount || 0), 0);
+        if (owedToMe > 0) { debtEl.textContent = `待收 ${fmtMoney(owedToMe)}`; debtEl.className = 'more-row-val green'; }
+        else if (iOwe > 0) { debtEl.textContent = `待還 ${fmtMoney(iOwe)}`; debtEl.className = 'more-row-val red'; }
+        else { debtEl.textContent = '已結清'; debtEl.className = 'more-row-val'; }
+      }
+
+      const recEl = document.getElementById('moreRowRecurringStatus');
+      if (recEl) recEl.textContent = `${recurringRules.length} 項規則`;
+
+      const rcpEl = document.getElementById('moreRowReceiptStatus');
+      if (rcpEl) rcpEl.textContent = `${transactions.filter(t => t.photo).length} 張`;
+
+      const carEl = document.getElementById('moreRowCarrierStatus');
+      if (carEl) carEl.textContent = settings.carrierCode ? settings.carrierCode : '點擊設定';
+
+      const catEl = document.getElementById('moreRowCatStatus');
+      if (catEl) {
+        const custCnt = (customCats.expense?.length || 0) + (customCats.income?.length || 0);
+        catEl.textContent = custCnt > 0 ? `${custCnt} 個自訂` : '126 圖示';
+      }
+
+      const txEl = document.getElementById('moreRowTxCountStatus');
+      if (txEl) txEl.textContent = `${transactions.length} 筆明細`;
+
+      const swP = document.getElementById('morePrivacySwitch');
+      if (swP) swP.classList.toggle('on', !!settings.privacyMode);
+      const swT = document.getElementById('moreThemeSwitch');
+      if (swT) swT.classList.toggle('on', settings.theme === 'dark');
     }
     function quickPreset(catId, subcat) {
       openQuickAdd('', 'expense'); qaCategory = catId; qaSubcat = subcat;
@@ -2747,6 +3346,23 @@
       return Math.round((next - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     }
 
+    function calcCardMonthlyReward(acc, year = viewYear, month = viewMonth) {
+      const rate = Number(acc.cashbackRate || 0);
+      const cap = Number(acc.cashbackCap || 0);
+      const monthSpent = transactions
+        .filter(t => {
+          if (t.type !== 'expense' || t.accountId !== acc.id) return false;
+          const d = parseLocalDate(t.date);
+          return d && d.getFullYear() === year && d.getMonth() === month;
+        })
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const eligible = cap > 0 ? Math.min(monthSpent, cap) : monthSpent;
+      const estReward = rate > 0 ? Math.round((eligible * rate) / 100) : 0;
+      const capPct = cap > 0 ? Math.min(100, Math.round((monthSpent / cap) * 100)) : 0;
+      const remaining = cap > 0 ? Math.max(0, cap - monthSpent) : null;
+      return { rate, cap, monthSpent, eligible, estReward, capPct, remaining };
+    }
+
     function calcCreditCardBreakdown(accId) {
       const totalBal = calcAccountBalance(accId);
       const totalUsed = Math.max(0, -totalBal);
@@ -2787,7 +3403,7 @@
         <div class="alloc-seg" style="width:${pCash}%;background:#FBBF24"></div>`;
       document.getElementById('assetAllocLegend').innerHTML = `
         <span><span class="alloc-dot" style="background:#34D399"></span>銀行活存 ${pBank}%</span>
-        <span><span class="alloc-dot" style="background:#818CF8"></span>統一 ETF ${pEtf}%</span>
+        <span><span class="alloc-dot" style="background:#818CF8"></span>台股 ETF ${pEtf}%</span>
         <span><span class="alloc-dot" style="background:#FBBF24"></span>現金/票證 ${pCash}%</span>`;
 
       const groups = ['bank', 'credit', 'cash', 'ewallet'];
@@ -2820,6 +3436,21 @@
                 </span>
                 ${cc.currentDue > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">繳本期 ${fmtMoney(cc.currentDue)}</button>` : (cc.futureUnbilled > 0 ? `<span class="badge amber">本期已清 · 尚有分期</span>` : `<span class="badge green">已繳清</span>`)}
               </div>`;
+            const rw = calcCardMonthlyReward(a);
+            if (rw.rate > 0 || rw.cap > 0) {
+              const barColor = rw.cap > 0 ? (rw.capPct >= 100 ? 'var(--expense)' : (rw.capPct >= 80 ? 'var(--amber)' : 'var(--income)')) : 'var(--accent)';
+              const statusTxt = rw.cap > 0
+                ? (rw.remaining === 0 ? '已達回饋上限' : `剩餘可刷 ${fmtMoney(rw.remaining)}`)
+                : `本月刷 ${fmtMoney(rw.monthSpent)}`;
+              extraHtml += `
+                <div class="reward-box" onclick="event.stopPropagation()">
+                  <div class="reward-head">
+                    <span>🎁 回饋 ${rw.rate > 0 ? rw.rate + '%' : ''} <strong style="color:var(--income)">+${fmtMoney(rw.estReward)}</strong></span>
+                    <span style="color:${rw.cap > 0 && rw.capPct >= 100 ? 'var(--expense)' : 'var(--text-sec)'}">${statusTxt}</span>
+                  </div>
+                  ${rw.cap > 0 ? `<div class="reward-track"><div class="reward-fill" style="width:${rw.capPct}%;background:${barColor}"></div></div>` : ''}
+                </div>`;
+            }
           }
           const rep = bankReportedBal[a.id];
           if (rep && typeof rep.balance === 'number') {
@@ -2903,24 +3534,36 @@
       const cardId = document.getElementById('pcCardAcc').value;
       const date = document.getElementById('pcDate').value || todayStr();
       if (!(amt > 0)) { showToast('請輸入繳卡費金額'); return; }
-      if (srcId === midId || midId === cardId) { showToast('請選擇三個不同的帳戶'); return; }
+      if (srcId === cardId || midId === cardId) { showToast('扣款帳戶與目標信用卡不能相同'); return; }
       const now = Date.now();
-      const tx1 = {
-        id: 'pay1_' + now, type: 'transfer', amount: amt, fee, category: '轉帳', subcat: '',
-        title: `繳卡費轉帳（${getAccountById(srcId).name} ➔ ${getAccountById(midId).name}）`,
-        fromAccountId: srcId, toAccountId: midId, date, status: 'confirmed',
-        note: fee > 0 ? `跨行手續費 $${fee}` : '免手續費', photo: '', updatedAt: now
-      };
-      const tx2 = {
-        id: 'pay2_' + (now + 1), type: 'transfer', amount: amt, fee: 0, category: '轉帳', subcat: '',
-        title: `信用卡扣款繳費（${getAccountById(cardId).name}）`,
-        fromAccountId: midId, toAccountId: cardId, date, status: 'confirmed',
-        note: '台新簽帳自動扣繳', photo: '', updatedAt: now + 1
-      };
-      transactions.unshift(tx2, tx1); saveLocalOnly();
-      syncTxUpsertToCloud(tx1); syncTxUpsertToCloud(tx2);
-      closePayCardModal(); renderAll();
-      showToast(`✅ 已完成繳卡費 ${fmtMoneyRaw(amt)}（台新已歸零）`);
+      if (srcId === midId) {
+        const tx = {
+          id: 'pay_' + now, type: 'transfer', amount: amt, fee, category: '轉帳', subcat: '',
+          title: `信用卡繳費（${getAccountById(cardId).name}）`,
+          fromAccountId: srcId, toAccountId: cardId, date, status: 'confirmed',
+          note: fee > 0 ? `手續費 $${fee}` : '銀行帳戶直繳卡費', photo: '', updatedAt: now
+        };
+        transactions.unshift(tx); saveLocalOnly(); syncTxUpsertToCloud(tx);
+        closePayCardModal(); renderAll();
+        showToast(`✅ 已完成繳卡費 ${fmtMoneyRaw(amt)}`);
+      } else {
+        const tx1 = {
+          id: 'pay1_' + now, type: 'transfer', amount: amt, fee, category: '轉帳', subcat: '',
+          title: `繳卡費轉帳（${getAccountById(srcId).name} ➔ ${getAccountById(midId).name}）`,
+          fromAccountId: srcId, toAccountId: midId, date, status: 'confirmed',
+          note: fee > 0 ? `跨行手續費 $${fee}` : '免手續費', photo: '', updatedAt: now
+        };
+        const tx2 = {
+          id: 'pay2_' + (now + 1), type: 'transfer', amount: amt, fee: 0, category: '轉帳', subcat: '',
+          title: `信用卡扣款繳費（${getAccountById(cardId).name}）`,
+          fromAccountId: midId, toAccountId: cardId, date, status: 'confirmed',
+          note: `${getAccountById(midId).name}自動扣繳`, photo: '', updatedAt: now + 1
+        };
+        transactions.unshift(tx2, tx1); saveLocalOnly();
+        syncTxUpsertToCloud(tx1); syncTxUpsertToCloud(tx2);
+        closePayCardModal(); renderAll();
+        showToast(`✅ 已完成中轉繳卡費 ${fmtMoneyRaw(amt)}`);
+      }
     }
 
     // ==================== TAB 2B: PRESIDENT SECURITIES ETF ====================
@@ -2930,8 +3573,8 @@
       const heroLbl = document.getElementById('etfHeroTitleLabel');
       if (heroLbl) {
         heroLbl.textContent = includeFee
-          ? `統一證券 · 預估庫存總淨值（市值 ${fmtMoney(stats.totalMkt)}）`
-          : '統一證券 · 台股 ETF 庫存總市值';
+          ? `台股 / ETF · 預估庫存總淨值（市值 ${fmtMoney(stats.totalMkt)}）`
+          : '台股 / ETF · 庫存總市值';
       }
       document.getElementById('etfTotalMarketVal').textContent = fmtMoney(stats.totalNetVal);
       document.getElementById('etfTotalCostVal').textContent = fmtMoney(stats.totalCost);
@@ -3193,6 +3836,7 @@
       const isCredit = document.getElementById('accGroup').value === 'credit';
       document.getElementById('accLimitWrap').style.display = isCredit ? 'block' : 'none';
       document.getElementById('accBillingWrap').style.display = isCredit ? 'grid' : 'none';
+      document.getElementById('accCashbackWrap').style.display = isCredit ? 'grid' : 'none';
     }
     function openAccountModal(id = '') {
       const acc = id ? accounts.find(a => a.id === id) : null;
@@ -3205,6 +3849,8 @@
       document.getElementById('accLimit').value = acc ? (acc.creditLimit || '') : '';
       document.getElementById('accBillingDay').value = acc ? (acc.billingDay || '') : '';
       document.getElementById('accDueDay').value = acc ? (acc.dueDay || '') : '';
+      document.getElementById('accCashbackRate').value = acc && acc.cashbackRate ? acc.cashbackRate : '';
+      document.getElementById('accCashbackCap').value = acc && acc.cashbackCap ? acc.cashbackCap : '';
       document.getElementById('accDeleteBtn').style.display = (acc && accounts.length > 1) ? 'inline-flex' : 'none';
       toggleCreditFields();
       const recBox = document.getElementById('accReconcileBox');
@@ -3225,12 +3871,14 @@
       const creditLimit = parseFloat(document.getElementById('accLimit').value) || 0;
       const billingDay = parseInt(document.getElementById('accBillingDay').value, 10) || 0;
       const dueDay = parseInt(document.getElementById('accDueDay').value, 10) || 0;
+      const cashbackRate = parseFloat(document.getElementById('accCashbackRate').value) || 0;
+      const cashbackCap = parseFloat(document.getElementById('accCashbackCap').value) || 0;
       if (!name) { showToast('請輸入帳戶名稱'); return; }
       if (id) {
         const idx = accounts.findIndex(a => a.id === id);
-        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit, billingDay, dueDay };
+        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit, billingDay, dueDay, cashbackRate, cashbackCap };
       } else {
-        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit, billingDay, dueDay });
+        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit, billingDay, dueDay, cashbackRate, cashbackCap });
       }
       saveAllData(true); closeAccountModal(); renderAll(); showToast(id ? '已更新帳戶' : '已新增帳戶');
     }
@@ -3258,33 +3906,141 @@
     }
 
     // ==================== TAB 3: REPORTS, 6-MO TREND, CATEGORY BUDGETS & EXPIRY ====================
+    function setReportScope(scope) {
+      reportScope = scope;
+      if (scope === 'custom') {
+        const sEl = document.getElementById('repStartDate');
+        const eEl = document.getElementById('repEndDate');
+        if (sEl && !sEl.value) sEl.value = todayStr(-29);
+        if (eEl && !eEl.value) eEl.value = todayStr(0);
+      }
+      if (scope === 'year') reportYear = viewYear;
+      renderReports();
+    }
+
+    function shiftReportYear(delta) {
+      reportYear += delta;
+      renderReports();
+    }
+
+    function applyReportRangePreset(preset) {
+      const sEl = document.getElementById('repStartDate');
+      const eEl = document.getElementById('repEndDate');
+      if (!sEl || !eEl) return;
+      eEl.value = todayStr(0);
+      if (preset === 'ytd') {
+        sEl.value = `${new Date().getFullYear()}-01-01`;
+      } else {
+        sEl.value = todayStr(-(Number(preset) - 1));
+      }
+      renderReports();
+    }
+
+    function selectReportTag(tg) {
+      reportSelectedTag = tg;
+      renderReports();
+    }
+
     function renderReports() {
-      document.getElementById('repMonthTitle').textContent = `${viewYear} 年 ${viewMonth + 1} 月${repChartType === 'expense' ? '支出' : '收入'}分析`;
+      ['month', 'year', 'custom', 'tag'].forEach(k => {
+        const btn = document.getElementById('repScope' + k[0].toUpperCase() + k.slice(1));
+        if (btn) btn.classList.toggle('active', reportScope === k);
+      });
+      document.getElementById('repYearCtrl').style.display = reportScope === 'year' ? 'block' : 'none';
+      document.getElementById('repCustomCtrl').style.display = reportScope === 'custom' ? 'block' : 'none';
+      document.getElementById('repTagCtrl').style.display = reportScope === 'tag' ? 'block' : 'none';
+      document.getElementById('repYearLabel').textContent = `${reportYear} 年`;
+
       document.getElementById('repTypeExp').classList.toggle('active', repChartType === 'expense');
       document.getElementById('repTypeInc').classList.toggle('active', repChartType === 'income');
 
-      const monthAll = transactions.filter(t => {
-        const d = parseLocalDate(t.date);
-        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
-      });
-      const monthExp = monthAll.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const monthInc = monthAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
       const now = new Date();
-      const daysPassed = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? now.getDate() : new Date(viewYear, viewMonth + 1, 0).getDate();
-      document.getElementById('repDailyAvg').textContent = fmtMoney(monthExp / Math.max(1, daysPassed));
-      const saveRate = monthInc > 0 ? Math.round(((monthInc - monthExp) / monthInc) * 100) : 0;
+      let scopedAll = [];
+      let titlePrefix = '';
+      let daysSpan = 30;
+
+      if (reportScope === 'month') {
+        scopedAll = transactions.filter(t => {
+          const d = parseLocalDate(t.date);
+          return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+        });
+        titlePrefix = `${viewYear} 年 ${viewMonth + 1} 月`;
+        daysSpan = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? now.getDate() : new Date(viewYear, viewMonth + 1, 0).getDate();
+      } else if (reportScope === 'year') {
+        scopedAll = transactions.filter(t => {
+          const d = parseLocalDate(t.date);
+          return d && d.getFullYear() === reportYear;
+        });
+        titlePrefix = `${reportYear} 全年度`;
+        const isCurY = reportYear === now.getFullYear();
+        const startY = new Date(reportYear, 0, 1);
+        daysSpan = isCurY ? Math.max(1, Math.floor((now - startY) / 86400000) + 1) : 365;
+      } else if (reportScope === 'custom') {
+        const sStr = document.getElementById('repStartDate').value || todayStr(-29);
+        const eStr = document.getElementById('repEndDate').value || todayStr(0);
+        scopedAll = transactions.filter(t => t.date && t.date >= sStr && t.date <= eStr);
+        titlePrefix = `${sStr.slice(5)} ~ ${eStr.slice(5)}`;
+        const sd = parseLocalDate(sStr), ed = parseLocalDate(eStr);
+        daysSpan = (sd && ed) ? Math.max(1, Math.round((ed - sd) / 86400000) + 1) : 30;
+      } else {
+        // #Tag Project Report
+        const tagCounts = {};
+        transactions.forEach(t => (t.tags || []).forEach(tg => { tagCounts[tg] = (tagCounts[tg] || 0) + Number(t.amount || 0); }));
+        const allTags = Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]);
+        if (!reportSelectedTag || (reportSelectedTag !== '__ALL__' && !allTags.includes(reportSelectedTag))) {
+          reportSelectedTag = allTags[0] || '__ALL__';
+        }
+        const chipsEl = document.getElementById('repTagChips');
+        if (chipsEl) {
+          chipsEl.innerHTML = allTags.length
+            ? `<button type="button" class="chip ${reportSelectedTag === '__ALL__' ? 'active' : ''}" onclick="selectReportTag('__ALL__')">全部有標籤</button>` +
+              allTags.map(tg => `<button type="button" class="chip ${reportSelectedTag === tg ? 'active' : ''}" onclick="selectReportTag('${escapeHtml(tg)}')">#${escapeHtml(tg)} (${fmtMoney(tagCounts[tg])})</button>`).join('')
+            : '<span style="font-size:12px;color:var(--text-sec)">尚未在任何明細加入 #標籤（記一筆 → 🏷️ 更多 可加標籤）</span>';
+        }
+        scopedAll = reportSelectedTag === '__ALL__'
+          ? transactions.filter(t => Array.isArray(t.tags) && t.tags.length > 0)
+          : transactions.filter(t => Array.isArray(t.tags) && t.tags.includes(reportSelectedTag));
+        titlePrefix = reportSelectedTag === '__ALL__' ? '全部 #標籤專案' : `#${reportSelectedTag} 專案`;
+        daysSpan = Math.max(1, new Set(scopedAll.map(t => t.date)).size);
+      }
+
+      document.getElementById('repMonthTitle').textContent = `${titlePrefix}${repChartType === 'expense' ? '支出' : '收入'}分析`;
+
+      const scopeExp = scopedAll.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const scopeInc = scopedAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const scopeNet = scopeInc - scopeExp;
+
+      const sumEl = document.getElementById('repScopeSummary');
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
+            <div style="font-size:10.5px;color:var(--text-sec)">期間收入</div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--income);margin-top:2px;">${fmtMoney(scopeInc)}</div>
+          </div>
+          <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
+            <div style="font-size:10.5px;color:var(--text-sec)">期間支出</div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--expense);margin-top:2px;">${fmtMoney(scopeExp)}</div>
+          </div>
+          <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
+            <div style="font-size:10.5px;color:var(--text-sec)">期間結餘</div>
+            <div style="font-size:14.5px;font-weight:800;color:${scopeNet >= 0 ? 'var(--income)' : 'var(--expense)'};margin-top:2px;">${fmtMoney(scopeNet, true)}</div>
+          </div>`;
+      }
+
+      document.getElementById('repDailyAvg').textContent = fmtMoney(scopeExp / Math.max(1, daysSpan));
+      const saveRate = scopeInc > 0 ? Math.round(((scopeInc - scopeExp) / scopeInc) * 100) : 0;
       const srEl = document.getElementById('repSaveRate');
       srEl.textContent = `${saveRate}%`;
       srEl.style.color = saveRate >= 20 ? 'var(--income)' : (saveRate >= 0 ? 'var(--amber)' : 'var(--expense)');
 
-      const targetTx = monthAll.filter(t => t.type === repChartType);
+      const targetTx = scopedAll.filter(t => t.type === repChartType);
       const total = targetTx.reduce((s, t) => s + Number(t.amount || 0), 0);
       const map = {}; targetTx.forEach(t => { map[t.category] = (map[t.category] || 0) + Number(t.amount || 0); });
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
 
       const donutArea = document.getElementById('donutArea'), barsArea = document.getElementById('repCatBars');
       if (!entries.length || total <= 0) {
-        donutArea.innerHTML = '<div class="empty-state">本月尚無此類型的交易資料</div>'; barsArea.innerHTML = '';
+        donutArea.innerHTML = '<div class="empty-state">此區間尚無此類型的交易資料</div>'; barsArea.innerHTML = '';
       } else {
         const r = 62, c = 2 * Math.PI * r; let offset = 0;
         const segments = entries.map(([cat, amt]) => {
@@ -3299,30 +4055,80 @@
         }).join('');
       }
 
-      // 6-Month Cashflow Bar Chart (SVG)
-      const months = [];
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(viewYear, viewMonth - i, 1);
-        const y = d.getFullYear(), m = d.getMonth();
-        const txM = transactions.filter(t => { const td = parseLocalDate(t.date); return td && td.getFullYear() === y && td.getMonth() === m; });
-        const inc = txM.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const exp = txM.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        months.push({ label: `${m + 1}月`, inc, exp });
+      // Show itemized list when in #Tag Project mode
+      const tagDetailCard = document.getElementById('repTagDetailCard');
+      if (reportScope === 'tag') {
+        tagDetailCard.style.display = 'block';
+        document.getElementById('repTagDetailTitle').textContent = `${titlePrefix}明細（共 ${scopedAll.length} 筆）`;
+        const sortedTagTx = [...scopedAll].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        document.getElementById('repTagDetailList').innerHTML = sortedTagTx.length
+          ? sortedTagTx.slice(0, 40).map(tx => {
+              const meta = getCatMeta(tx.type, tx.category);
+              return `
+                <div class="tx-row" onclick="openQuickAdd('${tx.id}')">
+                  <div class="cat-circle" style="background:${meta.color}24;color:${meta.color}">${meta.emoji}</div>
+                  <div class="tx-body">
+                    <div class="tx-title">${escapeHtml(tx.title || tx.category)}</div>
+                    <div class="tx-sub"><span>${tx.date}</span> · <span>${escapeHtml(tx.category)}</span></div>
+                  </div>
+                  <div class="tx-right"><div class="tx-amt ${tx.type}">${tx.type === 'income' ? '+' : '-'}${fmtMoney(tx.amount)}</div></div>
+                </div>`;
+            }).join('')
+          : '<div class="empty-state">尚無明細</div>';
+      } else {
+        tagDetailCard.style.display = 'none';
       }
-      const maxVal = Math.max(1000, ...months.flatMap(m => [m.inc, m.exp]));
-      const svgBars = months.map((m, i) => {
-        const x = i * 54 + 14;
-        const hInc = Math.round((m.inc / maxVal) * 90);
-        const hExp = Math.round((m.exp / maxVal) * 90);
-        return `
-          <rect x="${x}" y="${102 - hInc}" width="13" height="${Math.max(2, hInc)}" rx="4" fill="#34D399" opacity="0.9"/>
-          <rect x="${x + 16}" y="${102 - hExp}" width="13" height="${Math.max(2, hExp)}" rx="4" fill="#FB7185" opacity="0.9"/>
-          <text x="${x + 14}" y="118" text-anchor="middle" fill="var(--text-sec)" font-size="10" font-weight="700">${m.label}</text>`;
-      }).join('');
-      document.getElementById('trendChartArea').innerHTML = `<svg viewBox="0 0 338 124" width="100%" height="126">${svgBars}</svg>`;
+
+      // Trend Chart: 12-Month Full Year Bar Chart in 'year' mode, 6-Month Cashflow Trend otherwise
+      const trendCard = document.getElementById('repTrendCard');
+      const trendTitle = document.getElementById('repTrendTitle');
+      if (reportScope === 'year') {
+        trendCard.style.display = 'block';
+        trendTitle.textContent = `${reportYear} 年 1~12 月收支總覽`;
+        const yMonths = [];
+        for (let m = 0; m < 12; m++) {
+          const txM = transactions.filter(t => { const td = parseLocalDate(t.date); return td && td.getFullYear() === reportYear && td.getMonth() === m; });
+          const inc = txM.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+          const exp = txM.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+          yMonths.push({ label: `${m + 1}`, inc, exp });
+        }
+        const maxVal = Math.max(1000, ...yMonths.flatMap(m => [m.inc, m.exp]));
+        const svgBars = yMonths.map((m, i) => {
+          const x = i * 28 + 6;
+          const hInc = Math.round((m.inc / maxVal) * 88);
+          const hExp = Math.round((m.exp / maxVal) * 88);
+          return `
+            <rect x="${x}" y="${100 - hInc}" width="9" height="${Math.max(2, hInc)}" rx="3" fill="#34D399" opacity="0.9"/>
+            <rect x="${x + 10}" y="${100 - hExp}" width="9" height="${Math.max(2, hExp)}" rx="3" fill="#FB7185" opacity="0.9"/>
+            <text x="${x + 9}" y="116" text-anchor="middle" fill="var(--text-sec)" font-size="9" font-weight="700">${m.label}月</text>`;
+        }).join('');
+        document.getElementById('trendChartArea').innerHTML = `<svg viewBox="0 0 348 122" width="100%" height="126">${svgBars}</svg>`;
+      } else {
+        trendCard.style.display = 'block';
+        trendTitle.textContent = '近 6 個月收支趨勢';
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(viewYear, viewMonth - i, 1);
+          const y = d.getFullYear(), m = d.getMonth();
+          const txM = transactions.filter(t => { const td = parseLocalDate(t.date); return td && td.getFullYear() === y && td.getMonth() === m; });
+          const inc = txM.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+          const exp = txM.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+          months.push({ label: `${m + 1}月`, inc, exp });
+        }
+        const maxVal = Math.max(1000, ...months.flatMap(m => [m.inc, m.exp]));
+        const svgBars = months.map((m, i) => {
+          const x = i * 54 + 14;
+          const hInc = Math.round((m.inc / maxVal) * 90);
+          const hExp = Math.round((m.exp / maxVal) * 90);
+          return `
+            <rect x="${x}" y="${102 - hInc}" width="13" height="${Math.max(2, hInc)}" rx="4" fill="#34D399" opacity="0.9"/>
+            <rect x="${x + 16}" y="${102 - hExp}" width="13" height="${Math.max(2, hExp)}" rx="4" fill="#FB7185" opacity="0.9"/>
+            <text x="${x + 14}" y="118" text-anchor="middle" fill="var(--text-sec)" font-size="10" font-weight="700">${m.label}</text>`;
+        }).join('');
+        document.getElementById('trendChartArea').innerHTML = `<svg viewBox="0 0 338 124" width="100%" height="126">${svgBars}</svg>`;
+      }
     }
 
-    // MOZE Category Budgets
     function renderCategoryBudgets() {
       const monthExpTx = transactions.filter(t => {
         const d = parseLocalDate(t.date);
@@ -3330,36 +4136,109 @@
       });
       const totalExp = monthExpTx.reduce((s, t) => s + Number(t.amount || 0), 0);
       const totalB = Number(settings.monthlyBudget || 15000);
+      const totalRemain = totalB - totalExp;
       const totalPct = totalB > 0 ? Math.min(100, Math.round((totalExp / totalB) * 100)) : 0;
       const totalColor = totalPct >= 100 ? 'var(--expense)' : (totalPct >= 80 ? 'var(--amber)' : 'var(--income)');
       document.getElementById('totalBudgetSummary').innerHTML = `
-        <div class="cat-bar-top">
-          <span>已花 ${fmtMoney(totalExp)} / 預算 ${fmtMoney(totalB)}</span>
-          <strong style="color:${totalColor}">${totalPct}%</strong>
+        <div class="mb-budget-top" style="margin-bottom:8px;">
+          <div>
+            <div style="font-size:12px;color:var(--text-sec)">本月總支出 / 總預算</div>
+            <div style="font-size:18px;font-weight:800;margin-top:2px;">${fmtMoney(totalExp)} <span style="font-size:13px;font-weight:600;color:var(--text-sec)">/ ${fmtMoney(totalB)}</span></div>
+          </div>
+          <span class="badge ${totalPct >= 100 ? 'red' : (totalPct >= 80 ? 'amber' : 'green')}" style="font-size:12px;padding:4px 9px;">${totalPct}%</span>
         </div>
-        <div class="bar-bg" style="height:9px"><div class="bar-fill" style="width:${totalPct}%;background:${totalColor}"></div></div>`;
+        <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${totalPct}%;background:${totalColor}"></div></div>
+        <div class="mb-budget-foot">
+          <span>總預算 ${fmtMoney(totalB)}</span>
+          <span style="color:${totalRemain >= 0 ? 'var(--income)' : 'var(--expense)'}">${totalRemain >= 0 ? '剩餘 ' + fmtMoney(totalRemain) : '已超支 ' + fmtMoney(-totalRemain)}</span>
+        </div>`;
 
       const spentByCat = {};
       monthExpTx.forEach(t => { spentByCat[t.category] = (spentByCat[t.category] || 0) + Number(t.amount || 0); });
 
-      document.getElementById('categoryBudgetsList').innerHTML = getAllCats('expense').map(c => {
-        const spent = spentByCat[c.id] || 0;
-        const limit = Number(categoryBudgets[c.id] || 0);
-        const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
-        const col = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : c.color);
-        return `
-          <div class="cat-bar-row" style="cursor:pointer;padding:6px 0;" onclick="promptCategoryBudget('${escapeHtml(c.id)}')">
-            <div class="cat-bar-top">
-              <span>${c.emoji} ${escapeHtml(c.id)}</span>
-              <span>
-                <strong>${fmtMoney(spent)}</strong>
-                <span style="color:var(--text-sec)"> / ${limit > 0 ? fmtMoney(limit) : '點此設預算'}</span>
-              </span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${limit > 0 ? pct : 0}%;background:${col}"></div></div>
-          </div>`;
-      }).join('');
+      const allExpCats = getAllCats('expense');
+      const activeBudgets = allExpCats.filter(c => Number(categoryBudgets[c.id] || 0) > 0);
+      const unbudgeted = allExpCats.filter(c => !(Number(categoryBudgets[c.id] || 0) > 0));
+
+      let listHtml = '';
+      if (activeBudgets.length) {
+        listHtml += activeBudgets.map(c => {
+          const spent = spentByCat[c.id] || 0;
+          const limit = Number(categoryBudgets[c.id] || 0);
+          const remain = limit - spent;
+          const pct = Math.min(100, Math.round((spent / Math.max(1, limit)) * 100));
+          const fillCol = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : '#10B981');
+          return `
+            <div class="mb-budget-card" onclick="promptCategoryBudget('${escapeHtml(c.id)}')">
+              <div class="mb-budget-top">
+                <div class="mb-budget-left">
+                  <div class="mb-budget-icon" style="background:${c.color}28;color:${c.color}">${c.emoji}</div>
+                  <div>
+                    <div class="mb-budget-name">${escapeHtml(c.id)}</div>
+                    <div style="font-size:11px;color:var(--text-sec)">使用 ${pct}%</div>
+                  </div>
+                </div>
+                <div class="mb-budget-spent" style="color:${spent > 0 ? 'var(--text)' : 'var(--text-sec)'}">-${fmtMoney(spent)}</div>
+              </div>
+              <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${pct}%;background:${fillCol}"></div></div>
+              <div class="mb-budget-foot">
+                <span>預算 ${fmtMoney(limit)}</span>
+                <span style="color:${remain >= 0 ? 'var(--text-sec)' : 'var(--expense)'}">${remain >= 0 ? '剩餘 ' + fmtMoney(remain) : '超支 ' + fmtMoney(-remain)}</span>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        listHtml += '<div class="sync-status-card" style="margin-bottom:10px;">尚未設定個別分類預算，點下方分類即可建立麻布風格預算卡片。</div>';
+      }
+
+      if (unbudgeted.length) {
+        listHtml += `<div style="font-size:11.5px;font-weight:700;color:var(--text-sec);margin:10px 0 7px;">＋ 點選分類加入預算卡片</div><div class="chips" style="margin-bottom:0;">` +
+          unbudgeted.map(c => {
+            const spent = spentByCat[c.id] || 0;
+            return `<button type="button" class="chip" onclick="promptCategoryBudget('${escapeHtml(c.id)}')">${c.emoji} ${escapeHtml(c.id)}${spent > 0 ? ' (' + fmtMoney(spent) + ')' : ''}</button>`;
+          }).join('') + `</div>`;
+      }
+      document.getElementById('categoryBudgetsList').innerHTML = listHtml;
+
+      // Credit Card Cashback Cap Cards inside Budgets tab
+      const rewardCards = accounts.filter(a => a.group === 'credit' && (Number(a.cashbackRate || 0) > 0 || Number(a.cashbackCap || 0) > 0));
+      const rwCardWrap = document.getElementById('budgetCardRewardsCard');
+      if (rwCardWrap) {
+        if (!rewardCards.length) {
+          rwCardWrap.style.display = 'none';
+        } else {
+          rwCardWrap.style.display = 'block';
+          let totalEstRw = 0;
+          const rwHtml = rewardCards.map(a => {
+            const rw = calcCardMonthlyReward(a);
+            totalEstRw += rw.estReward;
+            const fillCol = rw.cap > 0 ? (rw.capPct >= 100 ? 'var(--expense)' : (rw.capPct >= 80 ? 'var(--amber)' : '#10B981')) : 'var(--accent)';
+            return `
+              <div class="mb-budget-card" onclick="openAccountModal('${a.id}')">
+                <div class="mb-budget-top">
+                  <div class="mb-budget-left">
+                    <div class="mb-budget-icon" style="background:${a.color || '#E11D48'}28;color:${a.color || '#E11D48'}">💳</div>
+                    <div>
+                      <div class="mb-budget-name">${escapeHtml(a.name)}</div>
+                      <div style="font-size:11px;color:var(--income);font-weight:700;">回饋 ${rw.rate}% · 預估 +${fmtMoney(rw.estReward)}</div>
+                    </div>
+                  </div>
+                  <div class="mb-budget-spent">${fmtMoney(rw.monthSpent)}</div>
+                </div>
+                ${rw.cap > 0 ? `
+                  <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${rw.capPct}%;background:${fillCol}"></div></div>
+                  <div class="mb-budget-foot">
+                    <span>回饋刷卡上限 ${fmtMoney(rw.cap)}</span>
+                    <span style="color:${rw.remaining === 0 ? 'var(--expense)' : 'var(--text-sec)'}">${rw.remaining === 0 ? '已刷滿上限' : '還可刷 ' + fmtMoney(rw.remaining)}</span>
+                  </div>` : `<div class="mb-budget-foot"><span>無刷卡上限</span><span>點此調整回饋設定</span></div>`}
+              </div>`;
+          }).join('');
+          document.getElementById('budgetTotalRewardBadge').textContent = `本月預估 +${fmtMoney(totalEstRw)}`;
+          document.getElementById('budgetCardRewardsList').innerHTML = rwHtml;
+        }
+      }
     }
+
     function promptCategoryBudget(catId) {
       const cur = categoryBudgets[catId] || '';
       const val = prompt(`設定「${catId}」的每月支出預算（填 0 清除上限）：`, cur);
@@ -5107,12 +5986,309 @@
       document.getElementById('receiptGallery').innerHTML = !list.length ? '<div class="empty-state">尚無收據照片</div>' :
         `<div class="receipt-grid">` + list.map(t => `<div class="receipt-card" onclick="openQuickAdd('${t.id}')"><img src="${t.photo}" /><div class="receipt-card-info"><div style="font-weight:700">${escapeHtml(t.title)}</div><div style="color:var(--text-sec)">${t.date} · ${fmtMoney(t.amount)}</div></div></div>`).join('') + `</div>`;
     }
+    // ==================== DEBTS / REIMBURSEMENT TRACKER (v16) ====================
+    function setDebtFormDir(dir) {
+      debtFormDir = dir;
+      document.getElementById('debtDirLend').classList.toggle('active', dir === 'lend');
+      document.getElementById('debtDirBorrow').classList.toggle('active', dir === 'borrow');
+    }
+
+    function setDebtListFilter(mode) {
+      debtListFilter = mode;
+      document.getElementById('debtTabActive').classList.toggle('active', mode === 'active');
+      document.getElementById('debtTabSettled').classList.toggle('active', mode === 'settled');
+      renderDebts();
+    }
+
+    function setDebtPersonFilter(name) {
+      debtPersonFilter = name;
+      renderDebts();
+    }
+
+    function addDebtRecord() {
+      const person = (document.getElementById('debtPersonInput').value || '').trim();
+      const amount = parseFloat(document.getElementById('debtAmountInput').value);
+      const title = (document.getElementById('debtTitleInput').value || '').trim() || (debtFormDir === 'lend' ? '代墊款項' : '借款');
+      const date = document.getElementById('debtDateInput').value || todayStr();
+      const accId = document.getElementById('debtAccountSelect').value || '';
+      if (!person) { showToast('請輸入對象姓名'); return; }
+      if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
+
+      const rec = {
+        id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        direction: debtFormDir,
+        person,
+        title,
+        amount: Math.round(amount),
+        date,
+        accountId: accId,
+        settled: false,
+        settledAt: '',
+        createdAt: Date.now()
+      };
+      debts.unshift(rec);
+
+      // Optionally create paired ledger transaction if user chose a linked bank/cash account
+      if (accId) {
+        const isLend = debtFormDir === 'lend';
+        const tx = {
+          id: 'dtx_' + Date.now(),
+          type: isLend ? 'expense' : 'income',
+          amount: Math.round(amount),
+          category: isLend ? '其他' : '其他收入',
+          subcat: isLend ? '合購分攤' : '其他入帳',
+          title: `${isLend ? '代墊/借給' : '向'}${person}：${title}`,
+          accountId: accId,
+          date,
+          status: 'confirmed',
+          tags: ['借還款'],
+          note: `人頭帳本連動（對象：${person}）`,
+          photo: '',
+          updatedAt: Date.now()
+        };
+        transactions.unshift(tx);
+        syncTxUpsertToCloud(tx);
+      }
+
+      document.getElementById('debtPersonInput').value = '';
+      document.getElementById('debtAmountInput').value = '';
+      document.getElementById('debtTitleInput').value = '';
+      saveAllData(true);
+      renderAll();
+      showToast(`✅ 已記錄「${person}」${debtFormDir === 'lend' ? '欠我' : '我欠'} ${fmtMoneyRaw(amount)}`);
+    }
+
+    function settleDebtRecord(id) {
+      const rec = debts.find(d => d.id === id);
+      if (!rec) return;
+      const isLend = rec.direction === 'lend';
+      const defaultAcc = accounts.find(a => a.id === rec.accountId) || accounts.find(a => a.group === 'bank') || accounts[0];
+      const msg = isLend
+        ? `確認「${rec.person}」已歸還 ${fmtMoneyRaw(rec.amount)}（${rec.title}）？\n\n按「確定」結清並自動入帳到【${defaultAcc.name}】；若不想自動記帳請先按取消再點右側刪除。`
+        : `確認已還給「${rec.person}」${fmtMoneyRaw(rec.amount)}（${rec.title}）？\n\n按「確定」結清並從【${defaultAcc.name}】記一筆還款支出。`;
+      if (!confirm(msg)) return;
+
+      rec.settled = true;
+      rec.settledAt = todayStr();
+
+      const tx = {
+        id: 'dsettle_' + Date.now(),
+        type: isLend ? 'income' : 'expense',
+        amount: Number(rec.amount),
+        category: isLend ? '代墊收回' : '其他',
+        subcat: isLend ? '合購收款' : '合購分攤',
+        title: isLend ? `${rec.person} 還款（${rec.title}）` : `還款給 ${rec.person}（${rec.title}）`,
+        accountId: defaultAcc.id,
+        date: todayStr(),
+        status: 'confirmed',
+        tags: ['借還款'],
+        note: '人頭帳本一鍵結清',
+        photo: '',
+        updatedAt: Date.now()
+      };
+      transactions.unshift(tx);
+      syncTxUpsertToCloud(tx);
+      saveAllData(true);
+      renderAll();
+      showToast(`🎉 已結清「${rec.person}」${fmtMoneyRaw(rec.amount)} 並同步入帳！`);
+    }
+
+    function deleteDebtRecord(id) {
+      if (!confirm('確定刪除此筆借還款紀錄？')) return;
+      debts = debts.filter(d => d.id !== id);
+      saveAllData(true);
+      renderAll();
+      showToast('已刪除借還款紀錄');
+    }
+
+    function renderDebts() {
+      const sel = document.getElementById('debtAccountSelect');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">僅記錄追蹤（不動用帳戶餘額）</option>` +
+          accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} 同步記帳到 ${escapeHtml(a.name)}</option>`).join('');
+        if (prev) sel.value = prev;
+      }
+      const dInp = document.getElementById('debtDateInput');
+      if (dInp && !dInp.value) dInp.value = todayStr();
+
+      const active = debts.filter(d => !d.settled);
+      const owedToMe = active.filter(d => d.direction === 'lend').reduce((s, d) => s + Number(d.amount || 0), 0);
+      const iOwe = active.filter(d => d.direction === 'borrow').reduce((s, d) => s + Number(d.amount || 0), 0);
+      const net = owedToMe - iOwe;
+
+      const bdg = document.getElementById('debtActiveCountBadge');
+      if (bdg) bdg.textContent = `${active.length} 筆進行中`;
+      const elO = document.getElementById('debtOwedToMeVal'); if (elO) elO.textContent = fmtMoney(owedToMe);
+      const elI = document.getElementById('debtIOweVal'); if (elI) elI.textContent = fmtMoney(iOwe);
+      const elN = document.getElementById('debtNetVal');
+      if (elN) { elN.textContent = fmtMoney(net, true); elN.style.color = net >= 0 ? '#6EE7B7' : '#FDA4AF'; }
+
+      const pool = debtListFilter === 'active' ? active : debts.filter(d => d.settled);
+      const personTotals = {};
+      pool.forEach(d => {
+        const sign = d.direction === 'lend' ? 1 : -1;
+        personTotals[d.person] = (personTotals[d.person] || 0) + sign * Number(d.amount || 0);
+      });
+      const people = Object.keys(personTotals);
+      if (debtPersonFilter !== '全部' && !people.includes(debtPersonFilter)) debtPersonFilter = '全部';
+
+      const chipsEl = document.getElementById('debtPersonChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = people.length
+          ? `<button type="button" class="chip ${debtPersonFilter === '全部' ? 'active' : ''}" onclick="setDebtPersonFilter('全部')">全部對象 (${pool.length})</button>` +
+            people.map(p => `<button type="button" class="chip ${debtPersonFilter === p ? 'active' : ''}" onclick="setDebtPersonFilter('${escapeHtml(p)}')">${escapeHtml(p)} (${fmtMoney(personTotals[p], true)})</button>`).join('')
+          : '';
+      }
+
+      const filtered = debtPersonFilter === '全部' ? pool : pool.filter(d => d.person === debtPersonFilter);
+      const box = document.getElementById('debtListContainer');
+      if (!box) return;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-state">${debtListFilter === 'active' ? '目前沒有未結清的借還款項目 🎉' : '尚無已結清紀錄'}</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(d => {
+        const isLend = d.direction === 'lend';
+        const avBg = isLend ? 'var(--income-soft)' : 'var(--expense-soft)';
+        const avCol = isLend ? 'var(--income)' : 'var(--expense)';
+        const initial = (d.person || '?').slice(0, 1);
+        return `
+          <div class="debt-row">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div class="debt-avatar" style="background:${avBg};color:${avCol}">${escapeHtml(initial)}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${escapeHtml(d.person)} <span style="font-weight:500;color:var(--text-sec);font-size:12px;">· ${escapeHtml(d.title)}</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">
+                  ${d.date} · <span class="badge ${isLend ? 'green' : 'red'}">${isLend ? '對方欠我' : '我欠對方'}</span>
+                  ${d.settled ? `<span class="badge blue" style="margin-left:4px;">已於 ${d.settledAt} 結清</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:15px;font-weight:800;color:${avCol};font-variant-numeric:tabular-nums;">${isLend ? '+' : '-'}${fmtMoney(d.amount)}</div>
+              <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;">
+                ${!d.settled ? `<button type="button" class="mini-btn ok" onclick="settleDebtRecord('${d.id}')">✓ 結清</button>` : ''}
+                <button type="button" class="mini-btn del" onclick="deleteDebtRecord('${d.id}')">刪</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== MOBILE CARRIER BARCODE (CODE-39 SVG) ====================
+    const CODE39_MAP = {
+      '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
+      '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
+      'A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn',
+      'F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn',
+      'K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn',
+      'P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn',
+      'U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn',
+      'Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','/':'nwnwnnnwn',
+      '+':'nwnnnwnwn','*':'nwnnwnwnn'
+    };
+
+    function renderCode39Svg(code) {
+      const full = '*' + String(code || '').toUpperCase() + '*';
+      let x = 10;
+      const rects = [];
+      for (const ch of full) {
+        const pat = CODE39_MAP[ch];
+        if (!pat) continue;
+        for (let i = 0; i < pat.length; i++) {
+          const w = pat[i] === 'w' ? 3 : 1.2;
+          if (i % 2 === 0) rects.push(`<rect x="${x.toFixed(1)}" y="0" width="${w}" height="68" fill="#111827"/>`);
+          x += w;
+        }
+        x += 1.4;
+      }
+      const totalW = Math.ceil(x + 10);
+      return `<svg viewBox="0 0 ${totalW} 68" width="100%" height="68" preserveAspectRatio="xMidYMid meet">${rects.join('')}</svg>`;
+    }
+
+    function openCarrierModal() {
+      const code = settings.carrierCode || '';
+      document.getElementById('carrierCodeInput').value = code;
+      updateCarrierModalDisplay(code);
+      document.getElementById('carrierModal').classList.add('open');
+    }
+    function closeCarrierModal() { document.getElementById('carrierModal').classList.remove('open'); }
+    function updateCarrierModalDisplay(code) {
+      const disp = document.getElementById('carrierBarcodeDisplay');
+      if (code && /^\/[0-9A-Z.+\-]{7}$/.test(code)) {
+        disp.style.display = 'block';
+        document.getElementById('carrierSvgWrap').innerHTML = renderCode39Svg(code);
+        document.getElementById('carrierCodeLabel').textContent = code;
+      } else {
+        disp.style.display = 'none';
+      }
+    }
+    function saveCarrierCode() {
+      const raw = (document.getElementById('carrierCodeInput').value || '').trim().toUpperCase();
+      if (!/^\/[0-9A-Z.+\-]{7}$/.test(raw)) {
+        showToast('載具格式需為「/」開頭加 7 碼英數（共 8 碼）');
+        return;
+      }
+      settings.carrierCode = raw;
+      saveAllData(true);
+      updateCarrierModalDisplay(raw);
+      renderMoreMenuStatuses();
+      showToast(`✅ 已儲存載具 ${raw}`);
+    }
+    function clearCarrierCode() {
+      settings.carrierCode = '';
+      document.getElementById('carrierCodeInput').value = '';
+      saveAllData(true);
+      updateCarrierModalDisplay('');
+      renderMoreMenuStatuses();
+      showToast('已清除載具設定');
+    }
+
+    // ==================== UTF-8 BOM CSV EXPORT (EXCEL READY) ====================
+    function exportTransactionsCSV() {
+      if (!transactions.length) { showToast('目前尚無明細可匯出'); return; }
+      const esc = v => {
+        const s = String(v ?? '').replace(/\r?\n/g, ' ');
+        return /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const typeLabel = t => t === 'expense' ? '支出' : (t === 'income' ? '收入' : '轉帳');
+      const header = ['日期', '類型', '分類', '子分類', '品項', '金額', '手續費', '帳戶', '轉入帳戶', '標籤', '備註'];
+      const sorted = [...transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const lines = [header.join(',')];
+      sorted.forEach(tx => {
+        const acc1 = tx.type === 'transfer' ? getAccountById(tx.fromAccountId).name : getAccountById(tx.accountId).name;
+        const acc2 = tx.type === 'transfer' ? getAccountById(tx.toAccountId).name : '';
+        const row = [
+          tx.date || '',
+          typeLabel(tx.type),
+          tx.category || '',
+          tx.subcat || '',
+          tx.title || '',
+          Number(tx.amount || 0),
+          Number(tx.fee || 0),
+          acc1,
+          acc2,
+          (tx.tags || []).map(x => '#' + x).join(' '),
+          tx.note || ''
+        ];
+        lines.push(row.map(esc).join(','));
+      });
+      const csvText = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = `SmartExpense_明細報表_${todayStr()}.csv`; a.click(); URL.revokeObjectURL(u);
+      showToast(`📊 已匯出 ${sorted.length} 筆明細 CSV（Excel 開啟不亂碼）`);
+    }
+
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v5', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v16', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v5_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
-      showToast('已下載完整備份');
+      a.href = u; a.download = `SmartExpense_v16_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
       const f = ev.target.files[0]; if (!f) return;
@@ -5128,6 +6304,7 @@
           if (Array.isArray(d.recurringRules)) recurringRules = d.recurringRules;
           if (d.categoryBudgets) categoryBudgets = d.categoryBudgets;
           if (d.customCats) customCats = d.customCats;
+          if (Array.isArray(d.debts)) debts = d.debts;
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
           renderAll(); showToast('備份還原成功');
@@ -5143,7 +6320,7 @@
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
@@ -5151,7 +6328,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v15.1';
+    const APP_VERSION = 'v16';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -5163,6 +6340,7 @@
       if (badge) badge.textContent = APP_VERSION;
       if (box && statusHtml) box.innerHTML = statusHtml;
       if (topBtn) topBtn.classList.toggle('has-update', hasNew);
+      renderMoreMenuStatuses();
       if (banner) {
         if (hasNew && remoteVersionInfo) {
           document.getElementById('updateBannerTitle').textContent = `🚀 發現新版本 ${remoteVersionInfo.version}（目前 ${APP_VERSION}）`;

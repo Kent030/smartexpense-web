@@ -1,7 +1,7 @@
 {
-  "name": "SmartExpense · 奶蛙記帳錢包",
+  "name": "SmartExpense · 智慧記帳錢包",
   "short_name": "SmartExpense",
-  "description": "MOZE 極速記帳、麻布網銀抓漏（支援加密 PDF / CSV）、台新信用卡分期與統一證券 ETF 損益",
+  "description": "極速視覺化記帳、MOZE 條列選單、麻布多預算看板、信用卡回饋上限、借還款追蹤與台股 ETF 損益",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0E14",
