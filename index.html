@@ -14,7 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <style>
     :root, [data-theme="dark"] {
       --bg: #0B0E14;
@@ -829,11 +829,20 @@
             </div>
           </div>
           <div class="field">
-            <label>選擇帳單檔案（.pdf 或 .csv）</label>
-            <input type="file" id="csvFileInput" accept=".pdf,.csv,application/pdf,text/csv" onchange="handleBankStatementFile()" />
+            <label>選擇帳單檔案（.pdf / .csv / 網銀匯出 .xls）</label>
+            <input type="file" id="csvFileInput" accept=".pdf,.csv,.xls,application/pdf,text/csv,application/vnd.ms-excel" onchange="handleBankStatementFile()" />
           </div>
           <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="handleBankStatementFile()">🔍 開始解析並抓漏比對</button>
           <div id="csvPreviewArea"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">📋 貼上明細文字抓漏（萬用備援）</h2></div>
+          <p style="font-size:12px;color:var(--text-sec);margin:0 0 8px;line-height:1.5;">
+            若 PDF 動態數字被銀行轉成圖片／防複製向量，可直接從電腦網銀或 Excel 複製明細貼到這裡一樣能自動比對漏記。
+          </p>
+          <textarea id="pasteStatementInput" rows="4" placeholder="貼上從網銀或 Excel 複製的明細列（每行含日期、摘要、金額）..."></textarea>
+          <button type="button" class="btn btn-soft" style="margin-top:8px;" onclick="handlePastedStatementText()">解析貼上的明細並抓漏</button>
         </div>
 
         <div class="card">
@@ -3034,24 +3043,30 @@
       else { inp.type = 'password'; btn.textContent = '顯示'; }
     }
 
+    let lastParsedStatementBalance = null;
+
     async function handleBankStatementFile() {
       const fileInput = document.getElementById('csvFileInput');
       const file = fileInput.files && fileInput.files[0];
-      if (!file) { showToast('請先選擇 .pdf 或 .csv 帳單檔案'); return; }
+      if (!file) { showToast('請先選擇 .pdf、.csv 或 .xls 帳單檔案'); return; }
       const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
       const box = document.getElementById('csvPreviewArea');
-      box.innerHTML = '<div class="sync-status-card">⏳ 正在本機解析帳單內容...</div>';
+      box.innerHTML = '<div class="sync-status-card">⏳ 正在本機載入中文字型表並解密解析帳單...</div>';
+      lastParsedStatementBalance = null;
 
       try {
         const buf = await file.arrayBuffer();
-        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+        const fname = file.name.toLowerCase();
+        const isPdf = fname.endsWith('.pdf') || file.type === 'application/pdf';
         if (isPdf) {
           const pwd = document.getElementById('pdfPwdInput').value.trim();
-          const { rows, rawPreview } = await parseBankPdfBuffer(buf, pwd);
-          renderStatementDiffResults(rows, accId, 'PDF 加密帳單', rawPreview);
+          const result = await parseBankPdfBuffer(buf, pwd);
+          lastParsedStatementBalance = result.latestBalance ?? null;
+          renderStatementDiffResults(result.rows, accId, 'PDF 加密帳單', result.rawPreview, result.diagnostic);
         } else {
-          const { rows, rawPreview } = parseBankCsvBuffer(buf);
-          renderStatementDiffResults(rows, accId, '網銀 CSV', rawPreview);
+          const result = parseBankCsvOrHtmlBuffer(buf);
+          lastParsedStatementBalance = result.latestBalance ?? null;
+          renderStatementDiffResults(result.rows, accId, '網銀明細檔', result.rawPreview, '');
         }
       } catch (err) {
         if (err && (err.name === 'PasswordException' || /password/i.test(String(err.message)))) {
@@ -3062,6 +3077,16 @@
           box.innerHTML = `<div class="sync-status-card" style="color:var(--expense)">⚠️ 解析失敗：${escapeHtml(err.message || err)}</div>`;
         }
       }
+    }
+
+    function handlePastedStatementText() {
+      const raw = (document.getElementById('pasteStatementInput').value || '').trim();
+      if (!raw) { showToast('請先貼上明細文字'); return; }
+      const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = parseLooseStatementLines(lines);
+      lastParsedStatementBalance = null;
+      renderStatementDiffResults(rows, accId, '貼上文字', lines.slice(0, 15).join('\n'), '');
     }
 
     function decodeBankCsvText(buf) {
@@ -3077,41 +3102,63 @@
       return txt.replace(/^\uFEFF/, '');
     }
 
-    function parseBankCsvBuffer(buf) {
+    function parseBankCsvOrHtmlBuffer(buf) {
       const text = decodeBankCsvText(buf);
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length < 2) throw new Error('CSV 內容過少');
+      let tableLines = [];
 
-      // Auto-locate true header row within first 30 lines (skips CTBC / Taishin account info headers)
+      // Support Taiwan bank HTML-table .xls exports (common on CTBC / Taishin web bank)
+      if (/<table[\s>]|<tr[\s>]/i.test(text)) {
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        doc.querySelectorAll('tr').forEach(tr => {
+          const cells = Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.replace(/\s+/g, ' ').trim());
+          if (cells.some(Boolean)) tableLines.push(cells);
+        });
+      } else {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        tableLines = lines.map(l => l.includes('\t') ? l.split('\t').map(s => s.trim()) : parseCsvLine(l));
+      }
+
+      if (tableLines.length < 2) throw new Error('檔案內容過少');
+
+      // Auto-locate true header row within first 35 rows
       let headerIdx = 0;
-      for (let i = 0; i < Math.min(30, lines.length); i++) {
-        const cols = parseCsvLine(lines[i]);
-        const joined = cols.join(' ');
+      for (let i = 0; i < Math.min(35, tableLines.length); i++) {
+        const joined = tableLines[i].join(' ');
         if (/日|date/i.test(joined) && /金額|支出|提款|扣款|存入|消費|轉出|轉入|amount|debit|credit/i.test(joined)) {
           headerIdx = i;
           break;
         }
       }
 
-      const headers = parseCsvLine(lines[headerIdx]);
+      const headers = tableLines[headerIdx];
       const idxDate  = headers.findIndex(h => /交易日|帳務日|入帳日|消費日|日期|date/i.test(h));
-      const idxTitle = headers.findIndex(h => /摘要|說明|備註|交易內容|品項|特約商店|商家|desc|memo|title/i.test(h));
-      const idxExp   = headers.findIndex(h => /支出|提款|扣款|轉出|借方|消費金額|金額|amount|debit/i.test(h) && !/餘額|balance/i.test(h));
-      const idxInc   = headers.findIndex(h => /收入|存入|轉入|貸方|credit/i.test(h) && !/餘額|balance/i.test(h));
+      const idxTitle = headers.findIndex(h => /摘要|說明|交易內容|品項|特約商店|商家|desc|title/i.test(h));
+      const idxMemo  = headers.findIndex(h => /備註|註記|memo|note/i.test(h));
+      const idxExp   = headers.findIndex(h => /支出|提款|扣款|轉出|借方|消費金額|金額|amount|debit/i.test(h) && !/餘額|結餘|balance/i.test(h));
+      const idxInc   = headers.findIndex(h => /收入|存入|轉入|貸方|credit/i.test(h) && !/餘額|結餘|balance/i.test(h));
+      const idxBal   = headers.findIndex(h => /結餘|餘額|balance/i.test(h));
 
+      const cleanNum = s => parseFloat(String(s || '').replace(/[,$元\sNTWD]/gi, '')) || 0;
       const rows = [];
-      for (let i = headerIdx + 1; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
+      let latestBalance = null;
+
+      for (let i = headerIdx + 1; i < tableLines.length; i++) {
+        const cols = tableLines[i];
         if (cols.length < 2) continue;
         const rawDate = cols[idxDate >= 0 ? idxDate : 0] || '';
         if (!/\d{2,4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{7,8}/.test(rawDate)) continue;
         const date = normalizeDateString(rawDate);
-        const title = (cols[idxTitle >= 0 ? idxTitle : 1] || '網銀明細').replace(/^"|"$/g, '').trim();
+        const mainTitle = (cols[idxTitle >= 0 ? idxTitle : 1] || '網銀明細').replace(/^"|"$/g, '').trim();
+        const extraMemo = (idxMemo >= 0 && idxMemo !== idxTitle && cols[idxMemo]) ? cols[idxMemo].replace(/^"|"$/g, '').trim() : '';
+        const title = extraMemo ? `${mainTitle} · ${extraMemo}` : mainTitle;
         if (/合計|總計|上期結餘|本期結餘/.test(title)) continue;
 
-        const cleanNum = s => parseFloat(String(s || '').replace(/[,$元\sNTWD]/gi, '')) || 0;
         const rawExp = cleanNum(cols[idxExp >= 0 ? idxExp : 2]);
         const rawInc = idxInc >= 0 ? cleanNum(cols[idxInc]) : 0;
+        if (idxBal >= 0 && cols[idxBal]) {
+          const b = cleanNum(cols[idxBal]);
+          if (b >= 0 && /\d/.test(cols[idxBal])) latestBalance = b;
+        }
 
         let type = 'expense', amount = 0;
         if (rawInc > 0 && rawExp === 0) { type = 'income'; amount = rawInc; }
@@ -3120,92 +3167,200 @@
           type = (/存入|轉入|利息|回饋|退款|薪資/.test(title) && idxInc < 0) ? 'income' : 'expense';
           amount = rawExp;
         }
-        if (amount > 0) rows.push({ date, title, type, amount });
+        if (amount > 0) rows.push({ date, title: title.slice(0, 48), type, amount });
       }
-      return { rows, rawPreview: lines.slice(0, 18).join('\n') };
+      const rawPreview = tableLines.slice(0, 18).map(c => c.join(' | ')).join('\n');
+      return { rows, rawPreview, latestBalance };
+    }
+
+    function parseLooseStatementLines(lines) {
+      const rows = [];
+      const curYear = new Date().getFullYear();
+      const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月|存款交易明細|下載日期|查詢區間/;
+
+      lines.forEach(line => {
+        if (skipRe.test(line)) return;
+        const dm = line.match(/(?:^|\s)(\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{7,8}|\d{2}\/\d{2})(?:\s|$)/);
+        if (!dm) return;
+        let rawDate = dm[1];
+        if (/^\d{2}\/\d{2}$/.test(rawDate)) rawDate = `${curYear}/${rawDate}`;
+        const date = normalizeDateString(rawDate);
+
+        const rest = line.slice(line.indexOf(dm[1]) + dm[1].length).trim();
+        const withoutSecondDate = rest.replace(/^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+|^\d{2}\/\d{2}\s+/, '');
+        const numMatches = [...withoutSecondDate.matchAll(/(?:^|\s|\t)(-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|-?(?:NT\$|\$)?\d{1,7}(?:\.\d{1,2})?)(?=\s|\t|$)/g)];
+        const parsedNums = numMatches
+          .map(m => ({ raw: m[1], val: parseFloat(m[1].replace(/[,NT$]/gi, '')), idx: m.index }))
+          .filter(x => !isNaN(x.val) && Math.abs(x.val) > 0 && Math.abs(x.val) < 10000000 && !/^\d{8,}$/.test(x.raw.replace(/[^\d]/g, '')));
+        if (!parsedNums.length) return;
+
+        const chosen = parsedNums.length >= 2 ? parsedNums[parsedNums.length - 2] : parsedNums[parsedNums.length - 1];
+        let title = withoutSecondDate.slice(0, parsedNums[0].idx).replace(/\s+/g, ' ').trim();
+        if (!title || title.length < 2) title = '網銀明細';
+        title = title.replace(/^TWD\s*/i, '').slice(0, 46);
+
+        const isIncomeHint = /存入|轉入|薪資|利息|現金回饋|退款|入帳|股利|配息|退刷/.test(title) || (chosen.val < 0 && !/扣款|手續費/.test(title));
+        rows.push({ date, title, type: isIncomeHint ? 'income' : 'expense', amount: Math.abs(chosen.val) });
+      });
+      return rows;
     }
 
     async function parseBankPdfBuffer(buf, password) {
       if (typeof pdfjsLib === 'undefined') {
         throw new Error('離線中無法載入 PDF 解密模組，請連線後再試');
       }
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf), password: password || undefined });
+      const PDFJS_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}/build/pdf.worker.min.js`;
+
+      // Pass CJK CMap + Standard Fonts so Taiwan bank PDFs (Adobe-CNS1 / MSung / MHei) decode dynamic Chinese & numbers!
+      const loadingTask = pdfjsLib.getDocument({
+        data: new Uint8Array(buf),
+        password: password || undefined,
+        cMapUrl: `${PDFJS_CDN}/cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${PDFJS_CDN}/standard_fonts/`,
+        useSystemFonts: true
+      });
       const pdf = await loadingTask.promise;
 
-      const allLines = [];
+      const allLineObjs = [];
+      let totalTextSpans = 0;
+
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        // Group text spans into horizontal lines by Y coordinate (tolerance 3.5px)
+        const content = await page.getTextContent({ includeMarkedContent: false });
         const lineBuckets = [];
-        content.items.forEach(item => {
-          const str = (item.str || '').trim();
-          if (!str) return;
-          const x = item.transform[4];
-          const y = item.transform[5];
-          let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 3.5);
+
+        const pushSpan = (x, y, str, width = 0) => {
+          const clean = String(str || '').trim();
+          if (!clean) return;
+          totalTextSpans++;
+          let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 4.0);
           if (!bucket) { bucket = { y, items: [] }; lineBuckets.push(bucket); }
-          bucket.items.push({ x, str });
+          bucket.items.push({ x, cx: x + width / 2, str: clean });
+        };
+
+        content.items.forEach(item => {
+          if (item && typeof item.str === 'string') {
+            pushSpan(item.transform[4], item.transform[5], item.str, item.width || 0);
+          }
         });
+
+        // Also check PDF form/widget annotations in case dynamic fields live in AcroForm
+        try {
+          const anns = await page.getAnnotations();
+          anns.forEach(ann => {
+            if (ann && ann.fieldValue && ann.rect) {
+              pushSpan(ann.rect[0], ann.rect[1], ann.fieldValue, (ann.rect[2] - ann.rect[0]) || 0);
+            }
+          });
+        } catch {}
+
         lineBuckets.sort((a, b) => b.y - a.y);
         lineBuckets.forEach(b => {
           b.items.sort((a, c) => a.x - c.x);
-          allLines.push(b.items.map(it => it.str).join(' '));
+          allLineObjs.push({
+            text: b.items.map(it => it.str).join(' '),
+            items: b.items
+          });
         });
       }
 
+      const rawLines = allLineObjs.map(o => o.text);
       const rows = [];
-      const curYear = new Date().getFullYear();
-      const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月/;
+      let latestBalance = null;
 
-      allLines.forEach(line => {
-        if (skipRe.test(line)) return;
-        // Match YYYY/MM/DD, YYY/MM/DD (ROC), YYYY-MM-DD, or MM/DD at start or near start
-        const dm = line.match(/(?:^|\s)(\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{2}\/\d{2})(?:\s|$)/);
-        if (!dm) return;
-
-        let rawDate = dm[1];
-        if (/^\d{2}\/\d{2}$/.test(rawDate)) rawDate = `${curYear}/${rawDate}`;
-        const date = normalizeDateString(rawDate);
-
-        // Extract money-like numbers (avoiding dates & long card/account numbers >= 9 digits)
-        const rest = line.slice(line.indexOf(dm[1]) + dm[1].length).trim();
-        const withoutSecondDate = rest.replace(/^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+|^\d{2}\/\d{2}\s+/, '');
-        const numMatches = [...withoutSecondDate.matchAll(/(?:^|\s)(-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|-?\d{2,7})(?=\s|$)/g)];
-        if (!numMatches.length) return;
-
-        const parsedNums = numMatches
-          .map(m => ({ raw: m[1], val: parseFloat(m[1].replace(/[,NT$]/gi, '')), idx: m.index }))
-          .filter(x => !isNaN(x.val) && Math.abs(x.val) > 0 && Math.abs(x.val) < 10000000);
-        if (!parsedNums.length) return;
-
-        // If deposit statement has [Transaction Amount, Running Balance], pick the second-to-last (transaction amount);
-        // otherwise pick the last number on the line.
-        const chosen = parsedNums.length >= 2 ? parsedNums[parsedNums.length - 2] : parsedNums[parsedNums.length - 1];
-        let title = withoutSecondDate.slice(0, parsedNums[0].idx).replace(/\s+/g, ' ').trim();
-        if (!title || title.length < 2) title = '網銀 PDF 明細';
-        title = title.replace(/^TWD\s*/i, '').slice(0, 42);
-
-        const isIncomeHint = /存入|轉入|薪資|利息|現金回饋|退款|入帳|股利|配息|退刷/.test(title) || (chosen.val < 0 && !/扣款|手續費/.test(title));
-        rows.push({
-          date,
-          title,
-          type: isIncomeHint ? 'income' : 'expense',
-          amount: Math.abs(chosen.val)
-        });
+      // Detect column-header X coordinates (specifically tailored for CTBC 822: 日期 摘要 支出 存入 結餘 備註 對方帳號 註記)
+      let colX = null;
+      allLineObjs.forEach(lo => {
+        if (/日期/.test(lo.text) && /支出|提款/.test(lo.text) && /存入|轉入/.test(lo.text)) {
+          const findX = re => {
+            const found = lo.items.find(it => re.test(it.str));
+            return found ? found.cx : null;
+          };
+          const expX = findX(/支出|提款/);
+          const incX = findX(/存入|轉入/);
+          const balX = findX(/結餘|餘額/);
+          const memoX = findX(/備註/);
+          const acctX = findX(/對方帳號/);
+          if (expX !== null && incX !== null) {
+            colX = { expX, incX, balX, memoX, acctX };
+          }
+        }
       });
 
-      return { rows, rawPreview: allLines.slice(0, 28).join('\n') };
+      const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月|存款交易明細|下載日期|查詢區間/;
+
+      if (colX) {
+        // Precision X-coordinate column parsing for CTBC / Taishin Deposit PDFs
+        allLineObjs.forEach(lo => {
+          if (skipRe.test(lo.text)) return;
+          const dateItem = lo.items.find(it => /^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}$|^\d{7,8}$/.test(it.str));
+          if (!dateItem) return;
+          const date = normalizeDateString(dateItem.str);
+
+          let expAmt = 0, incAmt = 0, balAmt = null;
+          const titleParts = [];
+          const memoParts = [];
+
+          lo.items.forEach(it => {
+            if (it === dateItem) return;
+            // Ignore account number column if located clearly past acctX
+            if (colX.acctX && it.x >= colX.acctX - 18) return;
+
+            const isMoney = /^-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?$/.test(it.str) && !/^\d{9,}$/.test(it.str.replace(/[^\d]/g, ''));
+            if (isMoney && it.cx >= colX.expX - 45 && (!colX.memoX || it.cx < colX.memoX - 10)) {
+              const val = Math.abs(parseFloat(it.str.replace(/[,NT$]/gi, '')) || 0);
+              const dExp = Math.abs(it.cx - colX.expX);
+              const dInc = Math.abs(it.cx - colX.incX);
+              const dBal = colX.balX !== null ? Math.abs(it.cx - colX.balX) : 9999;
+              if (dBal <= dExp && dBal <= dInc) {
+                balAmt = val;
+              } else if (dInc < dExp) {
+                if (val > 0) incAmt = val;
+              } else {
+                if (val > 0) expAmt = val;
+              }
+            } else {
+              if (colX.memoX && it.x >= colX.memoX - 15) memoParts.push(it.str);
+              else if (it.x < colX.expX - 15) titleParts.push(it.str);
+            }
+          });
+
+          if (balAmt !== null) latestBalance = balAmt;
+          const title = [titleParts.join(' '), memoParts.join(' ')].filter(Boolean).join(' · ').slice(0, 48) || '網銀 PDF 明細';
+          if (expAmt > 0) rows.push({ date, title, type: 'expense', amount: expAmt });
+          else if (incAmt > 0) rows.push({ date, title, type: 'income', amount: incAmt });
+        });
+      }
+
+      // Fallback to generic line regex parser if X-column didn't match (e.g. credit card statements)
+      if (!rows.length) {
+        rows.push(...parseLooseStatementLines(rawLines));
+      }
+
+      // Smart Diagnostic: check if PDF dynamic values were stripped / vector-outlined by bank
+      let diagnostic = '';
+      if (!rows.length) {
+        const hasAnyDigit = rawLines.some(l => /\d{2,}/.test(l));
+        if (!hasAnyDigit && rawLines.length > 0) {
+          diagnostic = 'vector_only';
+        }
+      }
+
+      return { rows, rawPreview: rawLines.slice(0, 30).join('\n'), latestBalance, diagnostic };
     }
 
-    function renderStatementDiffResults(rows, accId, sourceLabel, rawPreview) {
+    function renderStatementDiffResults(rows, accId, sourceLabel, rawPreview, diagnostic = '') {
       const box = document.getElementById('csvPreviewArea');
       if (!rows.length) {
+        const diagMsg = diagnostic === 'vector_only'
+          ? `⚠️ <strong>已成功解密 PDF，但這份銀行 PDF 把動態數字轉成了「防複製向量圖形」（只保留表頭文字，沒有任何數字文字層）</strong>。<br><br>
+             👉 <strong>最快解法（30 秒）</strong>：改用<strong>電腦版中信網銀</strong>進入「臺幣存摺明細查詢」→ 點匯出 <strong>CSV 或 Excel (.xls)</strong> 丟進來（完全不受防複製影響），或直接複製網頁表格貼進下方「📋 貼上明細文字抓漏」。`
+          : `⚠️ 未從「${escapeHtml(sourceLabel)}」中辨識出標準交易列。請展開下方原始文字確認格式：`;
+
         box.innerHTML = `
-          <div class="sync-status-card" style="color:var(--amber)">
-            ⚠️ 未從「${escapeHtml(sourceLabel)}」中辨識出標準交易列。請展開下方原始文字確認格式：
-          </div>
+          <div class="sync-status-card" style="color:var(--amber);line-height:1.6;">${diagMsg}</div>
           <details style="font-size:11px;color:var(--text-sec);">
             <summary style="cursor:pointer;margin-bottom:6px;">檢視本機解析出的前幾行原始文字</summary>
             <div class="code-box">${escapeHtml((rawPreview || '（空白）').slice(0, 1200))}</div>
@@ -3225,14 +3380,31 @@
         else pendingCsvDiff.push({ idx: pendingCsvDiff.length, ...r, checked: true });
       });
 
+      const balBanner = (lastParsedStatementBalance !== null)
+        ? `<div class="sync-status-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+             <span>🏦 帳單最新結餘：<strong>${fmtMoneyRaw(lastParsedStatementBalance)}</strong></span>
+             <button type="button" class="mini-btn edit" onclick="alignSpecificAccountBalance('${accId}', ${lastParsedStatementBalance})">一鍵對齊初始餘額</button>
+           </div>`
+        : '';
+
       if (!pendingCsvDiff.length) {
-        box.innerHTML = `<div class="sync-status-card" style="color:var(--income)">🎉 太棒了！從 ${escapeHtml(sourceLabel)} 比對了 ${matchedCount} 筆明細，你的帳本<strong>完全沒有漏記</strong>！</div>`;
+        box.innerHTML = balBanner + `<div class="sync-status-card" style="color:var(--income)">🎉 太棒了！從 ${escapeHtml(sourceLabel)} 比對了 ${matchedCount} 筆明細，你的帳本<strong>完全沒有漏記</strong>！</div>`;
         return;
       }
-      renderDiffRowsBox(matchedCount, sourceLabel);
+      renderDiffRowsBox(matchedCount, sourceLabel, balBanner);
     }
 
-    function renderDiffRowsBox(matchedCount, sourceLabel) {
+    function alignSpecificAccountBalance(accId, actual) {
+      const acc = accounts.find(a => a.id === accId);
+      if (!acc) return;
+      const currentBal = calcAccountBalance(accId);
+      const txDelta = currentBal - Number(acc.initialBalance || 0);
+      acc.initialBalance = Math.round((actual - txDelta) * 100) / 100;
+      saveAllData(true); renderAll();
+      showToast(`🎯 已對齊「${acc.name}」為 ${fmtMoneyRaw(actual)}（不影響收支報表）`);
+    }
+
+    function renderDiffRowsBox(matchedCount, sourceLabel, balBanner = '') {
       const box = document.getElementById('csvPreviewArea');
       const rowsHtml = pendingCsvDiff.map((r, i) => `
         <div class="diff-row">
@@ -3245,7 +3417,7 @@
           <strong style="min-width:64px;text-align:right;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoneyRaw(r.amount)}</strong>
         </div>`).join('');
 
-      box.innerHTML = `
+      box.innerHTML = balBanner + `
         <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
           <div style="font-size:12px;font-weight:800;margin-bottom:6px;">
             ⚠️ 從 ${escapeHtml(sourceLabel)} 抓出 <span style="color:var(--expense)">${pendingCsvDiff.length} 筆漏記</span>（另有 ${matchedCount} 筆已記過略過；點「支/收」可切換方向）
