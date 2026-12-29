@@ -6,65 +6,71 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SmartExpense" />
-  <meta name="theme-color" id="metaThemeColor" content="#0F1117" />
-  <title>SmartExpense v4 · 網銀抓漏與統一ETF損益</title>
+  <meta name="theme-color" id="metaThemeColor" content="#0B0E14" />
+  <title>SmartExpense · 智慧記帳錢包</title>
     <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #0F1117;
-      --bg-elev: #171A23;
-      --bg-sub: #212533;
-      --bg-glass: rgba(15, 17, 23, 0.88);
-      --tab-glass: rgba(23, 26, 35, 0.94);
-      --text: #F5F7FA;
-      --text-sec: #9AA3B5;
-      --text-muted: #6C7486;
+      --bg: #0B0E14;
+      --bg-elev: #141824;
+      --bg-sub: #1C2232;
+      --bg-hover: #252C40;
+      --bg-glass: rgba(11, 14, 20, 0.86);
+      --tab-glass: rgba(20, 24, 36, 0.94);
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --text-muted: #64748B;
       --sep: rgba(255, 255, 255, 0.08);
       --accent: #3B82F6;
       --accent-soft: rgba(59, 130, 246, 0.16);
-      --hero-bg: linear-gradient(135deg, #1E293B 0%, #172554 55%, #1D4ED8 100%);
-      --etf-hero-bg: linear-gradient(135deg, #1F2937 0%, #312E81 55%, #4F46E5 100%);
+      --hero-bg: linear-gradient(140deg, #172038 0%, #172554 48%, #1D4ED8 100%);
+      --asset-hero-bg: linear-gradient(140deg, #0F2942 0%, #134E4A 55%, #0F766E 100%);
+      --etf-hero-bg: linear-gradient(140deg, #1E1B4B 0%, #3730A3 55%, #4F46E5 100%);
       --hero-text: #FFFFFF;
       --expense: #FB7185;
       --expense-soft: rgba(251, 113, 133, 0.15);
       --income: #34D399;
       --income-soft: rgba(52, 211, 153, 0.15);
       --transfer: #60A5FA;
-      --transfer-soft: rgba(96, 165, 250, 0.15);
+      --transfer-soft: rgba(96, 165, 250, 0.16);
       --amber: #FBBF24;
       --amber-soft: rgba(251, 191, 36, 0.16);
-      /* Taiwan Stock Convention: Red = Up/Gain, Green = Down/Loss */
+      --purple: #A78BFA;
+      --purple-soft: rgba(167, 139, 250, 0.16);
       --tw-up: #FB7185;
       --tw-up-soft: rgba(251, 113, 133, 0.16);
       --tw-down: #34D399;
       --tw-down-soft: rgba(52, 211, 153, 0.16);
-      --keypad-bg: #13161F;
-      --key-bg: #222634;
-      --key-op: #2C3347;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+      --keypad-bg: #0F131D;
+      --key-bg: #1E2434;
+      --key-op: #273049;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
       --radius: 18px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     [data-theme="light"] {
-      --bg: #F3F4F8;
+      --bg: #F2F4F8;
       --bg-elev: #FFFFFF;
-      --bg-sub: #F0F2F7;
-      --bg-glass: rgba(243, 244, 248, 0.88);
+      --bg-sub: #EEF1F6;
+      --bg-hover: #E5EAF2;
+      --bg-glass: rgba(242, 244, 248, 0.88);
       --tab-glass: rgba(255, 255, 255, 0.94);
-      --text: #111827;
-      --text-sec: #5B6475;
-      --text-muted: #8C95A6;
-      --sep: rgba(17, 24, 39, 0.08);
+      --text: #0F172A;
+      --text-sec: #526075;
+      --text-muted: #8A96A8;
+      --sep: rgba(15, 23, 42, 0.08);
       --accent: #2563EB;
       --accent-soft: rgba(37, 99, 235, 0.11);
-      --hero-bg: linear-gradient(135deg, #1E293B 0%, #1E3A8A 55%, #2563EB 100%);
-      --etf-hero-bg: linear-gradient(135deg, #1E1B4B 0%, #3730A3 55%, #4F46E5 100%);
+      --hero-bg: linear-gradient(140deg, #1E293B 0%, #1E3A8A 52%, #2563EB 100%);
+      --asset-hero-bg: linear-gradient(140deg, #0F2942 0%, #115E59 55%, #0D9488 100%);
+      --etf-hero-bg: linear-gradient(140deg, #1E1B4B 0%, #3730A3 55%, #4F46E5 100%);
       --hero-text: #FFFFFF;
       --expense: #E11D48;
       --expense-soft: rgba(225, 29, 72, 0.11);
@@ -74,13 +80,15 @@
       --transfer-soft: rgba(37, 99, 235, 0.12);
       --amber: #D97706;
       --amber-soft: rgba(217, 119, 6, 0.13);
+      --purple: #7C3AED;
+      --purple-soft: rgba(124, 58, 237, 0.12);
       --tw-up: #DC2626;
       --tw-up-soft: rgba(220, 38, 38, 0.12);
       --tw-down: #059669;
       --tw-down-soft: rgba(5, 150, 105, 0.12);
-      --keypad-bg: #EAEDF4;
+      --keypad-bg: #E7EBF2;
       --key-bg: #FFFFFF;
-      --key-op: #DCE3F2;
+      --key-op: #D8E1F2;
       --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
 
@@ -89,21 +97,27 @@
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
     }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); min-height: 100vh; overscroll-behavior-y: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    /* Topbar */
+    /* Top Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       padding: calc(var(--safe-top) + 10px) 14px 10px;
       background: var(--bg-glass);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-bottom: 0.5px solid var(--sep);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .topbar-left { min-width: 0; }
     .topbar-title { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; margin: 0; }
-    .topbar-sub { font-size: 11px; color: var(--text-sec); margin-top: 1px; }
-    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .topbar-sub { font-size: 11px; color: var(--text-sec); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .cloud-pill {
       display: inline-flex; align-items: center; gap: 5px;
@@ -122,11 +136,11 @@
     .icon-btn {
       width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--sep);
       background: var(--bg-elev); color: var(--text); display: inline-flex; align-items: center;
-      justify-content: center; cursor: pointer; font-size: 15px;
+      justify-content: center; cursor: pointer; font-size: 15px; transition: transform 0.12s ease;
     }
-    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:active { transform: scale(0.92); }
 
-    main { max-width: 680px; margin: 0 auto; padding: 12px 14px calc(102px + var(--safe-bottom)); }
+    main { max-width: 680px; margin: 0 auto; padding: 12px 14px calc(104px + var(--safe-bottom)); }
     .tab-pane { display: none; animation: fadeIn 0.18s ease; }
     .tab-pane.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -134,61 +148,95 @@
     /* Hero Cards */
     .hero-card {
       background: var(--hero-bg); color: var(--hero-text);
-      border-radius: 22px; padding: 18px 18px 16px;
+      border-radius: 22px; padding: 17px 17px 15px;
       box-shadow: var(--shadow); margin-bottom: 12px; position: relative; overflow: hidden;
     }
+    .hero-card.asset { background: var(--asset-hero-bg); }
     .hero-card.etf { background: var(--etf-hero-bg); }
     .hero-card::after {
-      content: ""; position: absolute; width: 170px; height: 170px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06); top: -55px; right: -45px; pointer-events: none;
+      content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06); top: -60px; right: -45px; pointer-events: none;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .month-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255, 255, 255, 0.14); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.15); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
     }
     .month-pill button { background: none; border: none; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0 4px; }
+    .view-toggle {
+      display: inline-flex; background: rgba(0, 0, 0, 0.24); border-radius: 999px; padding: 2px; gap: 2px;
+    }
+    .view-toggle button {
+      border: none; background: transparent; color: rgba(255,255,255,0.75);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .view-toggle button.active { background: rgba(255,255,255,0.22); color: #fff; }
+
     .hero-label { font-size: 12px; opacity: 0.82; }
-    .hero-amount { font-size: 31px; font-weight: 800; letter-spacing: -0.8px; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
+    .hero-amount { font-size: 32px; font-weight: 800; letter-spacing: -0.8px; margin: 3px 0 11px; font-variant-numeric: tabular-nums; }
     .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
     .hero-stats.three { grid-template-columns: repeat(3, 1fr); }
     .hero-stat-label { font-size: 11px; opacity: 0.78; }
     .hero-stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .budget-wrap { margin-top: 12px; background: rgba(0, 0, 0, 0.22); border-radius: 12px; padding: 9px 11px; cursor: pointer; }
-    .budget-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; opacity: 0.92; }
+    .budget-wrap { margin-top: 11px; background: rgba(0, 0, 0, 0.22); border-radius: 12px; padding: 9px 11px; cursor: pointer; }
+    .budget-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; opacity: 0.94; }
     .budget-track { height: 6px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
     .budget-fill { height: 100%; border-radius: 999px; background: #34D399; transition: width 0.3s ease; }
 
-    /* Pending Bank Inbox Banner */
+    /* Moneybook Stacked Asset Allocation Bar */
+    .alloc-bar {
+      display: flex; height: 8px; border-radius: 999px; overflow: hidden;
+      background: rgba(255,255,255,0.16); margin-top: 12px; gap: 2px;
+    }
+    .alloc-seg { height: 100%; transition: width 0.3s ease; }
+    .alloc-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 10.5px; opacity: 0.9; }
+    .alloc-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+
+    /* MOZE Calendar View */
+    .cal-card {
+      background: var(--bg-elev); border-radius: var(--radius); padding: 13px 12px;
+      border: 0.5px solid var(--sep); box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell {
+      min-height: 52px; border-radius: 12px; padding: 5px 2px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      cursor: pointer; border: 1.5px solid transparent; transition: background 0.12s ease;
+    }
+    .cal-cell:active { background: var(--bg-sub); }
+    .cal-cell.today { background: var(--accent-soft); }
+    .cal-cell.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-day-num { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .cal-exp { font-size: 9.5px; font-weight: 700; color: var(--expense); margin-top: 3px; font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-inc { font-size: 9px; font-weight: 700; color: var(--income); font-variant-numeric: tabular-nums; }
+    .cal-selected-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding-top: 9px; border-top: 0.5px solid var(--sep); font-size: 12px;
+    }
+
+    /* Pending Bank Inbox */
     .inbox-card {
-      background: var(--bg-elev);
-      border: 1.5px solid var(--amber);
-      border-radius: 18px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      background: var(--bg-elev); border: 1.5px solid var(--amber);
+      border-radius: 18px; padding: 13px 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .inbox-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .inbox-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
     .inbox-title { font-size: 14px; font-weight: 800; color: var(--amber); display: flex; align-items: center; gap: 6px; }
-    .inbox-item {
-      display: flex; align-items: center; gap: 10px; padding: 9px 0;
-      border-top: 0.5px solid var(--sep);
-    }
-    .inbox-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .mini-btn {
-      border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
+    .inbox-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 0.5px solid var(--sep); }
+    .inbox-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .mini-btn { border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .mini-btn.ok { background: var(--income-soft); color: var(--income); }
     .mini-btn.edit { background: var(--accent-soft); color: var(--accent); }
     .mini-btn.del { background: var(--expense-soft); color: var(--expense); }
+    .mini-btn.amber { background: var(--amber-soft); color: var(--amber); }
 
     /* Quick Strip */
-    .quick-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .quick-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .quick-strip::-webkit-scrollbar { display: none; }
     .quick-chip {
-      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 12px; border-radius: 14px; border: 0.5px solid var(--sep);
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 12px; border-radius: 13px; border: 0.5px solid var(--sep);
       background: var(--bg-elev); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow);
     }
     .quick-chip:active { transform: scale(0.95); }
@@ -203,9 +251,9 @@
     .seg { display: flex; background: var(--bg-sub); padding: 3px; border-radius: 12px; margin-bottom: 12px; gap: 3px; }
     .seg-btn {
       flex: 1; border: none; background: transparent; color: var(--text-sec);
-      padding: 8px 6px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 8px 5px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.14s ease;
     }
-    .seg-btn.active { background: var(--bg-elev); color: var(--text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+    .seg-btn.active { background: var(--bg-elev); color: var(--text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
     .seg-btn.active.exp { color: var(--expense); }
     .seg-btn.active.inc { color: var(--income); }
     .seg-btn.active.trf { color: var(--transfer); }
@@ -215,10 +263,10 @@
       flex: 1; background: var(--bg-elev); border: 0.5px solid var(--sep);
       border-radius: 12px; padding: 9px 12px; color: var(--text); font-size: 14px; outline: none;
     }
-    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+      flex: 0 0 auto; padding: 6px 11px; border-radius: 999px;
       border: 1px solid var(--sep); background: var(--bg-elev); color: var(--text-sec);
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
@@ -244,6 +292,7 @@
     .tx-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-sub { font-size: 11px; color: var(--text-sec); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
     .acc-pill { background: var(--bg-sub); color: var(--text-sec); padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .tag-pill { background: var(--purple-soft); color: var(--purple); padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; }
     .tx-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .tx-amt { font-size: 16px; font-weight: 700; }
     .tx-amt.expense { color: var(--expense); }
@@ -256,14 +305,15 @@
     .badge.amber { background: var(--amber-soft); color: var(--amber); }
     .badge.green { background: var(--income-soft); color: var(--income); }
     .badge.blue { background: var(--accent-soft); color: var(--accent); }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); }
     .badge.tw-up { background: var(--tw-up-soft); color: var(--tw-up); }
     .badge.tw-down { background: var(--tw-down-soft); color: var(--tw-down); }
 
-    /* Accounts & ETF Cards */
+    /* Accounts & Credit Cycle & ETF Cards */
     .acc-group-title { font-size: 12px; font-weight: 700; color: var(--text-sec); margin: 14px 4px 8px; display: flex; justify-content: space-between; }
     .acc-card {
       background: var(--bg-elev); border: 0.5px solid var(--sep); border-radius: 16px;
-      padding: 13px 14px; margin-bottom: 8px; cursor: pointer;
+      padding: 13px 14px; margin-bottom: 9px; cursor: pointer; box-shadow: var(--shadow);
     }
     .acc-card-top { display: flex; align-items: center; gap: 12px; }
     .acc-color-dot {
@@ -274,18 +324,19 @@
     .acc-name { font-size: 15px; font-weight: 700; }
     .acc-meta { font-size: 11px; color: var(--text-sec); margin-top: 2px; }
     .acc-bal { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
-    .acc-diff-bar {
+    .acc-extra-bar {
       margin-top: 9px; padding-top: 8px; border-top: 0.5px solid var(--sep);
-      display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 8px; flex-wrap: wrap;
     }
+    .credit-meter { width: 100%; height: 5px; background: var(--bg-sub); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .credit-meter-fill { height: 100%; border-radius: 999px; background: var(--expense); }
 
     .etf-card {
       background: var(--bg-elev); border: 0.5px solid var(--sep); border-radius: 16px;
-      padding: 13px 14px; margin-bottom: 10px; cursor: pointer; box-shadow: var(--shadow);
+      padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow);
     }
-    .etf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .etf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; }
     .etf-sym { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-    .etf-name { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
     .etf-pnl { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
     .etf-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
@@ -294,12 +345,14 @@
     }
     .etf-grid-lbl { color: var(--text-muted); font-size: 10px; }
     .etf-grid-val { font-weight: 700; margin-top: 2px; }
+    .etf-actions { display: flex; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 0.5px solid var(--sep); }
 
     /* Charts */
     .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; padding: 6px 0 12px; }
     .donut-svg-box { position: relative; width: 164px; height: 164px; flex-shrink: 0; }
     .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
     .cat-bar-row { margin-bottom: 11px; }
+    .cat-bar-row:last-child { margin-bottom: 0; }
     .cat-bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
     .bar-bg { height: 7px; border-radius: 999px; background: var(--bg-sub); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
@@ -330,12 +383,12 @@
     .btn-row { display: flex; gap: 8px; }
     .btn-row > * { flex: 1; }
 
-    /* Tab Bar */
+    /* Floating MOZE 5-Slot Bottom Tab Bar */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: var(--tab-glass);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-top: 0.5px solid var(--sep);
       padding: 6px 6px calc(6px + var(--safe-bottom));
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
@@ -347,23 +400,24 @@
     }
     .tab-btn svg { width: 22px; height: 22px; }
     .tab-btn.active { color: var(--accent); }
-    .fab-wrap { display: flex; justify-content: center; align-items: center; margin-top: -22px; }
+    .fab-wrap { display: flex; justify-content: center; align-items: center; margin-top: -24px; }
     .fab-btn {
-      width: 54px; height: 54px; border-radius: 18px; border: none;
-      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-      color: #fff; font-size: 28px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+      width: 56px; height: 56px; border-radius: 19px; border: none;
+      background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+      color: #fff; font-size: 29px; box-shadow: 0 8px 22px rgba(37, 99, 235, 0.5);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease;
     }
-    .fab-btn:active { transform: scale(0.93); }
+    .fab-btn:active { transform: scale(0.92); }
 
     /* Sheets */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .sheet {
       background: var(--bg-elev); width: 100%; max-width: 680px; max-height: 94vh;
       overflow-y: auto; border-radius: 24px 24px 0 0;
       padding: 10px 16px calc(16px + var(--safe-bottom));
-      animation: slideUp 0.2s ease;
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--text-muted); opacity: 0.4; margin: 0 auto 10px; }
@@ -371,7 +425,7 @@
     .sheet-title { font-size: 16px; font-weight: 800; margin: 0; }
     .sheet-close { border: none; background: var(--bg-sub); color: var(--text-sec); width: 30px; height: 30px; border-radius: 999px; font-size: 18px; cursor: pointer; }
 
-    /* Quick-Add Keypad */
+    /* Quick-Add Display & Keypad */
     .calc-display { background: var(--bg-sub); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .calc-cat-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
     .calc-nums { text-align: right; font-variant-numeric: tabular-nums; }
@@ -381,19 +435,21 @@
     .calc-val.income { color: var(--income); }
     .calc-val.transfer { color: var(--transfer); }
 
-    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 9px; }
     .cat-tile {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
       padding: 7px 4px; border-radius: 12px; border: 1.5px solid transparent;
       background: var(--bg-sub); color: var(--text-sec); font-size: 11px; font-weight: 600; cursor: pointer;
     }
     .cat-tile span.em { font-size: 19px; line-height: 1.1; }
     .cat-tile.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-    .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
     .subcat-strip::-webkit-scrollbar { display: none; }
     .subcat-pill { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--sep); background: var(--bg-sub); color: var(--text-sec); font-size: 12px; font-weight: 600; cursor: pointer; }
     .subcat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .quick-meta-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .subcat-pill.tag-active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    .quick-meta-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
     .quick-meta-bar select, .quick-meta-bar input { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
 
     .keypad {
@@ -402,7 +458,7 @@
       border-top: 0.5px solid var(--sep); display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
     }
     .k-btn {
-      height: 46px; border-radius: 12px; border: none; background: var(--key-bg); color: var(--text);
+      height: 45px; border-radius: 12px; border: none; background: var(--key-bg); color: var(--text);
       font-size: 19px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none;
     }
     .k-btn:active { opacity: 0.72; transform: scale(0.97); }
@@ -430,9 +486,9 @@
     .toast {
       position: fixed; top: calc(var(--safe-top) + 60px); left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: rgba(17, 24, 39, 0.94); color: #fff; padding: 10px 18px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95); color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 700; z-index: 200; opacity: 0; pointer-events: none;
-      transition: all 0.2s ease; max-width: 90vw; text-align: center; border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.2s ease; max-width: 90vw; text-align: center; border: 1px solid rgba(255,255,255,0.14);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -440,38 +496,42 @@
     .member-tag button { border: none; background: none; color: inherit; cursor: pointer; font-weight: 800; }
     .diff-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--sep); font-size: 12px; }
     .diff-row:last-child { border-bottom: none; }
+    .rec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--sep); }
+    .rec-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
+    <div class="topbar-left">
       <h1 class="topbar-title" id="headerTitle">明細</h1>
-      <div class="topbar-sub" id="headerSub">MOZE 風格 · 網銀抓漏 · 統一ETF損益</div>
+      <div class="topbar-sub" id="headerSub">MOZE 風格 · 麻布同步 · 統一ETF</div>
     </div>
     <div class="topbar-actions">
       <button class="cloud-pill" id="cloudPill" onclick="onCloudPillClick()">
         <span class="dot"></span>
         <span id="cloudPillText">本機模式</span>
       </button>
+      <button class="icon-btn" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="隱藏/顯示金額">👁️</button>
       <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切換深淺色">☀️</button>
     </div>
   </header>
 
   <main>
-    <!-- ==================== TAB 1: LEDGER (明細與待確認收件匣) ==================== -->
+    <!-- ==================== TAB 1: LEDGER & CALENDAR (明細/月曆) ==================== -->
     <section id="tab-ledger" class="tab-pane active">
-      <!-- Pending Auto-Synced Bank Transactions Inbox -->
+      <!-- Pending Bank Auto-Synced Inbox -->
       <div id="pendingInboxCard" class="inbox-card" style="display:none;">
         <div class="inbox-head">
           <div class="inbox-title">🔔 網銀自動抓到 <span id="pendingCountNum">0</span> 筆待確認動帳</div>
-          <button class="mini-btn ok" onclick="confirmAllPending()">全部確認入帳</button>
+          <button class="mini-btn ok" onclick="confirmAllPending()">全部確認</button>
         </div>
         <div style="font-size:11px;color:var(--text-sec);margin-bottom:6px;">
-          以下為系統從銀行通知信抓到的扣款／入帳，確認分類沒問題點「✓」即歸檔，避免錢莫名變少。
+          系統已從中信／台新通知信抓出動帳，確認分類按「✓」歸檔，不再漏記手續費或扣款。
         </div>
         <div id="pendingInboxList"></div>
       </div>
 
+      <!-- MOZE Monthly Hero Card -->
       <div class="hero-card">
         <div class="hero-top">
           <div class="month-pill">
@@ -479,9 +539,12 @@
             <span id="monthLabel">2026 年 12 月</span>
             <button onclick="shiftMonth(1)" aria-label="下個月">›</button>
           </div>
-          <span style="font-size:11px;opacity:0.85" id="heroCountBadge">0 筆明細</span>
+          <div class="view-toggle">
+            <button id="viewModeListBtn" class="active" onclick="setLedgerViewMode('list')">列表</button>
+            <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
+          </div>
         </div>
-        <div class="hero-label">本月結餘（收入 − 支出）</div>
+        <div class="hero-label">本月結餘（收入 − 支出）· <span id="heroCountBadge">0 筆</span></div>
         <div class="hero-amount" id="heroBalance">$0</div>
         <div class="hero-stats">
           <div>
@@ -493,49 +556,60 @@
             <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
           </div>
         </div>
-        <div class="budget-wrap" onclick="openBudgetModal()">
+        <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
           <div class="budget-head">
             <span id="budgetLabel">本月預算 $15,000</span>
-            <span id="budgetRemain">剩餘 $15,000</span>
+            <span id="budgetRemain">今日可花 $0/天</span>
           </div>
           <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
         </div>
       </div>
 
+      <!-- MOZE Interactive Calendar (Shown in calendar mode) -->
+      <div id="calendarViewBox" class="cal-card" style="display:none;">
+        <div class="cal-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-selected-bar" id="calSelectedBar"></div>
+      </div>
+
+      <!-- 1-Tap Visual Quick Actions -->
       <div class="quick-strip">
         <button class="quick-chip" onclick="quickPreset('飲食','早餐')">🍳 記早餐</button>
         <button class="quick-chip" onclick="quickPreset('飲食','午餐')">🍱 記午餐</button>
         <button class="quick-chip" onclick="quickPreset('飲食','手搖飲料')">🧋 記飲料</button>
         <button class="quick-chip" onclick="quickPreset('交通','加油')">⛽ 記加油</button>
         <button class="quick-chip" onclick="openPayCardModal()">💳 中信轉台新繳卡費</button>
-        <button class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 看ETF損益</button>
+        <button class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
+        <button class="quick-chip" onclick="openRecurringModal()">🔁 固定扣款</button>
       </div>
 
       <div class="search-bar">
-        <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、備註、中信/台新..." oninput="renderLedger()" />
+        <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、中信/台新..." oninput="renderLedger()" />
       </div>
       <div class="chips" id="ledgerFilterChips"></div>
       <div id="ledgerContainer"></div>
     </section>
 
-    <!-- ==================== TAB 2: ACCOUNTS & ETF (帳戶與統一證券ETF) ==================== -->
+    <!-- ==================== TAB 2: ASSETS, ACCOUNTS & 統一ETF ==================== -->
     <section id="tab-accounts" class="tab-pane">
       <div class="seg">
-        <button class="seg-btn active" id="accSegBank" onclick="switchAccSub('bank')">🏦 銀行與卡片</button>
+        <button class="seg-btn active" id="accSegBank" onclick="switchAccSub('bank')">🏦 資產與帳戶</button>
         <button class="seg-btn" id="accSegEtf" onclick="switchAccSub('etf')">📈 統一證券 ETF</button>
       </div>
 
-      <!-- Sub 1: Bank Accounts & Credit Card -->
+      <!-- Sub 1: Moneybook Asset Dashboard + Banks & Cards -->
       <div id="acc-sub-bank">
-        <div class="hero-card">
+        <div class="hero-card asset">
           <div class="hero-top">
-            <span class="hero-label">總資產淨值（含統一 ETF 市值）</span>
+            <span class="hero-label">總資產淨值（Net Worth）</span>
             <button style="border:none;background:rgba(255,255,255,0.18);color:#fff;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer" onclick="openAccountModal()">＋ 新增帳戶</button>
           </div>
           <div class="hero-amount" id="netWorthVal">$0</div>
           <div class="hero-stats three">
             <div>
-              <div class="hero-stat-label">現金與銀行</div>
+              <div class="hero-stat-label">銀行與現金</div>
               <div class="hero-stat-val" id="totalCashBankVal" style="color:#6EE7B7">$0</div>
             </div>
             <div>
@@ -543,10 +617,13 @@
               <div class="hero-stat-val" id="totalEtfValHero" style="color:#93C5FD">$0</div>
             </div>
             <div>
-              <div class="hero-stat-label">待繳卡費</div>
+              <div class="hero-stat-label">信用卡待繳</div>
               <div class="hero-stat-val" id="totalDebtVal" style="color:#FDA4AF">$0</div>
             </div>
           </div>
+          <!-- Moneybook-style Asset Allocation Bar -->
+          <div class="alloc-bar" id="assetAllocBar"></div>
+          <div class="alloc-legend" id="assetAllocLegend"></div>
         </div>
 
         <div class="btn-row" style="margin-bottom:10px;">
@@ -562,7 +639,7 @@
           <div class="hero-top">
             <div>
               <span class="hero-label">統一證券 · 台股 ETF 總市值</span>
-              <div style="font-size:10px;opacity:0.72;margin-top:2px" id="etfLastUpdateText">尚未刷新報價</div>
+              <div style="font-size:10px;opacity:0.76;margin-top:2px" id="etfLastUpdateText">尚未刷新報價</div>
             </div>
             <button style="border:none;background:rgba(255,255,255,0.2);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer" id="etfRefreshBtn" onclick="refreshAllEtfPrices(true)">🔄 刷新報價</button>
           </div>
@@ -577,34 +654,30 @@
               <div class="hero-stat-val" id="etfTotalPnlVal">$0</div>
             </div>
             <div>
-              <div class="hero-stat-label">總報酬率</div>
+              <div class="hero-stat-label">總報酬 / 配息</div>
               <div class="hero-stat-val" id="etfTotalRoiVal">0.00%</div>
             </div>
           </div>
         </div>
 
         <div class="btn-row" style="margin-bottom:12px;">
-          <button class="btn btn-primary" onclick="openEtfModal()">＋ 新增統一 ETF 持股</button>
+          <button class="btn btn-primary" onclick="openEtfModal()">＋ 新增統一 ETF</button>
           <button class="btn btn-gray" style="flex:0.75" onclick="toggleEtfFeeMode()" id="etfFeeToggleBtn">含稅費估算：開</button>
         </div>
 
         <div id="etfListContainer"></div>
-
-        <div class="card" style="font-size:12px;color:var(--text-sec);line-height:1.6;">
-          <strong style="color:var(--text)">💡 每日自動刷新原理（台股紅漲綠跌）：</strong><br>
-          • 搭配 <code>SmartExpense_AutoSync_GAS.gs</code> 設定每日 13:45 自動觸發，系統會自動抓台灣證交所／Yahoo 盤後收盤價寫入 Firebase，打開 App 直接看今日損益。<br>
-          • 在本頁新增任何台股 ETF 代號（如 <code>0050</code>、<code>006208</code>、<code>00878</code>、<code>00919</code>、<code>00679B</code>），隔天排程就會自動納入追蹤，也可隨時點右上角「🔄 刷新報價」或點擊個股手動更新收盤價。
-        </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: REPORTS & EXPIRY (報表) ==================== -->
+    <!-- ==================== TAB 3: REPORTS, BUDGETS & EXPIRY ==================== -->
     <section id="tab-reports" class="tab-pane">
       <div class="seg">
-        <button class="seg-btn active" id="repSegAnalytics" onclick="switchReportSub('analytics')">收支圓餅報表</button>
-        <button class="seg-btn" id="repSegExpiry" onclick="switchReportSub('expiry')">效期與日均折舊</button>
+        <button class="seg-btn active" id="repSegAnalytics" onclick="switchReportSub('analytics')">📊 收支分析</button>
+        <button class="seg-btn" id="repSegBudgets" onclick="switchReportSub('budgets')">🎯 分類預算</button>
+        <button class="seg-btn" id="repSegExpiry" onclick="switchReportSub('expiry')">⏳ 效期折舊</button>
       </div>
 
+      <!-- Report Sub 1: Analytics (Donut + 6-Month Cashflow Trend) -->
       <div id="rep-analytics">
         <div class="card">
           <div class="card-header">
@@ -619,23 +692,52 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">本月日均與資產摘要</h2></div>
+          <div class="card-header">
+            <h2 class="card-title">近 6 個月收支趨勢（MOZE 現金流）</h2>
+            <span style="font-size:11px;color:var(--text-sec)">綠收 / 紅支</span>
+          </div>
+          <div id="trendChartArea"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">本月財務健康指標</h2></div>
           <div class="form-grid">
             <div style="background:var(--bg-sub);padding:12px;border-radius:12px;">
               <div style="font-size:11px;color:var(--text-sec)">日均消費</div>
-              <div style="font-size:19px;font-weight:800;margin-top:3px" id="repDailyAvg">$0</div>
+              <div style="font-size:18px;font-weight:800;margin-top:3px" id="repDailyAvg">$0</div>
             </div>
             <div style="background:var(--bg-sub);padding:12px;border-radius:12px;">
-              <div style="font-size:11px;color:var(--text-sec)">持有品日均折舊</div>
-              <div style="font-size:19px;font-weight:800;margin-top:3px;color:var(--amber)" id="repDailyDep">$0/日</div>
+              <div style="font-size:11px;color:var(--text-sec)">本月儲蓄率</div>
+              <div style="font-size:18px;font-weight:800;margin-top:3px;color:var(--income)" id="repSaveRate">0%</div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Report Sub 2: MOZE Category Budgets -->
+      <div id="rep-budgets" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🎯 本月總預算控制</h2>
+            <button class="mini-btn edit" onclick="openBudgetModal()">調整總預算</button>
+          </div>
+          <div id="totalBudgetSummary"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">各分類預算（點擊項目即可設定上限）</h2>
+          </div>
+          <div id="categoryBudgetsList"></div>
+        </div>
+      </div>
+
+      <!-- Report Sub 3: Expiry & Daily Depreciation -->
       <div id="rep-expiry" style="display:none;">
         <div class="card">
-          <div class="card-header"><h2 class="card-title">效期 / 保固燈號規則</h2></div>
+          <div class="card-header">
+            <h2 class="card-title">效期 / 保固燈號與日均折舊</h2>
+            <span style="font-size:12px;font-weight:700;color:var(--amber)" id="repDailyDep">$0/日</span>
+          </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="badge red">🔴 已過期或 ≤3天</span>
             <span class="badge amber">🟡 剩餘 4~7天</span>
@@ -652,79 +754,69 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: CLOUD & RECONCILE TOOLS ==================== -->
+    <!-- ==================== TAB 4: TOOLS, RECURRING, CLOUD & CUSTOMIZE ==================== -->
     <section id="tab-tools" class="tab-pane">
       <div class="seg">
-        <button class="seg-btn active" id="toolSegCloud" onclick="switchToolSub('cloud')">☁️ 雲端API</button>
+        <button class="seg-btn active" id="toolSegCloud" onclick="switchToolSub('cloud')">☁️ 雲端/固定</button>
         <button class="seg-btn" id="toolSegReconcile" onclick="switchToolSub('reconcile')">🔍 CSV抓漏</button>
-        <button class="seg-btn" id="toolSegCompare" onclick="switchToolSub('compare')">比價/分攤</button>
-        <button class="seg-btn" id="toolSegBackup" onclick="switchToolSub('backup')">收據備份</button>
+        <button class="seg-btn" id="toolSegCompare" onclick="switchToolSub('compare')">⚖️ 比價/分攤</button>
+        <button class="seg-btn" id="toolSegManage" onclick="switchToolSub('manage')">⚙️ 分類/備份</button>
       </div>
 
-      <!-- Tool Sub 1: Firebase Cloud Sync -->
+      <!-- Tool Sub 1: Firebase Cloud Sync + MOZE Recurring Bills -->
       <div id="tool-cloud">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">☁️ Firebase 雲端即時同步（含銀行通知與ETF）</h2>
+            <h2 class="card-title">🔁 固定收支／訂閱自動入帳（MOZE 週期帳）</h2>
+            <button class="mini-btn edit" onclick="openRecurringModal()">＋ 新增</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;">
+            設定每月固定扣款（如電信費、Spotify、房租、統一證券定期定額），到期開啟 App 自動入帳不再忘記。
+          </p>
+          <div id="recurringList"></div>
+          <button class="btn btn-soft" style="margin-top:8px;min-height:38px;font-size:13px;" onclick="runDueRecurring(true)">立即檢查本月到期項目</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">☁️ Firebase 雲端即時同步</h2>
             <span class="badge blue" id="cloudStateBadge">未設定</span>
           </div>
           <div class="sync-status-card" id="cloudStatusDetail">尚未綁定 Firebase 專案。</div>
-
           <div class="field">
-            <label>1. 貼上 Firebase Web Config（整段 const firebaseConfig = { ... }）</label>
-            <textarea id="fbConfigInput" rows="4" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
+            <label>1. Firebase Web Config</label>
+            <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
           </div>
           <div class="field">
-            <label>2. 帳本同步碼（GAS 腳本的 SYNC_KEY 請填同一組）</label>
+            <label>2. 帳本同步碼（與 GAS 腳本 SYNC_KEY 一致）</label>
             <div class="btn-row">
-              <input type="text" id="fbSyncKeyInput" placeholder="例：moze-2026" style="flex:2" />
+              <input type="text" id="fbSyncKeyInput" placeholder="例：moze-8888" style="flex:2" />
               <button class="btn btn-gray" style="flex:0.8" onclick="generateSyncKey()">隨機產生</button>
             </div>
           </div>
-
           <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並啟動雲端同步</button>
+            <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並啟動同步</button>
             <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.5;display:none" onclick="disconnectFirebase()">中斷</button>
           </div>
-          <div class="btn-row" id="cloudManualBtns" style="display:none;">
-            <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 本機全量推上雲端</button>
-            <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 立即拉取雲端</button>
+          <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
+            <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
+            <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">📱 跨裝置配對與帳戶範本</h2></div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn btn-soft" onclick="copyPairingCode()">📋 複製配對碼</button>
-            <button class="btn btn-gray" onclick="promptImportPairingCode()">📥 貼上配對碼</button>
+          <div class="btn-row">
+            <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製跨裝置配對碼</button>
+            <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼連線</button>
           </div>
-          <button class="btn btn-gray" onclick="applyPersonalBankPreset()">🏦 重置/套用「中信簽帳＋台新簽帳＋台新信用卡」帳戶組</button>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><h2 class="card-title">🛡️ Firestore 規則（需開啟匿名登入）</h2></div>
-          <div class="code-box">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /smartexpense_ledgers/{ledgerId}/{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}</div>
         </div>
       </div>
 
-      <!-- Tool Sub 2: Bank CSV Diff Reconciler (抓漏模式) -->
+      <!-- Tool Sub 2: Bank CSV Diff Reconciler & Invoice -->
       <div id="tool-reconcile" style="display:none;">
         <div class="card">
           <div class="card-header"><h2 class="card-title">🔍 網銀明細 CSV 差異抓漏對帳</h2></div>
           <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            從<strong>中信網銀</strong>或<strong>台新網銀</strong>匯出明細 CSV 丟進來，系統會自動拿日期（±1天）與金額比對帳本，<strong>只把你漏記的扣款、手續費、利息標紅字抓出來</strong>。
+            匯入<strong>中信</strong>或<strong>台新</strong>網銀 CSV，自動比對日期（±1天）與金額，只標出帳本漏記的手續費、扣款或利息一鍵補齊。
           </p>
-          <div class="field">
-            <label>比對目標帳戶</label>
-            <select id="csvTargetAccount"></select>
-          </div>
+          <div class="field"><label>比對目標帳戶</label><select id="csvTargetAccount"></select></div>
           <input type="file" id="csvFileInput" accept=".csv,text/csv" style="margin-bottom:10px;" onchange="previewBankCsvDiff(event)" />
           <div id="csvPreviewArea"></div>
         </div>
@@ -738,7 +830,7 @@ service cloud.firestore {
         </div>
       </div>
 
-      <!-- Tool Sub 3: Compare & Split -->
+      <!-- Tool Sub 3: Smart Compare & Group Split -->
       <div id="tool-compare" style="display:none;">
         <div id="fxStatusBanner" class="api-status warn">
           <span id="fxStatusText">匯率狀態：初始化中...</span>
@@ -746,7 +838,7 @@ service cloud.firestore {
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">⚖️ 智慧比價（含 Open Food Facts 條碼）</h2></div>
+          <div class="card-header"><h2 class="card-title">⚖️ 智慧比價（含條碼查詢 API）</h2></div>
           <div class="btn-row" style="margin-bottom:10px;">
             <input type="text" id="barcodeInput" placeholder="條碼查詢（例：4710088412133）" style="flex:2" />
             <button class="btn btn-soft" style="flex:1" onclick="lookupBarcode()">查商品</button>
@@ -793,8 +885,23 @@ service cloud.firestore {
         </div>
       </div>
 
-      <!-- Tool Sub 4: Receipts & Backup -->
-      <div id="tool-backup" style="display:none;">
+      <!-- Tool Sub 4: Custom Categories, Receipts & Backup -->
+      <div id="tool-manage" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🏷️ 新增自訂記帳分類</h2></div>
+          <div class="form-grid">
+            <div class="field"><label>類型</label><select id="newCatType"><option value="expense">支出分類</option><option value="income">收入分類</option></select></div>
+            <div class="field"><label>圖示 Emoji</label><input type="text" id="newCatEmoji" value="🐱" placeholder="例：🐱 🏍️ ☕" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>分類名稱 *</label><input type="text" id="newCatName" placeholder="例：愛貓、重機改裝" /></div>
+            <div class="field"><label>代表色</label><select id="newCatColor"><option value="#F43F5E">玫瑰紅</option><option value="#3B82F6">寶石藍</option><option value="#10B981">翡翠綠</option><option value="#F59E0B">琥珀橘</option><option value="#8B5CF6">薰衣草紫</option><option value="#EC4899">桃粉</option></select></div>
+          </div>
+          <div class="field"><label>子分類（用逗號隔開，選填）</label><input type="text" id="newCatSubs" placeholder="例：飼料,貓砂,看醫生" /></div>
+          <button class="btn btn-primary" onclick="addCustomCategory()">新增分類</button>
+          <div id="customCatList" style="margin-top:10px;"></div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">📷 收據相簿</h2>
@@ -803,17 +910,16 @@ service cloud.firestore {
           <button class="btn btn-primary" style="margin-bottom:12px;" onclick="document.getElementById('quickCameraInput').click()">拍收據並快速記帳</button>
           <div id="receiptGallery"></div>
         </div>
+
         <div class="card">
-          <div class="card-header"><h2 class="card-title">💾 本機 JSON 備份與還原</h2></div>
+          <div class="card-header"><h2 class="card-title">💾 備份還原與帳戶範本</h2></div>
           <div class="btn-row" style="margin-bottom:8px;">
             <button class="btn btn-primary" onclick="exportBackupJSON()">匯出 JSON</button>
             <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">匯入還原</button>
             <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
           </div>
-          <div class="btn-row">
-            <button class="btn btn-gray" onclick="loadDemoData()">載入範例</button>
-            <button class="btn btn-danger" onclick="clearAllData()">清空本機明細</button>
-          </div>
+          <button class="btn btn-gray" style="margin-bottom:8px;" onclick="applyPersonalBankPreset()">🏦 套用「中信簽帳＋台新簽帳＋台新信用卡」帳戶組</button>
+          <button class="btn btn-danger" onclick="clearAllData()">清空本機明細</button>
         </div>
       </div>
     </section>
@@ -827,7 +933,7 @@ service cloud.firestore {
     </button>
     <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
-      <span>帳戶/ETF</span>
+      <span>資產/ETF</span>
     </button>
     <div class="fab-wrap"><button class="fab-btn" onclick="openQuickAdd()" aria-label="快速記帳">＋</button></div>
     <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">
@@ -835,12 +941,12 @@ service cloud.firestore {
       <span>報表</span>
     </button>
     <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-      <span>雲端工具</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>更多</span>
     </button>
   </nav>
 
-  <!-- ==================== QUICK-ADD SHEET ==================== -->
+  <!-- ==================== MOZE 3-SEC QUICK-ADD SHEET ==================== -->
   <div class="modal-backdrop" id="quickAddModal" onclick="if(event.target===this) closeQuickAdd()">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -852,11 +958,13 @@ service cloud.firestore {
         </div>
       </div>
       <input type="hidden" id="qaEditId" />
+
       <div class="seg">
         <button class="seg-btn exp active" id="qaTypeExp" onclick="setQaType('expense')">支出</button>
         <button class="seg-btn inc" id="qaTypeInc" onclick="setQaType('income')">收入</button>
         <button class="seg-btn trf" id="qaTypeTrf" onclick="setQaType('transfer')">轉帳</button>
       </div>
+
       <div class="calc-display">
         <div class="calc-cat-badge">
           <span style="font-size:22px" id="qaCatEmoji">🍔</span>
@@ -870,13 +978,24 @@ service cloud.firestore {
           <div class="calc-val expense" id="qaAmountText">$0</div>
         </div>
       </div>
+
       <div id="qaCatSection">
         <div class="cat-grid" id="qaCatGrid"></div>
         <div class="subcat-strip" id="qaSubcatStrip"></div>
       </div>
+
+      <!-- Account + Date + Installment Strip -->
       <div class="quick-meta-bar" id="qaAccNormal">
-        <select id="qaAccount"></select>
+        <select id="qaAccount" onchange="updateInstallmentVisibility()"></select>
         <input type="date" id="qaDate" />
+      </div>
+      <div id="qaInstallmentBar" style="display:none;margin-bottom:8px;">
+        <select id="qaInstallments" style="padding:8px 10px;font-size:13px;border-radius:10px;">
+          <option value="1">💳 信用卡：一次付清</option>
+          <option value="3">💳 信用卡分期：分 3 期（自動拆成 3 個月）</option>
+          <option value="6">💳 信用卡分期：分 6 期（自動拆成 6 個月）</option>
+          <option value="12">💳 信用卡分期：分 12 期（自動拆成 12 個月）</option>
+        </select>
       </div>
       <div id="qaAccTransfer" style="display:none;margin-bottom:8px;">
         <div class="quick-meta-bar">
@@ -888,16 +1007,21 @@ service cloud.firestore {
           <input type="date" id="qaDateTrf" />
         </div>
       </div>
+
+      <!-- Quick #Tag Strip -->
+      <div class="subcat-strip" id="qaTagsStrip"></div>
+
       <div style="display:flex;gap:8px;margin-bottom:8px;">
         <input type="text" id="qaTitle" placeholder="備註 / 商家名稱（選填）" style="flex:1;padding:9px 11px;font-size:14px;" />
-        <button type="button" class="btn btn-gray" style="width:auto;min-height:38px;padding:0 12px;font-size:12px;" onclick="toggleQaExtras()">效期/收據 ▾</button>
+        <button type="button" class="btn btn-gray" style="width:auto;min-height:38px;padding:0 11px;font-size:12px;" onclick="toggleQaExtras()">效期/收據 ▾</button>
       </div>
+
       <div id="qaExtrasBox" style="display:none;background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:8px;">
         <div class="form-grid">
           <div class="field" style="margin-bottom:8px;"><label>到期 / 保固日</label><input type="date" id="qaExpiry" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
           <div class="field" style="margin-bottom:8px;"><label>折舊天數</label><input type="number" id="qaDays" inputmode="numeric" placeholder="自動算" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
         </div>
-        <div class="field" style="margin-bottom:8px;"><label>備註</label><input type="text" id="qaNote" placeholder="規格 / 發票 / 銀行通知來源" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
+        <div class="field" style="margin-bottom:8px;"><label>補充備註</label><input type="text" id="qaNote" placeholder="規格 / 發票號碼" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
         <div class="field" style="margin-bottom:0;">
           <label>收據照片</label>
           <input type="file" id="qaPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" style="background:var(--bg-elev);font-size:12px;padding:7px;" />
@@ -905,6 +1029,7 @@ service cloud.firestore {
           <button type="button" id="qaRemovePhotoBtn" class="btn btn-danger" style="margin-top:6px;min-height:34px;font-size:12px;display:none" onclick="removeModalPhoto()">移除照片</button>
         </div>
       </div>
+
       <div class="keypad">
         <button type="button" class="k-btn" onclick="kpPress('7')">7</button>
         <button type="button" class="k-btn" onclick="kpPress('8')">8</button>
@@ -924,12 +1049,12 @@ service cloud.firestore {
         <button type="button" class="k-btn op" onclick="kpPress('*')">×</button>
         <button type="button" class="k-btn op" onclick="kpPress('C')">AC</button>
         <button type="button" class="k-btn op" onclick="kpPress('=')">＝</button>
-        <button type="button" class="k-btn save" onclick="saveQuickAdd()">儲存並確認</button>
+        <button type="button" class="k-btn save" onclick="saveQuickAdd()">儲存紀錄</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 1-TAP PAY CARD MODAL (中信 -> 台新 -> 繳卡費) ==================== -->
+  <!-- ==================== 1-TAP PAY CARD MODAL ==================== -->
   <div class="modal-backdrop" id="payCardModal" onclick="if(event.target===this) closePayCardModal()">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -938,21 +1063,21 @@ service cloud.firestore {
         <button class="sheet-close" onclick="closePayCardModal()">×</button>
       </div>
       <p style="font-size:12px;color:var(--text-sec);margin:0 0 12px;line-height:1.5;">
-        自動產生兩筆連動紀錄：<strong>① 中信簽帳 ➔ 台新簽帳</strong>（保留手續費欄位）、<strong>② 台新簽帳 ➔ 信用卡繳費</strong>，讓台新簽帳自動歸零、信用卡待繳歸零。
+        自動建立兩筆連動轉帳：<strong>① 中信簽帳 ➔ 台新簽帳</strong>、<strong>② 台新簽帳 ➔ 信用卡繳費</strong>，讓台新維持 $0 且信用卡待繳歸零。
       </p>
       <div class="form-grid">
         <div class="field"><label>本次繳卡費金額 *</label><input type="number" id="pcAmount" inputmode="decimal" placeholder="例如：8500" /></div>
-        <div class="field"><label>跨行轉帳手續費</label><input type="number" id="pcFee" inputmode="numeric" value="0" placeholder="0 或 15" /></div>
+        <div class="field"><label>跨行轉帳手續費</label><input type="number" id="pcFee" inputmode="numeric" value="0" /></div>
       </div>
-      <div class="field"><label>出錢帳戶（預設中信簽帳）</label><select id="pcSourceAcc"></select></div>
-      <div class="field"><label>中轉扣款帳戶（預設台新簽帳）</label><select id="pcMidAcc"></select></div>
+      <div class="field"><label>出錢帳戶（中信簽帳）</label><select id="pcSourceAcc"></select></div>
+      <div class="field"><label>中轉扣款帳戶（台新簽帳）</label><select id="pcMidAcc"></select></div>
       <div class="field"><label>繳費目標信用卡</label><select id="pcCardAcc"></select></div>
       <div class="field"><label>繳款日期</label><input type="date" id="pcDate" /></div>
-      <button class="btn btn-primary" onclick="executePayCardFlow()">確認執行繳卡費（同步雲端）</button>
+      <button class="btn btn-primary" onclick="executePayCardFlow()">確認執行繳卡費</button>
     </div>
   </div>
 
-  <!-- ==================== ETF ADD/EDIT MODAL ==================== -->
+  <!-- ==================== ETF ADD / EDIT / DCA BUY MODAL ==================== -->
   <div class="modal-backdrop" id="etfModal" onclick="if(event.target===this) closeEtfModal()">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -962,33 +1087,83 @@ service cloud.firestore {
       </div>
       <input type="hidden" id="etfEditId" />
       <div class="form-grid">
-        <div class="field">
-          <label>台股 ETF 代號 *</label>
-          <input type="text" id="etfSymbol" placeholder="例：006208 或 00878" style="text-transform:uppercase" />
-        </div>
-        <div class="field">
-          <label>簡稱（選填，刷新後自動帶入）</label>
-          <input type="text" id="etfName" placeholder="例：富邦台50" />
-        </div>
+        <div class="field"><label>台股 ETF 代號 *</label><input type="text" id="etfSymbol" placeholder="例：006208" style="text-transform:uppercase" /></div>
+        <div class="field"><label>中文名稱（可留空自動抓）</label><input type="text" id="etfName" placeholder="例：富邦台50" /></div>
       </div>
       <div class="form-grid">
-        <div class="field"><label>持有股數（支援零股）*</label><input type="number" id="etfShares" inputmode="decimal" placeholder="例：1000 或 250" /></div>
-        <div class="field"><label>平均買進成本（元/股）*</label><input type="number" id="etfAvgCost" inputmode="decimal" step="0.01" placeholder="例：108.5" /></div>
+        <div class="field"><label>持有股數（支援零股）*</label><input type="number" id="etfShares" inputmode="decimal" placeholder="1000" /></div>
+        <div class="field"><label>平均成本（元/股）*</label><input type="number" id="etfAvgCost" inputmode="decimal" step="0.01" placeholder="110.5" /></div>
       </div>
       <div class="form-grid">
-        <div class="field"><label>目前市價（可留空自動抓）</label><input type="number" id="etfManualPrice" inputmode="decimal" step="0.01" placeholder="留空或手動填" /></div>
-        <div class="field">
-          <label>市場別</label>
-          <select id="etfMarket">
-            <option value="TW">上市 (TWSE，多數股票ETF)</option>
-            <option value="TWO">上櫃 (TPEx，多數債券ETF如00679B)</option>
-          </select>
-        </div>
+        <div class="field"><label>目前市價（留空自動抓）</label><input type="number" id="etfManualPrice" inputmode="decimal" step="0.01" /></div>
+        <div class="field"><label>市場別</label><select id="etfMarket"><option value="TW">上市 (TWSE)</option><option value="TWO">上櫃 (TPEx 債券ETF)</option></select></div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="saveEtfHolding()">儲存並試算損益</button>
+        <button class="btn btn-primary" onclick="saveEtfHolding()">儲存持股</button>
         <button class="btn btn-danger" id="etfDeleteBtn" style="display:none" onclick="deleteEtfHolding()">刪除</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== ETF 加碼 / 定期定額買進 MODAL ==================== -->
+  <div class="modal-backdrop" id="etfBuyModal" onclick="if(event.target===this) closeEtfBuyModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="etfBuyTitle">＋ 加碼 / 定期定額更新均價</h2>
+        <button class="sheet-close" onclick="closeEtfBuyModal()">×</button>
+      </div>
+      <input type="hidden" id="etfBuyId" />
+      <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;" id="etfBuyCurrentInfo"></p>
+      <div class="form-grid">
+        <div class="field"><label>本次買進股數 *</label><input type="number" id="etfBuyShares" inputmode="decimal" placeholder="例：50" /></div>
+        <div class="field"><label>本次成交價（元）*</label><input type="number" id="etfBuyPrice" inputmode="decimal" step="0.01" placeholder="例：204.3" /></div>
+      </div>
+      <div class="field">
+        <label>同步從哪個銀行帳戶扣款（選「不扣款」則只更新均價）</label>
+        <select id="etfBuyDeductAcc"></select>
+      </div>
+      <button class="btn btn-primary" onclick="executeEtfBuyMore()">確認加碼並重算平均成本</button>
+    </div>
+  </div>
+
+  <!-- ==================== ETF 配息入帳 MODAL ==================== -->
+  <div class="modal-backdrop" id="etfDivModal" onclick="if(event.target===this) closeEtfDivModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="etfDivTitle">💰 紀錄 ETF 配息入帳</h2>
+        <button class="sheet-close" onclick="closeEtfDivModal()">×</button>
+      </div>
+      <input type="hidden" id="etfDivId" />
+      <div class="form-grid">
+        <div class="field"><label>實領配息金額 (TWD) *</label><input type="number" id="etfDivAmount" inputmode="decimal" placeholder="例：1200" /></div>
+        <div class="field"><label>入帳日期</label><input type="date" id="etfDivDate" /></div>
+      </div>
+      <div class="field"><label>配息匯入帳戶</label><select id="etfDivAcc"></select></div>
+      <button class="btn btn-green" onclick="executeEtfDividend()">紀錄配息（同步記帳收入）</button>
+    </div>
+  </div>
+
+  <!-- ==================== RECURRING BILL MODAL ==================== -->
+  <div class="modal-backdrop" id="recurringModal" onclick="if(event.target===this) closeRecurringModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">🔁 新增每月固定收支 / 訂閱</h2>
+        <button class="sheet-close" onclick="closeRecurringModal()">×</button>
+      </div>
+      <div class="field"><label>項目名稱 *</label><input type="text" id="recTitle" placeholder="例：Spotify 學生方案、手機電信費、房租" /></div>
+      <div class="form-grid">
+        <div class="field"><label>類型</label><select id="recType"><option value="expense">每月固定支出</option><option value="income">每月固定收入</option></select></div>
+        <div class="field"><label>金額 (TWD) *</label><input type="number" id="recAmount" inputmode="decimal" placeholder="149" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>每月扣款日 (1~28)</label><input type="number" id="recDay" inputmode="numeric" min="1" max="28" value="5" /></div>
+        <div class="field"><label>分類</label><select id="recCategory"></select></div>
+      </div>
+      <div class="field"><label>扣款 / 入帳帳戶</label><select id="recAccount"></select></div>
+      <button class="btn btn-primary" onclick="saveRecurringRule()">儲存週期規則</button>
     </div>
   </div>
 
@@ -1005,8 +1180,8 @@ service cloud.firestore {
       <div class="form-grid">
         <div class="field">
           <label>帳戶類別</label>
-          <select id="accGroup">
-            <option value="bank">🏦 銀行 / 簽帳金融卡</option>
+          <select id="accGroup" onchange="toggleCreditFields()">
+            <option value="bank">🏦 銀行 / 簽帳卡</option>
             <option value="credit">💳 信用卡</option>
             <option value="cash">💵 現金</option>
             <option value="ewallet">📱 行動支付 / 票證</option>
@@ -1023,7 +1198,11 @@ service cloud.firestore {
       </div>
       <div class="form-grid">
         <div class="field"><label>初始餘額 (TWD)</label><input type="number" id="accInitBal" inputmode="decimal" placeholder="0" /></div>
-        <div class="field"><label>信用額度（信用卡選填）</label><input type="number" id="accLimit" inputmode="decimal" placeholder="50000" /></div>
+        <div class="field" id="accLimitWrap"><label>信用額度（信用卡）</label><input type="number" id="accLimit" inputmode="decimal" placeholder="50000" /></div>
+      </div>
+      <div class="form-grid" id="accBillingWrap" style="display:none;">
+        <div class="field"><label>每月結帳日 (1~28)</label><input type="number" id="accBillingDay" inputmode="numeric" placeholder="例：15" /></div>
+        <div class="field"><label>每月繳款截止日</label><input type="number" id="accDueDay" inputmode="numeric" placeholder="例：2" /></div>
       </div>
       <div id="accReconcileBox" style="display:none;background:var(--bg-sub);padding:12px;border-radius:14px;margin-bottom:12px;">
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 餘額校對（帳面：<span id="accCurrentBalHint">$0</span>）</div>
@@ -1056,19 +1235,22 @@ service cloud.firestore {
   <div class="toast" id="toast"></div>
 
   <script>
-    // ==================== STORAGE KEYS ====================
-    const STORE_TX       = 'smartexpense_moze_v2_tx';
-    const STORE_ACCOUNTS = 'smartexpense_moze_v2_accounts';
-    const STORE_SETTINGS = 'smartexpense_moze_v2_settings';
-    const STORE_CLOUD    = 'smartexpense_moze_v3_cloud_cfg';
-    const STORE_ETF      = 'smartexpense_moze_v4_etf';
-    const STORE_ETF_PX   = 'smartexpense_moze_v4_etf_prices';
-    const STORE_BANK_BAL = 'smartexpense_moze_v4_bank_bal';
-    const STORE_COMPARE  = 'smartexpense_ios_compare_v1';
-    const STORE_SPLIT    = 'smartexpense_ios_split_v1';
+    // ==================== STORAGE KEYS (100% COMPATIBLE WITH v2/v3/v4) ====================
+    const STORE_TX        = 'smartexpense_moze_v2_tx';
+    const STORE_ACCOUNTS  = 'smartexpense_moze_v2_accounts';
+    const STORE_SETTINGS  = 'smartexpense_moze_v2_settings';
+    const STORE_CLOUD     = 'smartexpense_moze_v3_cloud_cfg';
+    const STORE_ETF       = 'smartexpense_moze_v4_etf';
+    const STORE_ETF_PX    = 'smartexpense_moze_v4_etf_prices';
+    const STORE_BANK_BAL  = 'smartexpense_moze_v4_bank_bal';
+    const STORE_RECURRING = 'smartexpense_moze_v5_recurring';
+    const STORE_CAT_BUDG  = 'smartexpense_moze_v5_cat_budgets';
+    const STORE_CUST_CATS = 'smartexpense_moze_v5_custom_cats';
+    const STORE_COMPARE   = 'smartexpense_ios_compare_v1';
+    const STORE_SPLIT     = 'smartexpense_ios_split_v1';
 
-    // ==================== CATEGORIES ====================
-    const EXPENSE_CATS = [
+    // ==================== BUILT-IN CATEGORIES & TAGS ====================
+    const BASE_EXPENSE_CATS = [
       { id: '飲食', emoji: '🍔', color: '#F43F5E', subs: ['早餐', '午餐', '晚餐', '手搖飲料', '宵夜點心', '聚餐'] },
       { id: '交通', emoji: '🛵', color: '#3B82F6', subs: ['加油', '機車保養', '停車費', '捷運公車', '計程車'] },
       { id: '日用品', emoji: '🧻', color: '#10B981', subs: ['超市採買', '生活耗材', '個人清潔', '寵物貓咪'] },
@@ -1081,13 +1263,15 @@ service cloud.firestore {
       { id: '其他', emoji: '📦', color: '#64748B', subs: ['雜項支出', '手續費', '合購分攤', '餘額調整'] }
     ];
 
-    const INCOME_CATS = [
+    const BASE_INCOME_CATS = [
       { id: '薪資', emoji: '💼', color: '#10B981', subs: ['正職薪水', '打工兼職', '接案收入'] },
       { id: '零用獎金', emoji: '🧧', color: '#F59E0B', subs: ['生活費', '獎學金', '年終獎金'] },
       { id: '回饋投資', emoji: '📈', color: '#3B82F6', subs: ['ETF配息', '刷卡回饋', '活存利息', '發票中獎'] },
       { id: '代墊收回', emoji: '🤝', color: '#8B5CF6', subs: ['合購收款', '聚餐分帳', '退款入帳'] },
       { id: '其他收入', emoji: '✨', color: '#06B6D4', subs: ['其他入帳', '餘額調整'] }
     ];
+
+    const DEFAULT_TAGS = ['必要', '聚餐', '約會', '貓咪', '衝動消費', '可報帳', '定期定額'];
 
     const GROUP_META = {
       bank:    { label: '銀行 / 簽帳卡', emoji: '🏦' },
@@ -1099,13 +1283,16 @@ service cloud.firestore {
     const FALLBACK_RATES_TO_TWD = { TWD: 1, USD: 32.5, JPY: 0.212, KRW: 0.023, EUR: 34.8, HKD: 4.18 };
     let liveRatesToTWD = { ...FALLBACK_RATES_TO_TWD };
 
-    // ==================== APP STATE ====================
+    // ==================== STATE ====================
     let transactions = [];
     let accounts = [];
-    let etfHoldings = [];   // [{ id, symbol, name, shares, avgCost, market }]
-    let etfPrices = {};     // { '006208': { price, prevClose, change, changePct, name, updatedAt } }
-    let bankReportedBal = {}; // { 'acc_ctbc': { balance, updatedAt, note } }
-    let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true };
+    let etfHoldings = [];
+    let etfPrices = {};
+    let bankReportedBal = {};
+    let recurringRules = [];
+    let categoryBudgets = {}; // { '飲食': 8000, ... }
+    let customCats = { expense: [], income: [] };
+    let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
 
@@ -1119,20 +1306,31 @@ service cloud.firestore {
     let unsubTx = null;
     let suppressRemoteWrite = false;
 
+    // UI State
     let viewYear = new Date().getFullYear();
     let viewMonth = new Date().getMonth();
+    let ledgerViewMode = 'list'; // list | calendar
+    let selectedCalDate = '';
     let ledgerFilter = '全部';
     let repChartType = 'expense';
     let currentExpiryFilter = 'all';
 
+    // Quick-Add Modal State
     let qaType = 'expense';
     let qaCategory = '飲食';
     let qaSubcat = '午餐';
+    let qaSelectedTags = [];
     let kpExpr = '';
     let modalPhotoDataUrl = '';
     let pendingCsvDiff = [];
 
     // ==================== HELPERS ====================
+    function getAllCats(type) {
+      return type === 'income'
+        ? [...BASE_INCOME_CATS, ...(customCats.income || [])]
+        : [...BASE_EXPENSE_CATS, ...(customCats.expense || [])];
+    }
+
     function todayStr(offset = 0) {
       const d = new Date(); d.setDate(d.getDate() + offset);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1146,6 +1344,11 @@ service cloud.firestore {
       const p = str.split('-').map(Number);
       if (p.length !== 3 || p.some(isNaN)) return null;
       return new Date(p[0], p[1] - 1, p[2]);
+    }
+    function addMonthsToDateStr(dateStr, addM) {
+      const d = parseLocalDate(dateStr) || new Date();
+      const target = new Date(d.getFullYear(), d.getMonth() + addM, Math.min(d.getDate(), 28));
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
     }
     function daysUntil(expiryStr) {
       if (!expiryStr) return null;
@@ -1165,6 +1368,13 @@ service cloud.firestore {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
     function fmtMoney(n, signed = false) {
+      if (settings.privacyMode) return '••••';
+      const num = Math.round(Number(n) || 0);
+      const abs = '$' + Math.abs(num).toLocaleString('zh-TW');
+      if (signed) return num > 0 ? '+' + abs : (num < 0 ? '-' + abs : '$0');
+      return num < 0 ? '-' + abs : abs;
+    }
+    function fmtMoneyRaw(n, signed = false) {
       const num = Math.round(Number(n) || 0);
       const abs = '$' + Math.abs(num).toLocaleString('zh-TW');
       if (signed) return num > 0 ? '+' + abs : (num < 0 ? '-' + abs : '$0');
@@ -1178,7 +1388,7 @@ service cloud.firestore {
     }
     function getCatMeta(type, catId) {
       if (type === 'transfer') return { id: '轉帳', emoji: '⇄', color: '#3B82F6', subs: [] };
-      const list = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+      const list = getAllCats(type);
       return list.find(c => c.id === catId) || list[list.length - 1];
     }
     function getAccountById(id) {
@@ -1229,85 +1439,62 @@ service cloud.firestore {
       return isFinite(res) ? Math.max(0, Math.round(res * 100) / 100) : 0;
     }
 
-    // ==================== PERSONAL DEFAULT PRESETS ====================
+    // ==================== PERSONAL PRESETS ====================
     function buildPersonalDefaultAccounts() {
       return [
         { id: 'acc_ctbc',    name: '中信簽帳卡（主力）', group: 'bank',   initialBalance: 0, creditLimit: 0, color: '#0D9488' },
         { id: 'acc_taishin', name: '台新簽帳卡（繳卡費中轉）', group: 'bank', initialBalance: 0, creditLimit: 0, color: '#F59E0B' },
-        { id: 'acc_card',    name: '台新信用卡',         group: 'credit', initialBalance: 0, creditLimit: 50000, color: '#E11D48' },
-        { id: 'acc_cash',    name: '現金錢包',           group: 'cash',   initialBalance: 1000, creditLimit: 0, color: '#10B981' }
-      ];
-    }
-
-    function buildDefaultEtfHoldings() {
-      return [
-        { id: 'etf_demo1', symbol: '006208', name: '富邦台50（範例，點擊改你的股數）', shares: 100, avgCost: 110, market: 'TW' }
+        { id: 'acc_card',    name: '台新信用卡', group: 'credit', initialBalance: 0, creditLimit: 50000, billingDay: 15, dueDay: 2, color: '#E11D48' },
+        { id: 'acc_cash',    name: '現金錢包', group: 'cash',   initialBalance: 1000, creditLimit: 0, color: '#10B981' }
       ];
     }
 
     function applyPersonalBankPreset() {
-      if (!confirm('要將帳戶列表套用為「中信簽帳卡、台新簽帳卡、台新信用卡、現金」嗎？（會保留現有明細）')) return;
+      if (!confirm('套用「中信簽帳卡、台新簽帳卡、台新信用卡、現金」帳戶組嗎？（現有明細會保留）')) return;
       accounts = buildPersonalDefaultAccounts();
       settings.lastAccountId = 'acc_ctbc';
-      saveAllData(true);
-      renderAll();
-      showToast('已套用你的中信／台新專屬帳戶組！');
+      saveAllData(true); renderAll();
+      showToast('已套用中信／台新專屬帳戶組！');
     }
 
     // ==================== FIREBASE CLOUD SYNC ====================
     function setCloudUI(state, errMsg = '') {
       cloudStatus = state; cloudErrorMsg = errMsg;
-      const pill = document.getElementById('cloudPill');
-      const txt = document.getElementById('cloudPillText');
-      const badge = document.getElementById('cloudStateBadge');
-      const detail = document.getElementById('cloudStatusDetail');
-      const manualBtns = document.getElementById('cloudManualBtns');
-      const discBtn = document.getElementById('fbDisconnectBtn');
-
+      const pill = document.getElementById('cloudPill'), txt = document.getElementById('cloudPillText');
+      const badge = document.getElementById('cloudStateBadge'), detail = document.getElementById('cloudStatusDetail');
+      const manualBtns = document.getElementById('cloudManualBtns'), discBtn = document.getElementById('fbDisconnectBtn');
       pill.className = 'cloud-pill' + (state !== 'local' ? ' ' + state : '');
       if (state === 'local') {
         txt.textContent = '本機模式'; badge.className = 'badge blue'; badge.textContent = '未設定';
         manualBtns.style.display = 'none'; discBtn.style.display = 'none';
-        detail.innerHTML = '尚未綁定 Firebase。設定後，GAS 腳本抓到的<strong>中信／台新通知信</strong>與<strong>每日 ETF 收盤價</strong>會自動同步到這台手機。';
+        detail.innerHTML = '尚未綁定 Firebase。設定後，中信／台新通知信與每小時 ETF 報價會即時雙向同步。';
       } else if (state === 'syncing') {
         txt.textContent = '同步中...'; badge.className = 'badge amber'; badge.textContent = '連線中';
         manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `正在連線至 Firebase <strong>${escapeHtml(cloudCfg?.config?.projectId || '')}</strong>...`;
+        detail.innerHTML = `連線至 <strong>${escapeHtml(cloudCfg?.config?.projectId || '')}</strong>...`;
       } else if (state === 'connected') {
         txt.textContent = '雲端同步'; badge.className = 'badge green'; badge.textContent = '已連線';
         manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `✅ 已連線至 <strong>${escapeHtml(cloudCfg.config.projectId)}</strong><br>
-          帳本同步碼：<strong>${escapeHtml(cloudCfg.syncKey)}</strong> · 明細 ${transactions.length} 筆 · ETF ${etfHoldings.length} 檔<br>
-          最近同步：${cloudLastSync || nowTimeStr()}`;
+        detail.innerHTML = `✅ 已連線 <strong>${escapeHtml(cloudCfg.config.projectId)}</strong>（同步碼：<strong>${escapeHtml(cloudCfg.syncKey)}</strong>）<br>明細 ${transactions.length} 筆 · ETF ${etfHoldings.length} 檔 · 固定帳 ${recurringRules.length} 項 · 更新：${cloudLastSync || nowTimeStr()}`;
       } else if (state === 'error') {
-        txt.textContent = '同步異常'; badge.className = 'badge red'; badge.textContent = '連線異常';
+        txt.textContent = '同步異常'; badge.className = 'badge red'; badge.textContent = '異常';
         manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `⚠️ 雲端異常：<strong>${escapeHtml(errMsg)}</strong><br>離線時仍可正常記帳。`;
+        detail.innerHTML = `⚠️ <strong>${escapeHtml(errMsg)}</strong>（本機仍可離線記帳）`;
       }
     }
-
     function onCloudPillClick() { switchTab('tools'); switchToolSub('cloud'); }
-
     function parseFirebaseConfigText(raw) {
-      const text = String(raw || '').trim();
-      if (!text) return null;
+      const text = String(raw || '').trim(); if (!text) return null;
       try { const o = JSON.parse(text); if (o?.apiKey && o?.projectId) return o; } catch {}
-      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
       const out = {};
-      keys.forEach(k => {
+      ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'].forEach(k => {
         const m = text.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
         if (m) out[k] = m[1].trim();
       });
       return (out.apiKey && out.projectId) ? out : null;
     }
-
-    function generateSyncKey() {
-      document.getElementById('fbSyncKeyInput').value = 'moze-' + Math.random().toString(36).slice(2, 8);
-    }
-
-    function getLedgerDocRef() {
-      return (fbDb && cloudCfg?.syncKey) ? fbDb.collection('smartexpense_ledgers').doc(cloudCfg.syncKey) : null;
-    }
+    function generateSyncKey() { document.getElementById('fbSyncKeyInput').value = 'moze-' + Math.random().toString(36).slice(2, 8); }
+    function getLedgerDocRef() { return (fbDb && cloudCfg?.syncKey) ? fbDb.collection('smartexpense_ledgers').doc(cloudCfg.syncKey) : null; }
 
     async function initCloudConnection(isNewSetup = false) {
       if (!cloudCfg?.config || !cloudCfg?.syncKey) { setCloudUI('local'); return; }
@@ -1316,15 +1503,11 @@ service cloud.firestore {
         setCloudUI('syncing');
         if (unsubMeta) { unsubMeta(); unsubMeta = null; }
         if (unsubTx) { unsubTx(); unsubTx = null; }
-
         const appName = 'smartexpense_' + cloudCfg.config.projectId;
-        let app = firebase.apps.find(a => a.name === appName);
-        if (!app) app = firebase.initializeApp(cloudCfg.config, appName);
-
+        let app = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(cloudCfg.config, appName);
         const auth = app.auth();
         if (!auth.currentUser) await auth.signInAnonymously();
         fbDb = app.firestore();
-
         const ledgerRef = getLedgerDocRef();
         const metaSnap = await ledgerRef.get();
         if (!metaSnap.exists) await pushAllLocalToCloud(true);
@@ -1334,10 +1517,13 @@ service cloud.firestore {
           const d = doc.data();
           suppressRemoteWrite = true;
           if (Array.isArray(d.accounts) && d.accounts.length) accounts = d.accounts;
-          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); }
+          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
           if (d.etfPrices && typeof d.etfPrices === 'object') etfPrices = { ...etfPrices, ...d.etfPrices };
           if (d.bankReportedBal && typeof d.bankReportedBal === 'object') bankReportedBal = { ...bankReportedBal, ...d.bankReportedBal };
+          if (Array.isArray(d.recurringRules)) recurringRules = d.recurringRules;
+          if (d.categoryBudgets && typeof d.categoryBudgets === 'object') categoryBudgets = d.categoryBudgets;
+          if (d.customCats && typeof d.customCats === 'object') customCats = { expense: d.customCats.expense || [], income: d.customCats.income || [] };
           if (Array.isArray(d.compareItems)) { compareItems = d.compareItems; localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems)); }
           if (d.splitState?.members) { splitState = d.splitState; localStorage.setItem(STORE_SPLIT, JSON.stringify(splitState)); }
           saveLocalOnly();
@@ -1366,10 +1552,9 @@ service cloud.firestore {
         if (isNewSetup) showToast('☁️ Firebase 雲端同步已啟動！');
       } catch (err) {
         let msg = err.message || '連線失敗';
-        if (msg.includes('operation-not-allowed')) msg = '請先在 Firebase Authentication 開啟「匿名」登入';
-        else if (msg.includes('permission')) msg = 'Firestore 權限被拒，請套用安全規則';
+        if (msg.includes('operation-not-allowed')) msg = '請先在 Firebase Authentication 開啟匿名登入';
+        else if (msg.includes('permission')) msg = 'Firestore 權限被拒，請檢查安全規則';
         setCloudUI('error', msg);
-        if (isNewSetup) showToast('連線失敗：' + msg);
       }
     }
 
@@ -1382,28 +1567,23 @@ service cloud.firestore {
       localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
       await initCloudConnection(true);
     }
-
     function disconnectFirebase() {
       if (!confirm('確定中斷雲端連線？')) return;
       if (unsubMeta) { unsubMeta(); unsubMeta = null; }
       if (unsubTx) { unsubTx(); unsubTx = null; }
-      fbDb = null; cloudCfg = null;
-      localStorage.removeItem(STORE_CLOUD);
-      setCloudUI('local');
-      showToast('已切回本機模式');
+      fbDb = null; cloudCfg = null; localStorage.removeItem(STORE_CLOUD);
+      setCloudUI('local'); showToast('已切回本機模式');
     }
-
     async function syncMetaToCloud() {
       if (suppressRemoteWrite || !fbDb || !cloudCfg) return;
       try {
         await getLedgerDocRef().set({
-          accounts, settings, etfHoldings, etfPrices, bankReportedBal, compareItems, splitState, updatedAt: Date.now()
+          accounts, settings, etfHoldings, etfPrices, bankReportedBal,
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, updatedAt: Date.now()
         }, { merge: true });
-        cloudLastSync = nowTimeStr();
-        setCloudUI('connected');
+        cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
-
     async function syncTxUpsertToCloud(tx) {
       if (suppressRemoteWrite || !fbDb || !cloudCfg || !tx?.id) return;
       try {
@@ -1411,7 +1591,6 @@ service cloud.firestore {
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
-
     async function syncTxDeleteFromCloud(txId) {
       if (suppressRemoteWrite || !fbDb || !cloudCfg || !txId) return;
       try {
@@ -1419,56 +1598,46 @@ service cloud.firestore {
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
-
     async function pushAllLocalToCloud(silent = false) {
       if (!fbDb || !cloudCfg) { showToast('請先連線 Firebase'); return; }
       try {
         setCloudUI('syncing');
-        const ledgerRef = getLedgerDocRef();
-        await ledgerRef.set({
-          accounts, settings, etfHoldings, etfPrices, bankReportedBal, compareItems, splitState, updatedAt: Date.now()
+        const ref = getLedgerDocRef();
+        await ref.set({
+          accounts, settings, etfHoldings, etfPrices, bankReportedBal,
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const batch = fbDb.batch();
           transactions.slice(i, i + 400).forEach(tx => {
-            batch.set(ledgerRef.collection('transactions').doc(tx.id), { ...tx, updatedAt: tx.updatedAt || Date.now() }, { merge: true });
+            batch.set(ref.collection('transactions').doc(tx.id), { ...tx, updatedAt: tx.updatedAt || Date.now() }, { merge: true });
           });
           await batch.commit();
         }
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
-        if (!silent) showToast(`已同步 ${transactions.length} 筆明細與 ${etfHoldings.length} 檔 ETF 上雲端！`);
-      } catch (e) {
-        setCloudUI('error', e.message);
-        if (!silent) showToast('上傳失敗：' + e.message);
-      }
+        if (!silent) showToast(`已同步 ${transactions.length} 筆明細上雲端！`);
+      } catch (e) { setCloudUI('error', e.message); if (!silent) showToast('上傳失敗：' + e.message); }
     }
-
     async function pullCloudNow() {
       if (!cloudCfg) { showToast('尚未設定雲端'); return; }
-      await initCloudConnection(false);
-      showToast('已拉取雲端最新資料');
+      await initCloudConnection(false); showToast('已拉取雲端最新資料');
     }
-
     async function copyPairingCode() {
       if (!cloudCfg) { showToast('請先儲存 Firebase 設定'); return; }
       const code = 'SE3:' + btoa(unescape(encodeURIComponent(JSON.stringify(cloudCfg))));
       try { await navigator.clipboard.writeText(code); showToast('已複製跨裝置配對碼！'); }
-      catch { prompt('請手動複製以下配對碼：', code); }
+      catch { prompt('請手動複製配對碼：', code); }
     }
-
     async function promptImportPairingCode() {
       const code = prompt('請貼上配對碼（SE3:...）：');
       if (!code?.trim()) return;
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^SE3:/, '')))));
         if (!parsed.config?.apiKey || !parsed.syncKey) throw new Error();
-        cloudCfg = parsed;
-        localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
-        populateCloudInputs();
-        await initCloudConnection(true);
+        cloudCfg = parsed; localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        populateCloudInputs(); await initCloudConnection(true);
       } catch { showToast('配對碼格式錯誤'); }
     }
-
     function populateCloudInputs() {
       if (cloudCfg) {
         document.getElementById('fbConfigInput').value = JSON.stringify(cloudCfg.config, null, 2);
@@ -1476,7 +1645,7 @@ service cloud.firestore {
       }
     }
 
-    // ==================== LOAD / SAVE ====================
+    // ==================== LOAD / SAVE / THEME / PRIVACY ====================
     function saveLocalOnly() {
       try {
         localStorage.setItem(STORE_TX, JSON.stringify(transactions));
@@ -1485,35 +1654,24 @@ service cloud.firestore {
         localStorage.setItem(STORE_ETF, JSON.stringify(etfHoldings));
         localStorage.setItem(STORE_ETF_PX, JSON.stringify(etfPrices));
         localStorage.setItem(STORE_BANK_BAL, JSON.stringify(bankReportedBal));
+        localStorage.setItem(STORE_RECURRING, JSON.stringify(recurringRules));
+        localStorage.setItem(STORE_CAT_BUDG, JSON.stringify(categoryBudgets));
+        localStorage.setItem(STORE_CUST_CATS, JSON.stringify(customCats));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
-
-    function saveAllData(syncMeta = true) {
-      saveLocalOnly();
-      if (syncMeta) syncMetaToCloud();
-    }
+    function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
 
     function loadAll() {
       try { const st = JSON.parse(localStorage.getItem(STORE_SETTINGS) || 'null'); if (st) settings = { ...settings, ...st }; } catch {}
-      applyTheme(settings.theme);
-
-      try {
-        const a = JSON.parse(localStorage.getItem(STORE_ACCOUNTS) || 'null');
-        accounts = (Array.isArray(a) && a.length) ? a : buildPersonalDefaultAccounts();
-      } catch { accounts = buildPersonalDefaultAccounts(); }
-
-      try {
-        const txRaw = localStorage.getItem(STORE_TX);
-        transactions = txRaw ? JSON.parse(txRaw) : [];
-      } catch { transactions = []; }
-
-      try {
-        const e = JSON.parse(localStorage.getItem(STORE_ETF) || 'null');
-        etfHoldings = Array.isArray(e) ? e : buildDefaultEtfHoldings();
-      } catch { etfHoldings = buildDefaultEtfHoldings(); }
-
+      applyTheme(settings.theme); applyPrivacyUI();
+      try { const a = JSON.parse(localStorage.getItem(STORE_ACCOUNTS) || 'null'); accounts = (Array.isArray(a) && a.length) ? a : buildPersonalDefaultAccounts(); } catch { accounts = buildPersonalDefaultAccounts(); }
+      try { const t = localStorage.getItem(STORE_TX); transactions = t ? JSON.parse(t) : []; } catch { transactions = []; }
+      try { const e = JSON.parse(localStorage.getItem(STORE_ETF) || 'null'); etfHoldings = Array.isArray(e) ? e : []; } catch { etfHoldings = []; }
       try { etfPrices = JSON.parse(localStorage.getItem(STORE_ETF_PX) || '{}') || {}; } catch { etfPrices = {}; }
       try { bankReportedBal = JSON.parse(localStorage.getItem(STORE_BANK_BAL) || '{}') || {}; } catch { bankReportedBal = {}; }
+      try { recurringRules = JSON.parse(localStorage.getItem(STORE_RECURRING) || '[]') || []; } catch { recurringRules = []; }
+      try { categoryBudgets = JSON.parse(localStorage.getItem(STORE_CAT_BUDG) || '{}') || {}; } catch { categoryBudgets = {}; }
+      try { const cc = JSON.parse(localStorage.getItem(STORE_CUST_CATS) || 'null'); if (cc) customCats = { expense: cc.expense || [], income: cc.income || [] }; } catch {}
       try { compareItems = JSON.parse(localStorage.getItem(STORE_COMPARE) || '[]'); } catch { compareItems = []; }
       try { const sp = JSON.parse(localStorage.getItem(STORE_SPLIT) || 'null'); if (sp?.members) splitState = sp; } catch {}
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
@@ -1524,16 +1682,24 @@ service cloud.firestore {
       settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
-      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0F1117' : '#F3F4F8');
+      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0B0E14' : '#F2F4F8');
     }
     function toggleTheme() { applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); saveAllData(true); }
+    function applyPrivacyUI() {
+      document.getElementById('privacyToggleBtn').textContent = settings.privacyMode ? '🙈' : '👁️';
+    }
+    function togglePrivacyMode() {
+      settings.privacyMode = !settings.privacyMode;
+      applyPrivacyUI(); saveLocalOnly(); renderAll();
+      showToast(settings.privacyMode ? '隱私模式已開啟（金額已隱藏）' : '已顯示金額');
+    }
 
     // ==================== NAVIGATION ====================
     const TAB_META = {
-      ledger:   ['明細', '收支流水 · 網銀自動抓漏收件匣'],
-      accounts: ['帳戶與 ETF', '中信 / 台新餘額對照 · 統一證券損益'],
-      reports:  ['報表', '分類圓餅圖 · 效期與日均折舊'],
-      tools:    ['雲端工具', 'Firebase 同步 · CSV抓漏 · 比價分攤']
+      ledger:   ['明細', 'MOZE 流水與月曆 · 網銀自動收件匣'],
+      accounts: ['資產與帳戶', '麻布資產總覽 · 中信/台新 · 統一ETF'],
+      reports:  ['統計報表', '收支趨勢 · 分類預算 · 效期折舊'],
+      tools:    ['更多工具', '固定扣款 · 雲端同步 · CSV抓漏 · 自訂分類']
     };
     function switchTab(tab) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -1552,14 +1718,14 @@ service cloud.firestore {
       renderAccounts(); renderEtfPortfolio();
     }
     function switchReportSub(sub) {
-      document.getElementById('rep-analytics').style.display = sub === 'analytics' ? 'block' : 'none';
-      document.getElementById('rep-expiry').style.display = sub === 'expiry' ? 'block' : 'none';
-      document.getElementById('repSegAnalytics').classList.toggle('active', sub === 'analytics');
-      document.getElementById('repSegExpiry').classList.toggle('active', sub === 'expiry');
-      renderReports(); renderExpiry();
+      ['analytics', 'budgets', 'expiry'].forEach(k => {
+        document.getElementById('rep-' + k).style.display = k === sub ? 'block' : 'none';
+        document.getElementById('repSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+      });
+      renderReports(); renderCategoryBudgets(); renderExpiry();
     }
     function switchToolSub(sub) {
-      ['cloud', 'reconcile', 'compare', 'backup'].forEach(k => {
+      ['cloud', 'reconcile', 'compare', 'manage'].forEach(k => {
         document.getElementById('tool-' + k).style.display = k === sub ? 'block' : 'none';
         document.getElementById('toolSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
       });
@@ -1570,7 +1736,101 @@ service cloud.firestore {
       renderQaCategories(); updateCalcDisplay();
     }
 
-    // ==================== PENDING BANK INBOX ACTIONS ====================
+    // ==================== RECURRING BILLS AUTO-POST ====================
+    function runDueRecurring(manual = false) {
+      if (!recurringRules.length) {
+        if (manual) showToast('尚未設定任何固定收支項目');
+        return;
+      }
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const todayDay = now.getDate();
+      let posted = 0;
+
+      recurringRules.forEach(rule => {
+        const dueDay = Math.min(28, Math.max(1, Number(rule.dayOfMonth || 1)));
+        if (todayDay >= dueDay) {
+          const docId = `rec_${rule.id}_${ym}`;
+          const exists = transactions.some(t => t.id === docId);
+          if (!exists) {
+            const tx = {
+              id: docId,
+              type: rule.type || 'expense',
+              amount: Number(rule.amount || 0),
+              category: rule.category || '居家',
+              subcat: '固定扣款',
+              title: rule.title,
+              accountId: rule.accountId || accounts[0].id,
+              date: `${ym}-${String(dueDay).padStart(2, '0')}`,
+              status: 'confirmed',
+              source: 'recurring',
+              tags: ['固定扣款'],
+              note: '每月週期自動入帳',
+              expiryDate: '', expectedDays: 0, photo: '', updatedAt: Date.now()
+            };
+            transactions.unshift(tx);
+            syncTxUpsertToCloud(tx);
+            posted++;
+          }
+        }
+      });
+
+      if (posted > 0) {
+        saveLocalOnly(); renderAll();
+        showToast(`🔁 已自動入帳 ${posted} 筆本月到期固定收支！`);
+      } else if (manual) {
+        showToast('本月到期的固定收支都已入帳完成');
+      }
+    }
+
+    function openRecurringModal() {
+      const catSel = document.getElementById('recCategory');
+      catSel.innerHTML = getAllCats('expense').map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      const accSel = document.getElementById('recAccount');
+      accSel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('recTitle').value = '';
+      document.getElementById('recAmount').value = '';
+      document.getElementById('recurringModal').classList.add('open');
+    }
+    function closeRecurringModal() { document.getElementById('recurringModal').classList.remove('open'); }
+    function saveRecurringRule() {
+      const title = document.getElementById('recTitle').value.trim();
+      const type = document.getElementById('recType').value;
+      const amount = parseFloat(document.getElementById('recAmount').value);
+      const dayOfMonth = Math.min(28, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
+      const category = document.getElementById('recCategory').value;
+      const accountId = document.getElementById('recAccount').value;
+      if (!title || !(amount > 0)) { showToast('請輸入項目名稱與金額'); return; }
+      recurringRules.push({ id: String(Date.now()), title, type, amount, dayOfMonth, category, accountId });
+      saveAllData(true); closeRecurringModal();
+      runDueRecurring(false); renderTools();
+      showToast(`已新增每月 ${dayOfMonth} 日固定項目：${title}`);
+    }
+    function deleteRecurringRule(id) {
+      if (!confirm('刪除此週期規則？（已入帳明細保留）')) return;
+      recurringRules = recurringRules.filter(r => r.id !== id);
+      saveAllData(true); renderTools();
+    }
+    function renderRecurringList() {
+      const el = document.getElementById('recurringList');
+      if (!recurringRules.length) {
+        el.innerHTML = '<div style="font-size:12px;color:var(--text-sec);text-align:center;padding:8px 0">尚無固定扣款規則</div>';
+        return;
+      }
+      el.innerHTML = recurringRules.map(r => `
+        <div class="rec-row">
+          <div>
+            <div style="font-size:13.5px;font-weight:700">${escapeHtml(r.title)}</div>
+            <div style="font-size:11px;color:var(--text-sec)">每月 ${r.dayOfMonth} 日 · ${escapeHtml(getAccountById(r.accountId).name)} · ${escapeHtml(r.category)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:14px;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoney(r.amount)}</strong>
+            <button class="mini-btn del" onclick="deleteRecurringRule('${r.id}')">刪</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // ==================== PENDING BANK INBOX ====================
     function renderPendingInbox() {
       const pending = transactions.filter(t => t.status === 'pending');
       const card = document.getElementById('pendingInboxCard');
@@ -1584,50 +1844,101 @@ service cloud.firestore {
         return `
           <div class="inbox-item">
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                ${escapeHtml(tx.title || '網銀動帳')}
-              </div>
-              <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">
-                ${tx.date} · <span class="acc-pill">${escapeHtml(acc.name)}</span> · ${escapeHtml(tx.category)}
-              </div>
+              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tx.title || '網銀動帳')}</div>
+              <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">${tx.date} · <span class="acc-pill">${escapeHtml(acc.name)}</span> · ${escapeHtml(tx.category)}</div>
             </div>
             <div style="font-size:14px;font-weight:800;color:${col};font-variant-numeric:tabular-nums;">${sign}${fmtMoney(tx.amount)}</div>
             <div class="inbox-actions">
-              <button class="mini-btn ok" onclick="confirmPendingTx('${tx.id}')" title="確認歸檔">✓</button>
-              <button class="mini-btn edit" onclick="openQuickAdd('${tx.id}')" title="改分類">改</button>
-              <button class="mini-btn del" onclick="dismissPendingTx('${tx.id}')" title="刪除此筆">✕</button>
+              <button class="mini-btn ok" onclick="confirmPendingTx('${tx.id}')">✓</button>
+              <button class="mini-btn edit" onclick="openQuickAdd('${tx.id}')">改</button>
+              <button class="mini-btn del" onclick="dismissPendingTx('${tx.id}')">✕</button>
             </div>
           </div>`;
       }).join('');
     }
-
     function confirmPendingTx(id) {
-      const tx = transactions.find(t => t.id === id);
-      if (!tx) return;
+      const tx = transactions.find(t => t.id === id); if (!tx) return;
       tx.status = 'confirmed'; tx.updatedAt = Date.now();
-      saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll();
-      showToast('已確認歸檔');
+      saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll(); showToast('已確認歸檔');
     }
-
     function confirmAllPending() {
       const pending = transactions.filter(t => t.status === 'pending');
       pending.forEach(tx => { tx.status = 'confirmed'; tx.updatedAt = Date.now(); syncTxUpsertToCloud(tx); });
-      saveLocalOnly(); renderAll();
-      showToast(`已全部確認 ${pending.length} 筆網銀動帳`);
+      saveLocalOnly(); renderAll(); showToast(`已確認 ${pending.length} 筆網銀動帳`);
     }
-
     function dismissPendingTx(id) {
-      if (!confirm('要刪除此筆自動抓到的明細嗎？（例如重複紀錄）')) return;
+      if (!confirm('確定刪除此筆自動抓到的明細？')) return;
       transactions = transactions.filter(t => t.id !== id);
       saveLocalOnly(); syncTxDeleteFromCloud(id); renderAll();
     }
 
-    // ==================== TAB 1: LEDGER ====================
+    // ==================== TAB 1: LEDGER & CALENDAR ====================
+    function setLedgerViewMode(mode) {
+      ledgerViewMode = mode;
+      selectedCalDate = '';
+      document.getElementById('viewModeListBtn').classList.toggle('active', mode === 'list');
+      document.getElementById('viewModeCalBtn').classList.toggle('active', mode === 'calendar');
+      document.getElementById('calendarViewBox').style.display = mode === 'calendar' ? 'block' : 'none';
+      renderLedger();
+    }
     function shiftMonth(delta) {
-      viewMonth += delta;
+      viewMonth += delta; selectedCalDate = '';
       if (viewMonth < 0) { viewMonth = 11; viewYear--; }
       if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      renderLedger(); renderReports();
+      renderLedger(); renderReports(); renderCategoryBudgets();
+    }
+
+    function renderCalendarView(monthTx) {
+      if (ledgerViewMode !== 'calendar') return;
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayKey = todayStr();
+
+      const dayStats = {};
+      monthTx.forEach(t => {
+        const d = t.date;
+        if (!dayStats[d]) dayStats[d] = { exp: 0, inc: 0 };
+        if (t.type === 'expense') dayStats[d].exp += Number(t.amount || 0);
+        if (t.type === 'income') dayStats[d].inc += Number(t.amount || 0);
+      });
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const st = dayStats[ds];
+        const cls = (ds === todayKey ? ' today' : '') + (ds === selectedCalDate ? ' selected' : '');
+        const expText = st?.exp > 0 ? (settings.privacyMode ? '•' : '-' + Math.round(st.exp)) : '';
+        const incText = st?.inc > 0 ? (settings.privacyMode ? '•' : '+' + Math.round(st.inc)) : '';
+        html += `
+          <div class="cal-cell${cls}" onclick="selectCalDay('${ds}')">
+            <div class="cal-day-num">${day}</div>
+            ${expText ? `<div class="cal-exp">${expText}</div>` : ''}
+            ${incText ? `<div class="cal-inc">${incText}</div>` : ''}
+          </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+
+      const bar = document.getElementById('calSelectedBar');
+      if (selectedCalDate) {
+        bar.innerHTML = `
+          <span>已篩選 <strong>${selectedCalDate}</strong> 明細</span>
+          <div style="display:flex;gap:6px;">
+            <button class="mini-btn edit" onclick="openQuickAddForDate('${selectedCalDate}')">＋ 這天記一筆</button>
+            <button class="mini-btn del" onclick="selectedCalDate='';renderLedger()">顯示整月</button>
+          </div>`;
+      } else {
+        bar.innerHTML = `<span style="color:var(--text-sec)">點擊任一日期可單獨查看當日明細並快速補記</span>`;
+      }
+    }
+    function selectCalDay(ds) {
+      selectedCalDate = (selectedCalDate === ds) ? '' : ds;
+      renderLedger();
+    }
+    function openQuickAddForDate(ds) {
+      openQuickAdd('', 'expense');
+      document.getElementById('qaDate').value = ds;
+      document.getElementById('qaDateTrf').value = ds;
     }
 
     function renderLedger() {
@@ -1641,28 +1952,39 @@ service cloud.firestore {
       const expSum = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const incSum = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
 
-      document.getElementById('heroCountBadge').textContent = `${monthTx.length} 筆明細`;
+      document.getElementById('heroCountBadge').textContent = `${monthTx.length} 筆`;
       document.getElementById('heroBalance').textContent = fmtMoney(incSum - expSum, true);
       document.getElementById('heroExpense').textContent = fmtMoney(expSum);
       document.getElementById('heroIncome').textContent = fmtMoney(incSum);
 
+      // Budget + Safe daily spend
       const budget = Number(settings.monthlyBudget || 15000);
       const pct = budget > 0 ? Math.min(100, Math.round((expSum / budget) * 100)) : 0;
       const remain = budget - expSum;
+      const now = new Date();
+      const daysInMon = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const remDays = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? Math.max(1, daysInMon - now.getDate() + 1) : daysInMon;
+      const safePerDay = remain > 0 ? Math.floor(remain / remDays) : 0;
+
       document.getElementById('budgetLabel').textContent = `本月預算 ${fmtMoney(budget)} (${pct}%)`;
-      document.getElementById('budgetRemain').textContent = remain >= 0 ? `剩餘 ${fmtMoney(remain)}` : `超支 ${fmtMoney(-remain)}`;
+      document.getElementById('budgetRemain').textContent = remain >= 0 ? `剩餘日均 ${fmtMoney(safePerDay)}/天` : `已超支 ${fmtMoney(-remain)}`;
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 100 ? '#FB7185' : (pct >= 80 ? '#FBBF24' : '#34D399');
 
-      const filters = ['全部', '支出', '收入', '轉帳', '網銀自動', ...accounts.map(a => 'acc:' + a.id)];
+      renderCalendarView(monthTx);
+
+      // Collect used tags for filter chips
+      const usedTags = new Set();
+      monthTx.forEach(t => (t.tags || []).forEach(tg => usedTags.add(tg)));
+      const filters = ['全部', '支出', '收入', '轉帳', '網銀自動', ...accounts.map(a => 'acc:' + a.id), ...Array.from(usedTags).map(tg => 'tag:' + tg)];
       document.getElementById('ledgerFilterChips').innerHTML = filters.map(f => {
-        const label = f.startsWith('acc:') ? getAccountById(f.slice(4)).name : f;
+        const label = f.startsWith('acc:') ? getAccountById(f.slice(4)).name : (f.startsWith('tag:') ? '#' + f.slice(4) : f);
         return `<button class="chip ${ledgerFilter === f ? 'active' : ''}" onclick="ledgerFilter='${escapeHtml(f)}';renderLedger()">${escapeHtml(label)}</button>`;
       }).join('');
 
       const kw = (document.getElementById('ledgerSearch').value || '').trim().toLowerCase();
-      let list = monthTx;
+      let list = selectedCalDate ? monthTx.filter(t => t.date === selectedCalDate) : monthTx;
       if (ledgerFilter === '支出') list = list.filter(t => t.type === 'expense');
       else if (ledgerFilter === '收入') list = list.filter(t => t.type === 'income');
       else if (ledgerFilter === '轉帳') list = list.filter(t => t.type === 'transfer');
@@ -1670,19 +1992,22 @@ service cloud.firestore {
       else if (ledgerFilter.startsWith('acc:')) {
         const aid = ledgerFilter.slice(4);
         list = list.filter(t => t.accountId === aid || t.fromAccountId === aid || t.toAccountId === aid);
+      } else if (ledgerFilter.startsWith('tag:')) {
+        const tg = ledgerFilter.slice(4);
+        list = list.filter(t => (t.tags || []).includes(tg));
       }
       if (kw) {
         list = list.filter(t => {
           const accName = t.type === 'transfer'
             ? (getAccountById(t.fromAccountId).name + ' ' + getAccountById(t.toAccountId).name)
             : getAccountById(t.accountId).name;
-          return [t.title, t.category, t.subcat, t.note, accName].join(' ').toLowerCase().includes(kw);
+          return [t.title, t.category, t.subcat, t.note, accName, (t.tags || []).join(' ')].join(' ').toLowerCase().includes(kw);
         });
       }
 
       const container = document.getElementById('ledgerContainer');
       if (!list.length) {
-        container.innerHTML = '<div class="card empty-state">目前篩選無明細<br>點下方中間「＋」快速記一筆，或開啟網銀通知信自動同步</div>';
+        container.innerHTML = '<div class="card empty-state">目前沒有符合條件的明細<br>點下方中間「＋」按鈕 3 秒記一筆</div>';
         return;
       }
 
@@ -1703,9 +2028,11 @@ service cloud.firestore {
           const dep = calcDailyDepreciation(tx);
           const rem = daysUntil(tx.expiryDate);
           let badges = '';
-          if (tx.source === 'bank_email') badges += `<span class="badge blue">🏦 網銀自動</span>`;
+          if (tx.source === 'bank_email') badges += `<span class="badge blue">🏦 網銀</span>`;
+          if (tx.source === 'recurring') badges += `<span class="badge purple">🔁 固定</span>`;
           if (tx.status === 'pending') badges += `<span class="badge amber">待確認</span>`;
-          if (rem !== null && rem <= 7) badges += `<span class="badge ${rem <= 3 ? 'red' : 'amber'}">${rem < 0 ? '已過期' : '剩' + rem + '天'}</span>`;
+          if (rem !== null && rem <= 7) badges += `<span class="badge ${rem <= 3 ? 'red' : 'amber'}">${rem < 0 ? '過期' : '剩' + rem + '天'}</span>`;
+          (tx.tags || []).slice(0, 2).forEach(tg => { badges += `<span class="tag-pill">#${escapeHtml(tg)}</span>`; });
 
           const accLabel = tx.type === 'transfer'
             ? `${getAccountById(tx.fromAccountId).name} ➜ ${getAccountById(tx.toAccountId).name}`
@@ -1725,7 +2052,7 @@ service cloud.firestore {
               </div>
               <div class="tx-right">
                 <div class="tx-amt ${tx.type}">${signPrefix}${fmtMoney(tx.amount)}</div>
-                ${dep !== null ? `<div class="tx-dep">$${dep.toFixed(1)}/天</div>` : (tx.fee > 0 ? `<div class="tx-dep">手續費 $${tx.fee}</div>` : '')}
+                ${dep !== null ? `<div class="tx-dep">${settings.privacyMode ? '••/天' : '$' + dep.toFixed(1) + '/天'}</div>` : (tx.fee > 0 ? `<div class="tx-dep">手續費 $${tx.fee}</div>` : '')}
               </div>
             </div>`;
         }).join('');
@@ -1744,9 +2071,9 @@ service cloud.firestore {
       }).join('');
     }
 
-    // ==================== TAB 2A: ACCOUNTS & 1-TAP PAY CARD ====================
+    // ==================== TAB 2A: MONEYBOOK ASSETS & ACCOUNTS ====================
     function calcTotalEtfStats() {
-      let totalCost = 0, totalMkt = 0, totalPnl = 0;
+      let totalCost = 0, totalMkt = 0, totalPnl = 0, totalDiv = 0;
       const includeFee = settings.etfIncludeFee !== false;
       const items = etfHoldings.map(h => {
         const pxObj = etfPrices[h.symbol] || {};
@@ -1756,35 +2083,63 @@ service cloud.firestore {
         const avgCost = Number(h.avgCost || 0);
         const rawCost = shares * avgCost;
         const mktVal = shares * curPrice;
-        // Taiwan ETF estimated sell fee (0.1425% * 0.6 discount approx or standard 0.1425%) + 0.1% ETF tax
-        const estSellCost = includeFee ? (mktVal * (0.001425 + 0.001)) : 0;
-        const estBuyFee = includeFee ? (rawCost * 0.001425) : 0;
-        const pnl = mktVal - rawCost - estSellCost - estBuyFee;
+        const estCost = includeFee ? (mktVal * (0.001425 + 0.001) + rawCost * 0.001425) : 0;
+        const pnl = mktVal - rawCost - estCost;
         const roi = rawCost > 0 ? (pnl / rawCost) * 100 : 0;
         const dayChange = curPrice - prevClose;
         const dayChangePct = prevClose > 0 ? (dayChange / prevClose) * 100 : 0;
         const dayPnl = dayChange * shares;
-        totalCost += rawCost; totalMkt += mktVal; totalPnl += pnl;
-        return { ...h, curPrice, prevClose, rawCost, mktVal, pnl, roi, dayChange, dayChangePct, dayPnl, pxUpdatedAt: pxObj.updatedAt || '' , pxName: pxObj.name || h.name };
+        const divReceived = Number(h.dividends || 0);
+        totalCost += rawCost; totalMkt += mktVal; totalPnl += pnl; totalDiv += divReceived;
+        // Prefer Chinese name from TWSE/GAS or user input
+        const displayName = (pxObj.name && /[\u4e00-\u9fff]/.test(pxObj.name)) ? pxObj.name : (h.name || pxObj.name || '');
+        return { ...h, curPrice, prevClose, rawCost, mktVal, pnl, roi, dayChange, dayChangePct, dayPnl, divReceived, displayName };
       });
       const totalRoi = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
-      return { items, totalCost, totalMkt, totalPnl, totalRoi };
+      return { items, totalCost, totalMkt, totalPnl, totalRoi, totalDiv };
+    }
+
+    function daysUntilBillingDay(bDay) {
+      if (!bDay) return null;
+      const now = new Date();
+      let next = new Date(now.getFullYear(), now.getMonth(), bDay);
+      if (next < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+        next = new Date(now.getFullYear(), now.getMonth() + 1, bDay);
+      }
+      return Math.round((next - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     }
 
     function renderAccounts() {
-      let cashBankTotal = 0, debtTotal = 0;
+      let bankTotal = 0, cashTotal = 0, debtTotal = 0;
       const computed = accounts.map(a => {
         const bal = calcAccountBalance(a.id);
-        if (bal >= 0) cashBankTotal += bal; else debtTotal += Math.abs(bal);
+        if (bal < 0) debtTotal += Math.abs(bal);
+        else if (a.group === 'cash' || a.group === 'ewallet') cashTotal += bal;
+        else bankTotal += bal;
         return { ...a, bal };
       });
       const etfStats = calcTotalEtfStats();
-      const netWorth = cashBankTotal + etfStats.totalMkt - debtTotal;
+      const totalCashBank = bankTotal + cashTotal;
+      const netWorth = totalCashBank + etfStats.totalMkt - debtTotal;
 
       document.getElementById('netWorthVal').textContent = fmtMoney(netWorth);
-      document.getElementById('totalCashBankVal').textContent = fmtMoney(cashBankTotal);
+      document.getElementById('totalCashBankVal').textContent = fmtMoney(totalCashBank);
       document.getElementById('totalEtfValHero').textContent = fmtMoney(etfStats.totalMkt);
       document.getElementById('totalDebtVal').textContent = fmtMoney(debtTotal);
+
+      // Moneybook Asset Allocation Stacked Bar
+      const grossAssets = Math.max(1, bankTotal + cashTotal + etfStats.totalMkt);
+      const pBank = Math.round((bankTotal / grossAssets) * 100);
+      const pEtf = Math.round((etfStats.totalMkt / grossAssets) * 100);
+      const pCash = Math.max(0, 100 - pBank - pEtf);
+      document.getElementById('assetAllocBar').innerHTML = `
+        <div class="alloc-seg" style="width:${pBank}%;background:#34D399"></div>
+        <div class="alloc-seg" style="width:${pEtf}%;background:#818CF8"></div>
+        <div class="alloc-seg" style="width:${pCash}%;background:#FBBF24"></div>`;
+      document.getElementById('assetAllocLegend').innerHTML = `
+        <span><span class="alloc-dot" style="background:#34D399"></span>銀行活存 ${pBank}%</span>
+        <span><span class="alloc-dot" style="background:#818CF8"></span>統一 ETF ${pEtf}%</span>
+        <span><span class="alloc-dot" style="background:#FBBF24"></span>現金/票證 ${pCash}%</span>`;
 
       const groups = ['bank', 'credit', 'cash', 'ewallet'];
       document.getElementById('accountsContainer').innerHTML = groups.map(g => {
@@ -1793,18 +2148,32 @@ service cloud.firestore {
         const gSum = list.reduce((s, a) => s + a.bal, 0);
         const cards = list.map(a => {
           let meta = GROUP_META[g].label;
-          if (g === 'credit' && a.creditLimit > 0) meta = `待繳 ${fmtMoney(Math.max(0, -a.bal))} / 額度 ${fmtMoney(a.creditLimit)}`;
+          let extraHtml = '';
+          if (g === 'credit') {
+            const used = Math.max(0, -a.bal);
+            const limit = Number(a.creditLimit || 50000);
+            const usedPct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+            const remBill = daysUntilBillingDay(Number(a.billingDay || 0));
+            meta = `已刷 ${fmtMoney(used)} / 額度 ${fmtMoney(limit)} (${usedPct}%)`;
+            extraHtml += `
+              <div class="credit-meter"><div class="credit-meter-fill" style="width:${usedPct}%"></div></div>
+              <div class="acc-extra-bar" onclick="event.stopPropagation()">
+                <span style="color:var(--text-sec)">
+                  ${a.billingDay ? `📅 每月 ${a.billingDay} 日結帳（剩 ${remBill} 天）` : '點擊可設定結帳日與繳款日'}
+                </span>
+                ${used > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">立即繳卡費</button>` : `<span class="badge green">已繳清</span>`}
+              </div>`;
+          }
           const rep = bankReportedBal[a.id];
-          let diffBar = '';
           if (rep && typeof rep.balance === 'number') {
             const diff = Math.round(rep.balance - a.bal);
-            diffBar = `
-              <div class="acc-diff-bar" onclick="event.stopPropagation()">
+            extraHtml += `
+              <div class="acc-extra-bar" onclick="event.stopPropagation()">
                 <span style="color:var(--text-sec)">
                   🏦 網銀回報：<strong>${fmtMoney(rep.balance)}</strong>
                   ${diff === 0 ? '<span class="badge green" style="margin-left:4px">一毛不差</span>' : `<span class="badge red" style="margin-left:4px">差額 ${fmtMoney(diff, true)}</span>`}
                 </span>
-                ${diff !== 0 ? `<button class="mini-btn edit" onclick="quickReconcileTo('${a.id}', ${rep.balance})">一鍵校對</button>` : ''}
+                ${diff !== 0 ? `<button class="mini-btn amber" onclick="quickReconcileTo('${a.id}', ${rep.balance})">一鍵校對</button>` : ''}
               </div>`;
           }
           return `
@@ -1813,11 +2182,11 @@ service cloud.firestore {
                 <div class="acc-color-dot" style="background:${a.color || '#2563EB'}">${GROUP_META[g].emoji}</div>
                 <div class="acc-info">
                   <div class="acc-name">${escapeHtml(a.name)}</div>
-                  <div class="acc-meta">${meta} · 點擊編輯／校對</div>
+                  <div class="acc-meta">${meta}</div>
                 </div>
                 <div class="acc-bal" style="color:${a.bal < 0 ? 'var(--expense)' : 'var(--text)'}">${fmtMoney(a.bal)}</div>
               </div>
-              ${diffBar}
+              ${extraHtml}
             </div>`;
         }).join('');
         return `<div class="acc-group-title"><span>${GROUP_META[g].emoji} ${GROUP_META[g].label}</span><span>${fmtMoney(gSum)}</span></div>${cards}`;
@@ -1827,33 +2196,27 @@ service cloud.firestore {
     function quickReconcileTo(accId, actualBal) {
       const current = calcAccountBalance(accId);
       const diff = Math.round((actualBal - current) * 100) / 100;
-      if (diff === 0) { showToast('餘額已完全一致'); return; }
+      if (diff === 0) { showToast('餘額已一致'); return; }
       const tx = {
-        id: 'adj_' + Date.now(),
-        type: diff > 0 ? 'income' : 'expense',
-        amount: Math.abs(diff),
-        category: diff > 0 ? '其他收入' : '其他',
-        subcat: '餘額調整',
+        id: 'adj_' + Date.now(), type: diff > 0 ? 'income' : 'expense', amount: Math.abs(diff),
+        category: diff > 0 ? '其他收入' : '其他', subcat: '餘額調整',
         title: `網銀餘額校對（${getAccountById(accId).name}）`,
         accountId: accId, date: todayStr(), status: 'confirmed',
-        expiryDate: '', expectedDays: 0, note: `由 ${fmtMoney(current)} 校對為 ${fmtMoney(actualBal)}`, photo: '', updatedAt: Date.now()
+        expiryDate: '', expectedDays: 0, note: `由 ${fmtMoneyRaw(current)} 校對為 ${fmtMoneyRaw(actualBal)}`, photo: '', updatedAt: Date.now()
       };
-      transactions.unshift(tx);
-      saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll();
-      showToast(`已校對差額 ${fmtMoney(diff, true)}`);
+      transactions.unshift(tx); saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll();
+      showToast(`已校對差額 ${fmtMoneyRaw(diff, true)}`);
     }
 
-    // 1-Tap Pay Card Modal (CTBC -> Taishin -> Credit Card)
+    // 1-Tap Pay Card Modal
     function openPayCardModal() {
       const opts = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
       document.getElementById('pcSourceAcc').innerHTML = opts;
       document.getElementById('pcMidAcc').innerHTML = opts;
       document.getElementById('pcCardAcc').innerHTML = opts;
-
       const ctbc = accounts.find(a => /中信/.test(a.name)) || accounts[0];
       const taishin = accounts.find(a => /台新/.test(a.name) && a.group !== 'credit') || accounts[1] || accounts[0];
       const card = accounts.find(a => a.group === 'credit') || accounts[accounts.length - 1];
-
       if (ctbc) document.getElementById('pcSourceAcc').value = ctbc.id;
       if (taishin) document.getElementById('pcMidAcc').value = taishin.id;
       if (card) {
@@ -1865,9 +2228,7 @@ service cloud.firestore {
       document.getElementById('pcDate').value = todayStr();
       document.getElementById('payCardModal').classList.add('open');
     }
-
     function closePayCardModal() { document.getElementById('payCardModal').classList.remove('open'); }
-
     function executePayCardFlow() {
       const amt = parseFloat(document.getElementById('pcAmount').value);
       const fee = parseFloat(document.getElementById('pcFee').value) || 0;
@@ -1875,75 +2236,64 @@ service cloud.firestore {
       const midId = document.getElementById('pcMidAcc').value;
       const cardId = document.getElementById('pcCardAcc').value;
       const date = document.getElementById('pcDate').value || todayStr();
-
-      if (!(amt > 0)) { showToast('請輸入大於 0 的繳卡費金額'); return; }
-      if (srcId === midId || midId === cardId) { showToast('請選擇三個不同的帳戶（中信 ➔ 台新 ➔ 信用卡）'); return; }
-
+      if (!(amt > 0)) { showToast('請輸入繳卡費金額'); return; }
+      if (srcId === midId || midId === cardId) { showToast('請選擇三個不同的帳戶'); return; }
       const now = Date.now();
       const tx1 = {
-        id: 'pay1_' + now, type: 'transfer', amount: amt, fee,
-        category: '轉帳', subcat: '', title: `繳卡費轉帳（${getAccountById(srcId).name} ➔ ${getAccountById(midId).name}）`,
+        id: 'pay1_' + now, type: 'transfer', amount: amt, fee, category: '轉帳', subcat: '',
+        title: `繳卡費轉帳（${getAccountById(srcId).name} ➔ ${getAccountById(midId).name}）`,
         fromAccountId: srcId, toAccountId: midId, date, status: 'confirmed',
-        expiryDate: '', expectedDays: 0, note: fee > 0 ? `含跨行手續費 $${fee}` : '免手續費', photo: '', updatedAt: now
+        note: fee > 0 ? `跨行手續費 $${fee}` : '免手續費', photo: '', updatedAt: now
       };
       const tx2 = {
-        id: 'pay2_' + (now + 1), type: 'transfer', amount: amt, fee: 0,
-        category: '轉帳', subcat: '', title: `信用卡扣款繳費（${getAccountById(cardId).name}）`,
+        id: 'pay2_' + (now + 1), type: 'transfer', amount: amt, fee: 0, category: '轉帳', subcat: '',
+        title: `信用卡扣款繳費（${getAccountById(cardId).name}）`,
         fromAccountId: midId, toAccountId: cardId, date, status: 'confirmed',
-        expiryDate: '', expectedDays: 0, note: '台新簽帳自動扣繳', photo: '', updatedAt: now + 1
+        note: '台新簽帳自動扣繳', photo: '', updatedAt: now + 1
       };
-      transactions.unshift(tx2, tx1);
-      saveLocalOnly();
-      syncTxUpsertToCloud(tx1);
-      syncTxUpsertToCloud(tx2);
-      closePayCardModal();
-      renderAll();
-      showToast(`已完成繳卡費 ${fmtMoney(amt)}（台新已自動歸零）`);
+      transactions.unshift(tx2, tx1); saveLocalOnly();
+      syncTxUpsertToCloud(tx1); syncTxUpsertToCloud(tx2);
+      closePayCardModal(); renderAll();
+      showToast(`✅ 已完成繳卡費 ${fmtMoneyRaw(amt)}（台新已歸零）`);
     }
 
-    // ==================== TAB 2B: PRESIDENT SECURITIES ETF PORTFOLIO ====================
+    // ==================== TAB 2B: PRESIDENT SECURITIES ETF ====================
     function renderEtfPortfolio() {
       const stats = calcTotalEtfStats();
       document.getElementById('etfTotalMarketVal').textContent = fmtMoney(stats.totalMkt);
       document.getElementById('etfTotalCostVal').textContent = fmtMoney(stats.totalCost);
-
       const pnlEl = document.getElementById('etfTotalPnlVal');
       const roiEl = document.getElementById('etfTotalRoiVal');
       pnlEl.textContent = fmtMoney(stats.totalPnl, true);
-      roiEl.textContent = (stats.totalRoi >= 0 ? '+' : '') + stats.totalRoi.toFixed(2) + '%';
-      // Taiwan Stock convention: Red = Gain, Green = Loss
+      roiEl.textContent = `${stats.totalRoi >= 0 ? '+' : ''}${stats.totalRoi.toFixed(2)}%${stats.totalDiv > 0 ? ' · 息' + fmtMoney(stats.totalDiv) : ''}`;
       const pnlColor = stats.totalPnl >= 0 ? '#FDA4AF' : '#6EE7B7';
-      pnlEl.style.color = pnlColor;
-      roiEl.style.color = pnlColor;
-
+      pnlEl.style.color = pnlColor; roiEl.style.color = pnlColor;
       document.getElementById('etfFeeToggleBtn').textContent = `含稅費估算：${settings.etfIncludeFee !== false ? '開' : '關'}`;
 
-      // Show latest quote timestamp
       const times = Object.values(etfPrices).map(p => p.updatedAt).filter(Boolean).sort().reverse();
-      document.getElementById('etfLastUpdateText').textContent = times.length ? `報價更新：${times[0]}` : '尚未刷新報價（點擊右側刷新或等待 13:45 雲端排程）';
+      document.getElementById('etfLastUpdateText').textContent = times.length ? `報價更新：${times[0]}` : '尚未刷新報價';
 
       const container = document.getElementById('etfListContainer');
       if (!stats.items.length) {
-        container.innerHTML = '<div class="card empty-state">尚未新增統一證券 ETF<br>點擊上方「＋ 新增統一 ETF 持股」開始追蹤每日損益</div>';
+        container.innerHTML = '<div class="card empty-state">尚未新增統一證券 ETF<br>點擊上方「＋ 新增統一 ETF」開始每小時追蹤損益</div>';
         return;
       }
-
       container.innerHTML = stats.items.map(it => {
-        const isGain = it.pnl >= 0;
-        const isDayUp = it.dayChange >= 0;
-        const pnlClass = isGain ? 'var(--tw-up)' : 'var(--tw-down)';
+        const isGain = it.pnl >= 0, isDayUp = it.dayChange >= 0;
+        const pnlColorCss = isGain ? 'var(--tw-up)' : 'var(--tw-down)';
         const dayBadge = `<span class="badge ${isDayUp ? 'tw-up' : 'tw-down'}">今日 ${isDayUp ? '▲' : '▼'} ${Math.abs(it.dayChange).toFixed(2)} (${isDayUp ? '+' : ''}${it.dayChangePct.toFixed(2)}%)</span>`;
         return `
-          <div class="etf-card" onclick="openEtfModal('${it.id}')">
-            <div class="etf-top">
+          <div class="etf-card">
+            <div class="etf-top" onclick="openEtfModal('${it.id}')">
               <div>
-                <div class="etf-sym">${escapeHtml(it.symbol)} <span style="font-size:12px;font-weight:600;color:var(--text-sec)">${escapeHtml(it.pxName || '')}</span></div>
-                <div class="etf-name" style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <div class="etf-sym">${escapeHtml(it.symbol)} <span style="font-size:13px;font-weight:700;color:var(--text-sec)">${escapeHtml(it.displayName)}</span></div>
+                <div style="margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--text-sec);">
                   ${dayBadge}
-                  <span style="font-size:11px">今日損益 ${fmtMoney(it.dayPnl, true)}</span>
+                  <span>今日 ${fmtMoney(it.dayPnl, true)}</span>
+                  ${it.divReceived > 0 ? `<span class="badge green">已領息 ${fmtMoney(it.divReceived)}</span>` : ''}
                 </div>
               </div>
-              <div class="etf-pnl" style="color:${pnlClass}">
+              <div class="etf-pnl" style="color:${pnlColorCss}">
                 ${fmtMoney(it.pnl, true)}
                 <div style="font-size:12px;font-weight:700">${isGain ? '+' : ''}${it.roi.toFixed(2)}%</div>
               </div>
@@ -1951,8 +2301,12 @@ service cloud.firestore {
             <div class="etf-grid">
               <div><div class="etf-grid-lbl">現價</div><div class="etf-grid-val">$${it.curPrice.toFixed(2)}</div></div>
               <div><div class="etf-grid-lbl">均價</div><div class="etf-grid-val">$${Number(it.avgCost).toFixed(2)}</div></div>
-              <div><div class="etf-grid-lbl">持有股數</div><div class="etf-grid-val">${Number(it.shares).toLocaleString()}</div></div>
+              <div><div class="etf-grid-lbl">持有股數</div><div class="etf-grid-val">${settings.privacyMode ? '•••' : Number(it.shares).toLocaleString()}</div></div>
               <div><div class="etf-grid-lbl">目前市值</div><div class="etf-grid-val">${fmtMoney(it.mktVal)}</div></div>
+            </div>
+            <div class="etf-actions">
+              <button class="btn btn-soft" style="min-height:34px;font-size:12px;" onclick="openEtfBuyModal('${it.id}')">＋ 加碼 / 定期定額</button>
+              <button class="btn btn-gray" style="min-height:34px;font-size:12px;" onclick="openEtfDivModal('${it.id}')">💰 記配息</button>
             </div>
           </div>`;
       }).join('');
@@ -1960,11 +2314,8 @@ service cloud.firestore {
 
     function toggleEtfFeeMode() {
       settings.etfIncludeFee = !(settings.etfIncludeFee !== false);
-      saveAllData(true);
-      renderEtfPortfolio();
-      showToast(settings.etfIncludeFee ? '已開啟手續費＋0.1% ETF證交稅估算' : '已切換為純價差損益');
+      saveAllData(true); renderEtfPortfolio();
     }
-
     function openEtfModal(id = '') {
       const h = id ? etfHoldings.find(x => x.id === id) : null;
       document.getElementById('etfEditId').value = h ? h.id : '';
@@ -1973,14 +2324,12 @@ service cloud.firestore {
       document.getElementById('etfName').value = h ? (h.name || '') : '';
       document.getElementById('etfShares').value = h ? h.shares : '';
       document.getElementById('etfAvgCost').value = h ? h.avgCost : '';
-      const curPx = h ? (etfPrices[h.symbol]?.price || h.manualPrice || '') : '';
-      document.getElementById('etfManualPrice').value = curPx;
+      document.getElementById('etfManualPrice').value = h ? (etfPrices[h.symbol]?.price || h.manualPrice || '') : '';
       document.getElementById('etfMarket').value = h ? (h.market || 'TW') : 'TW';
       document.getElementById('etfDeleteBtn').style.display = h ? 'inline-flex' : 'none';
       document.getElementById('etfModal').classList.add('open');
     }
     function closeEtfModal() { document.getElementById('etfModal').classList.remove('open'); }
-
     async function saveEtfHolding() {
       const id = document.getElementById('etfEditId').value;
       const symbol = document.getElementById('etfSymbol').value.trim().toUpperCase().replace(/\.TW[O]?$/i, '');
@@ -1989,93 +2338,131 @@ service cloud.firestore {
       const avgCost = parseFloat(document.getElementById('etfAvgCost').value);
       const manualPrice = parseFloat(document.getElementById('etfManualPrice').value) || 0;
       const market = document.getElementById('etfMarket').value;
-
-      if (!symbol || !(shares > 0) || !(avgCost > 0)) {
-        showToast('請輸入 ETF 代號、持有股數與平均成本'); return;
-      }
-      const item = { id: id || ('etf_' + Date.now()), symbol, name, shares, avgCost, manualPrice, market };
-      if (id) {
-        const idx = etfHoldings.findIndex(x => x.id === id);
-        if (idx >= 0) etfHoldings[idx] = item;
-      } else {
-        etfHoldings.push(item);
-      }
+      if (!symbol || !(shares > 0) || !(avgCost > 0)) { showToast('請輸入代號、股數與平均成本'); return; }
+      const existing = id ? etfHoldings.find(x => x.id === id) : null;
+      const item = { ...(existing || {}), id: id || ('etf_' + Date.now()), symbol, name, shares, avgCost, manualPrice, market };
+      if (id) { const idx = etfHoldings.findIndex(x => x.id === id); if (idx >= 0) etfHoldings[idx] = item; }
+      else etfHoldings.push(item);
       if (manualPrice > 0) {
-        etfPrices[symbol] = {
-          ...(etfPrices[symbol] || {}),
-          price: manualPrice,
-          prevClose: etfPrices[symbol]?.prevClose || manualPrice,
-          name: name || etfPrices[symbol]?.name || symbol,
-          updatedAt: todayStr() + ' 手動'
-        };
+        etfPrices[symbol] = { ...(etfPrices[symbol] || {}), price: manualPrice, prevClose: etfPrices[symbol]?.prevClose || manualPrice, name: name || etfPrices[symbol]?.name || symbol, updatedAt: todayStr() + ' 手動' };
       }
-      saveAllData(true);
-      closeEtfModal();
-      renderAll();
-      showToast(`已儲存 ${symbol}，嘗試抓取最新報價中...`);
-      refreshAllEtfPrices(false);
+      saveAllData(true); closeEtfModal(); renderAll();
+      showToast(`已儲存 ${symbol}`); refreshAllEtfPrices(false);
     }
-
     function deleteEtfHolding() {
       const id = document.getElementById('etfEditId').value;
-      if (!id || !confirm('確定刪除此檔 ETF 追蹤？')) return;
+      if (!id || !confirm('確定刪除此檔 ETF？')) return;
       etfHoldings = etfHoldings.filter(x => x.id !== id);
-      saveAllData(true);
-      closeEtfModal();
-      renderAll();
-      showToast('已移除 ETF');
+      saveAllData(true); closeEtfModal(); renderAll();
     }
 
-    // Client-side best-effort refresh (TWSE OpenAPI / CORS proxy fallback) + Firestore sync
+    // ETF Buy More (DCA weighted average calculator)
+    function openEtfBuyModal(id) {
+      const h = etfHoldings.find(x => x.id === id); if (!h) return;
+      document.getElementById('etfBuyId').value = h.id;
+      document.getElementById('etfBuyTitle').textContent = `＋ ${h.symbol} 加碼 / 定期定額`;
+      document.getElementById('etfBuyCurrentInfo').textContent = `目前持有 ${h.shares} 股，均價 $${Number(h.avgCost).toFixed(2)}。輸入本次買進後將自動重算加權平均成本。`;
+      document.getElementById('etfBuyShares').value = '';
+      document.getElementById('etfBuyPrice').value = etfPrices[h.symbol]?.price || h.avgCost || '';
+      document.getElementById('etfBuyDeductAcc').innerHTML = `<option value="">不扣款（僅更新 ETF 股數與均價）</option>` +
+        accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} 從 ${escapeHtml(a.name)} 扣款</option>`).join('');
+      document.getElementById('etfBuyModal').classList.add('open');
+    }
+    function closeEtfBuyModal() { document.getElementById('etfBuyModal').classList.remove('open'); }
+    function executeEtfBuyMore() {
+      const id = document.getElementById('etfBuyId').value;
+      const addShares = parseFloat(document.getElementById('etfBuyShares').value);
+      const buyPrice = parseFloat(document.getElementById('etfBuyPrice').value);
+      const accId = document.getElementById('etfBuyDeductAcc').value;
+      const h = etfHoldings.find(x => x.id === id);
+      if (!h || !(addShares > 0) || !(buyPrice > 0)) { showToast('請輸入買進股數與成交價'); return; }
+      const oldCost = Number(h.shares) * Number(h.avgCost);
+      const newBuyCost = addShares * buyPrice;
+      const newTotalShares = Number(h.shares) + addShares;
+      h.shares = Math.round(newTotalShares * 1000) / 1000;
+      h.avgCost = Math.round(((oldCost + newBuyCost) / newTotalShares) * 100) / 100;
+
+      if (accId) {
+        const tx = {
+          id: 'etfbuy_' + Date.now(), type: 'expense', amount: Math.round(newBuyCost),
+          category: '其他', subcat: '雜項支出', title: `統一證券買進 ${h.symbol} (${addShares}股)`,
+          accountId: accId, date: todayStr(), status: 'confirmed', tags: ['定期定額'],
+          note: `成交價 $${buyPrice} · 新均價 $${h.avgCost}`, photo: '', updatedAt: Date.now()
+        };
+        transactions.unshift(tx); syncTxUpsertToCloud(tx);
+      }
+      saveAllData(true); closeEtfBuyModal(); renderAll();
+      showToast(`✅ ${h.symbol} 已更新為 ${h.shares} 股，新均價 $${h.avgCost}`);
+    }
+
+    // ETF Dividend Recorder
+    function openEtfDivModal(id) {
+      const h = etfHoldings.find(x => x.id === id); if (!h) return;
+      document.getElementById('etfDivId').value = h.id;
+      document.getElementById('etfDivTitle').textContent = `💰 紀錄 ${h.symbol} 配息入帳`;
+      document.getElementById('etfDivAmount').value = '';
+      document.getElementById('etfDivDate').value = todayStr();
+      document.getElementById('etfDivAcc').innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
+      document.getElementById('etfDivModal').classList.add('open');
+    }
+    function closeEtfDivModal() { document.getElementById('etfDivModal').classList.remove('open'); }
+    function executeEtfDividend() {
+      const id = document.getElementById('etfDivId').value;
+      const amt = parseFloat(document.getElementById('etfDivAmount').value);
+      const date = document.getElementById('etfDivDate').value || todayStr();
+      const accId = document.getElementById('etfDivAcc').value;
+      const h = etfHoldings.find(x => x.id === id);
+      if (!h || !(amt > 0)) { showToast('請輸入配息金額'); return; }
+      h.dividends = (Number(h.dividends || 0)) + amt;
+      const tx = {
+        id: 'etfdiv_' + Date.now(), type: 'income', amount: amt,
+        category: '回饋投資', subcat: 'ETF配息', title: `${h.symbol} 現金股利入帳`,
+        accountId: accId, date, status: 'confirmed', tags: ['配息'],
+        note: '統一證券 ETF 配息', photo: '', updatedAt: Date.now()
+      };
+      transactions.unshift(tx); saveAllData(true); syncTxUpsertToCloud(tx);
+      closeEtfDivModal(); renderAll();
+      showToast(`💰 已紀錄 ${h.symbol} 配息 ${fmtMoneyRaw(amt)}！`);
+    }
+
     async function refreshAllEtfPrices(manual = false) {
       if (!etfHoldings.length) return;
       const btn = document.getElementById('etfRefreshBtn');
       if (btn) btn.textContent = '刷新中...';
       let updated = 0;
-
-      // Method 1: Try TWSE OpenAPI STOCK_DAY_ALL (official daily closing prices, supports CORS on many browsers)
       try {
         const res = await fetch('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL');
         if (res.ok) {
-          const allRows = await res.json();
-          if (Array.isArray(allRows)) {
-            const byCode = {};
-            allRows.forEach(r => { if (r.Code) byCode[r.Code.trim()] = r; });
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            const byCode = {}; rows.forEach(r => { if (r.Code) byCode[r.Code.trim()] = r; });
             etfHoldings.forEach(h => {
               const row = byCode[h.symbol];
               if (row && parseFloat(row.ClosingPrice) > 0) {
-                const close = parseFloat(row.ClosingPrice);
-                const chg = parseFloat(row.Change) || 0;
-                etfPrices[h.symbol] = {
-                  price: close,
-                  prevClose: Math.round((close - chg) * 100) / 100,
-                  change: chg,
-                  name: row.Name || h.name,
-                  updatedAt: todayStr() + ' ' + nowTimeStr() + ' (TWSE)'
-                };
+                const close = parseFloat(row.ClosingPrice), chg = parseFloat(row.Change) || 0;
+                etfPrices[h.symbol] = { price: close, prevClose: Math.round((close - chg) * 100) / 100, change: chg, name: row.Name || h.name, updatedAt: todayStr() + ' ' + nowTimeStr() + ' (TWSE)' };
                 updated++;
               }
             });
           }
         }
       } catch {}
-
       if (updated > 0) {
-        saveAllData(true);
-        renderAll();
-        if (manual) showToast(`✅ 已更新 ${updated} 檔台股 ETF 收盤價！`);
+        saveAllData(true); renderAll();
+        if (manual) showToast(`✅ 已更新 ${updated} 檔台股 ETF 報價！`);
       } else if (manual) {
-        if (cloudCfg) {
-          await pullCloudNow();
-          showToast('已從 Firebase 同步最新報價（瀏覽器跨網域限制時由 GAS 每日 13:45 自動更新）');
-        } else {
-          showToast('瀏覽器受跨網域限制，請啟動 Firebase＋GAS 腳本即可每日 13:45 自動更新');
-        }
+        if (cloudCfg) { await pullCloudNow(); showToast('已從 Firebase 同步每小時雲端報價！'); }
+        else showToast('請啟動 Firebase＋GAS 雲端排程即可每小時自動刷新');
       }
       if (btn) btn.textContent = '🔄 刷新報價';
     }
 
     // ==================== ACCOUNT MODAL ====================
+    function toggleCreditFields() {
+      const isCredit = document.getElementById('accGroup').value === 'credit';
+      document.getElementById('accLimitWrap').style.display = isCredit ? 'block' : 'none';
+      document.getElementById('accBillingWrap').style.display = isCredit ? 'grid' : 'none';
+    }
     function openAccountModal(id = '') {
       const acc = id ? accounts.find(a => a.id === id) : null;
       document.getElementById('accEditId').value = acc ? acc.id : '';
@@ -2085,7 +2472,10 @@ service cloud.firestore {
       document.getElementById('accColor').value = acc ? (acc.color || '#0D9488') : '#0D9488';
       document.getElementById('accInitBal').value = acc ? acc.initialBalance : 0;
       document.getElementById('accLimit').value = acc ? (acc.creditLimit || '') : '';
+      document.getElementById('accBillingDay').value = acc ? (acc.billingDay || '') : '';
+      document.getElementById('accDueDay').value = acc ? (acc.dueDay || '') : '';
       document.getElementById('accDeleteBtn').style.display = (acc && accounts.length > 1) ? 'inline-flex' : 'none';
+      toggleCreditFields();
       const recBox = document.getElementById('accReconcileBox');
       if (acc) {
         recBox.style.display = 'block';
@@ -2102,76 +2492,139 @@ service cloud.firestore {
       const color = document.getElementById('accColor').value;
       const initialBalance = parseFloat(document.getElementById('accInitBal').value) || 0;
       const creditLimit = parseFloat(document.getElementById('accLimit').value) || 0;
+      const billingDay = parseInt(document.getElementById('accBillingDay').value, 10) || 0;
+      const dueDay = parseInt(document.getElementById('accDueDay').value, 10) || 0;
       if (!name) { showToast('請輸入帳戶名稱'); return; }
       if (id) {
         const idx = accounts.findIndex(a => a.id === id);
-        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit };
+        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit, billingDay, dueDay };
       } else {
-        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit });
+        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit, billingDay, dueDay });
       }
       saveAllData(true); closeAccountModal(); renderAll(); showToast(id ? '已更新帳戶' : '已新增帳戶');
     }
     function reconcileAccount() {
-      const id = document.getElementById('accEditId').value;
-      const actual = parseFloat(document.getElementById('accActualBal').value);
+      const id = document.getElementById('accEditId').value, actual = parseFloat(document.getElementById('accActualBal').value);
       if (!id || isNaN(actual)) { showToast('請輸入網銀實際餘額'); return; }
-      quickReconcileTo(id, actual);
-      closeAccountModal();
+      quickReconcileTo(id, actual); closeAccountModal();
     }
     function deleteAccount() {
       const id = document.getElementById('accEditId').value;
       if (!id || accounts.length <= 1 || !confirm('確定刪除此帳戶？')) return;
-      accounts = accounts.filter(a => a.id !== id);
-      saveAllData(true); closeAccountModal(); renderAll(); showToast('已刪除帳戶');
+      accounts = accounts.filter(a => a.id !== id); saveAllData(true); closeAccountModal(); renderAll();
     }
 
-    // ==================== TAB 3: REPORTS & EXPIRY ====================
+    // ==================== TAB 3: REPORTS, 6-MO TREND, CATEGORY BUDGETS & EXPIRY ====================
     function renderReports() {
       document.getElementById('repMonthTitle').textContent = `${viewYear} 年 ${viewMonth + 1} 月${repChartType === 'expense' ? '支出' : '收入'}分析`;
       document.getElementById('repTypeExp').classList.toggle('active', repChartType === 'expense');
       document.getElementById('repTypeInc').classList.toggle('active', repChartType === 'income');
 
-      const monthTx = transactions.filter(t => {
+      const monthAll = transactions.filter(t => {
         const d = parseLocalDate(t.date);
-        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth && t.type === repChartType;
+        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
       });
-      const total = monthTx.reduce((s, t) => s + Number(t.amount || 0), 0);
-
+      const monthExp = monthAll.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const monthInc = monthAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
       const now = new Date();
       const daysPassed = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? now.getDate() : new Date(viewYear, viewMonth + 1, 0).getDate();
-      const monthExp = transactions.filter(t => {
-        const d = parseLocalDate(t.date);
-        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth && t.type === 'expense';
-      }).reduce((s, t) => s + Number(t.amount || 0), 0);
       document.getElementById('repDailyAvg').textContent = fmtMoney(monthExp / Math.max(1, daysPassed));
-      const dailyDepSum = transactions.reduce((s, t) => {
-        const rem = daysUntil(t.expiryDate);
-        if (t.expiryDate && rem < 0) return s;
-        return s + (calcDailyDepreciation(t) || 0);
-      }, 0);
-      document.getElementById('repDailyDep').textContent = `$${dailyDepSum.toFixed(1)}/日`;
+      const saveRate = monthInc > 0 ? Math.round(((monthInc - monthExp) / monthInc) * 100) : 0;
+      const srEl = document.getElementById('repSaveRate');
+      srEl.textContent = `${saveRate}%`;
+      srEl.style.color = saveRate >= 20 ? 'var(--income)' : (saveRate >= 0 ? 'var(--amber)' : 'var(--expense)');
 
-      const map = {};
-      monthTx.forEach(t => { map[t.category] = (map[t.category] || 0) + Number(t.amount || 0); });
+      const targetTx = monthAll.filter(t => t.type === repChartType);
+      const total = targetTx.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const map = {}; targetTx.forEach(t => { map[t.category] = (map[t.category] || 0) + Number(t.amount || 0); });
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
 
-      const donutArea = document.getElementById('donutArea');
-      const barsArea = document.getElementById('repCatBars');
+      const donutArea = document.getElementById('donutArea'), barsArea = document.getElementById('repCatBars');
       if (!entries.length || total <= 0) {
-        donutArea.innerHTML = '<div class="empty-state">本月尚無此類型的交易資料</div>';
-        barsArea.innerHTML = ''; return;
+        donutArea.innerHTML = '<div class="empty-state">本月尚無此類型的交易資料</div>'; barsArea.innerHTML = '';
+      } else {
+        const r = 62, c = 2 * Math.PI * r; let offset = 0;
+        const segments = entries.map(([cat, amt]) => {
+          const meta = getCatMeta(repChartType, cat), dash = (amt / total) * c;
+          const seg = `<circle cx="82" cy="82" r="${r}" fill="none" stroke="${meta.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 82 82)" />`;
+          offset += dash; return seg;
+        }).join('');
+        donutArea.innerHTML = `<div class="donut-svg-box"><svg width="164" height="164" viewBox="0 0 164 164">${segments}</svg><div class="donut-center"><div style="font-size:11px;color:var(--text-sec)">總${repChartType === 'expense' ? '支出' : '收入'}</div><div style="font-size:18px;font-weight:800">${fmtMoney(total)}</div></div></div>`;
+        barsArea.innerHTML = entries.map(([cat, amt]) => {
+          const meta = getCatMeta(repChartType, cat), pct = Math.round((amt / total) * 100);
+          return `<div class="cat-bar-row"><div class="cat-bar-top"><span>${meta.emoji} ${escapeHtml(cat)}</span><strong>${fmtMoney(amt)} <span style="color:var(--text-sec);font-weight:500">(${pct}%)</span></strong></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${meta.color}"></div></div></div>`;
+        }).join('');
       }
-      const r = 62, c = 2 * Math.PI * r; let offset = 0;
-      const segments = entries.map(([cat, amt]) => {
-        const meta = getCatMeta(repChartType, cat), dash = (amt / total) * c;
-        const seg = `<circle cx="82" cy="82" r="${r}" fill="none" stroke="${meta.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 82 82)" />`;
-        offset += dash; return seg;
+
+      // 6-Month Cashflow Bar Chart (SVG)
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(viewYear, viewMonth - i, 1);
+        const y = d.getFullYear(), m = d.getMonth();
+        const txM = transactions.filter(t => { const td = parseLocalDate(t.date); return td && td.getFullYear() === y && td.getMonth() === m; });
+        const inc = txM.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const exp = txM.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        months.push({ label: `${m + 1}月`, inc, exp });
+      }
+      const maxVal = Math.max(1000, ...months.flatMap(m => [m.inc, m.exp]));
+      const svgBars = months.map((m, i) => {
+        const x = i * 54 + 14;
+        const hInc = Math.round((m.inc / maxVal) * 90);
+        const hExp = Math.round((m.exp / maxVal) * 90);
+        return `
+          <rect x="${x}" y="${102 - hInc}" width="13" height="${Math.max(2, hInc)}" rx="4" fill="#34D399" opacity="0.9"/>
+          <rect x="${x + 16}" y="${102 - hExp}" width="13" height="${Math.max(2, hExp)}" rx="4" fill="#FB7185" opacity="0.9"/>
+          <text x="${x + 14}" y="118" text-anchor="middle" fill="var(--text-sec)" font-size="10" font-weight="700">${m.label}</text>`;
       }).join('');
-      donutArea.innerHTML = `<div class="donut-svg-box"><svg width="164" height="164" viewBox="0 0 164 164">${segments}</svg><div class="donut-center"><div style="font-size:11px;color:var(--text-sec)">總${repChartType === 'expense' ? '支出' : '收入'}</div><div style="font-size:18px;font-weight:800">${fmtMoney(total)}</div></div></div>`;
-      barsArea.innerHTML = entries.map(([cat, amt]) => {
-        const meta = getCatMeta(repChartType, cat), pct = Math.round((amt / total) * 100);
-        return `<div class="cat-bar-row"><div class="cat-bar-top"><span>${meta.emoji} ${escapeHtml(cat)}</span><strong>${fmtMoney(amt)} <span style="color:var(--text-sec);font-weight:500">(${pct}%)</span></strong></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${meta.color}"></div></div></div>`;
+      document.getElementById('trendChartArea').innerHTML = `<svg viewBox="0 0 338 124" width="100%" height="126">${svgBars}</svg>`;
+    }
+
+    // MOZE Category Budgets
+    function renderCategoryBudgets() {
+      const monthExpTx = transactions.filter(t => {
+        const d = parseLocalDate(t.date);
+        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth && t.type === 'expense';
+      });
+      const totalExp = monthExpTx.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalB = Number(settings.monthlyBudget || 15000);
+      const totalPct = totalB > 0 ? Math.min(100, Math.round((totalExp / totalB) * 100)) : 0;
+      const totalColor = totalPct >= 100 ? 'var(--expense)' : (totalPct >= 80 ? 'var(--amber)' : 'var(--income)');
+      document.getElementById('totalBudgetSummary').innerHTML = `
+        <div class="cat-bar-top">
+          <span>已花 ${fmtMoney(totalExp)} / 預算 ${fmtMoney(totalB)}</span>
+          <strong style="color:${totalColor}">${totalPct}%</strong>
+        </div>
+        <div class="bar-bg" style="height:9px"><div class="bar-fill" style="width:${totalPct}%;background:${totalColor}"></div></div>`;
+
+      const spentByCat = {};
+      monthExpTx.forEach(t => { spentByCat[t.category] = (spentByCat[t.category] || 0) + Number(t.amount || 0); });
+
+      document.getElementById('categoryBudgetsList').innerHTML = getAllCats('expense').map(c => {
+        const spent = spentByCat[c.id] || 0;
+        const limit = Number(categoryBudgets[c.id] || 0);
+        const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+        const col = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : c.color);
+        return `
+          <div class="cat-bar-row" style="cursor:pointer;padding:6px 0;" onclick="promptCategoryBudget('${escapeHtml(c.id)}')">
+            <div class="cat-bar-top">
+              <span>${c.emoji} ${escapeHtml(c.id)}</span>
+              <span>
+                <strong>${fmtMoney(spent)}</strong>
+                <span style="color:var(--text-sec)"> / ${limit > 0 ? fmtMoney(limit) : '點此設預算'}</span>
+              </span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${limit > 0 ? pct : 0}%;background:${col}"></div></div>
+          </div>`;
       }).join('');
+    }
+    function promptCategoryBudget(catId) {
+      const cur = categoryBudgets[catId] || '';
+      const val = prompt(`設定「${catId}」的每月支出預算（填 0 清除上限）：`, cur);
+      if (val === null) return;
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) delete categoryBudgets[catId];
+      else categoryBudgets[catId] = Math.round(num);
+      saveAllData(true); renderCategoryBudgets(); showToast(`已更新「${catId}」預算`);
     }
 
     function setExpiryFilter(mode, btn) {
@@ -2180,8 +2633,14 @@ service cloud.firestore {
       if (btn) btn.classList.add('active');
       renderExpiry();
     }
-
     function renderExpiry() {
+      const dailyDepSum = transactions.reduce((s, t) => {
+        const rem = daysUntil(t.expiryDate);
+        if (t.expiryDate && rem < 0) return s;
+        return s + (calcDailyDepreciation(t) || 0);
+      }, 0);
+      document.getElementById('repDailyDep').textContent = settings.privacyMode ? '••/日' : `$${dailyDepSum.toFixed(1)}/日`;
+
       let tracked = transactions
         .filter(t => t.expiryDate || Number(t.expectedDays) > 0)
         .map(t => ({ ...t, rem: daysUntil(t.expiryDate), dep: calcDailyDepreciation(t) }))
@@ -2210,14 +2669,22 @@ service cloud.firestore {
               <div class="tx-sub">${badge}${r.expiryDate ? `<span>到期 ${r.expiryDate}</span>` : ''}</div>
             </div>
             <div class="tx-right">
-              <div class="tx-amt" style="font-size:15px">${r.dep !== null ? `$${r.dep.toFixed(1)}/天` : fmtMoney(r.amount)}</div>
+              <div class="tx-amt" style="font-size:15px">${r.dep !== null ? (settings.privacyMode ? '••/天' : `$${r.dep.toFixed(1)}/天`) : fmtMoney(r.amount)}</div>
               <div class="tx-dep">原價 ${fmtMoney(r.amount)}</div>
             </div>
           </div>`;
       }).join('');
     }
 
-    // ==================== QUICK-ADD MODAL ====================
+    // ==================== QUICK-ADD MODAL (WITH TAGS & INSTALLMENTS) ====================
+    function updateInstallmentVisibility() {
+      const editId = document.getElementById('qaEditId').value;
+      const acc = getAccountById(document.getElementById('qaAccount').value);
+      const show = (!editId && qaType === 'expense' && acc && acc.group === 'credit');
+      document.getElementById('qaInstallmentBar').style.display = show ? 'block' : 'none';
+      if (!show) document.getElementById('qaInstallments').value = '1';
+    }
+
     function openQuickAdd(editId = '', forceType = '') {
       const tx = editId ? transactions.find(t => t.id === editId) : null;
       document.getElementById('qaEditId').value = tx ? tx.id : '';
@@ -2231,6 +2698,7 @@ service cloud.firestore {
 
       qaType = tx ? tx.type : (forceType || 'expense');
       kpExpr = tx ? String(tx.amount) : '';
+      qaSelectedTags = tx && Array.isArray(tx.tags) ? [...tx.tags] : [];
 
       if (tx) {
         qaCategory = tx.category; qaSubcat = tx.subcat || '';
@@ -2246,8 +2714,8 @@ service cloud.firestore {
         document.getElementById('qaNote').value = tx.note || '';
         modalPhotoDataUrl = tx.photo || '';
       } else {
-        const list = qaType === 'income' ? INCOME_CATS : EXPENSE_CATS;
-        qaCategory = list[0].id; qaSubcat = list[0].subs[0] || '';
+        const list = getAllCats(qaType === 'income' ? 'income' : 'expense');
+        qaCategory = list[0].id; qaSubcat = (list[0].subs && list[0].subs[0]) || '';
         document.getElementById('qaTitle').value = '';
         document.getElementById('qaDate').value = todayStr();
         document.getElementById('qaDateTrf').value = todayStr();
@@ -2268,6 +2736,7 @@ service cloud.firestore {
     }
     function closeQuickAdd() { document.getElementById('quickAddModal').classList.remove('open'); }
     function toggleQaExtras() { const b = document.getElementById('qaExtrasBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+
     function setQaType(type, preserveCat = false) {
       qaType = type;
       document.getElementById('qaTypeExp').classList.toggle('active', type === 'expense');
@@ -2277,19 +2746,37 @@ service cloud.firestore {
       document.getElementById('qaAccNormal').style.display = type === 'transfer' ? 'none' : 'grid';
       document.getElementById('qaAccTransfer').style.display = type === 'transfer' ? 'block' : 'none';
       if (!preserveCat && type !== 'transfer') {
-        const list = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
-        qaCategory = list[0].id; qaSubcat = list[0].subs[0] || '';
+        const list = getAllCats(type);
+        qaCategory = list[0].id; qaSubcat = (list[0].subs && list[0].subs[0]) || '';
       }
-      renderQaCategories(); updateCalcDisplay();
+      renderQaCategories(); renderQaTags(); updateInstallmentVisibility(); updateCalcDisplay();
     }
     function renderQaCategories() {
       if (qaType === 'transfer') return;
-      const list = qaType === 'income' ? INCOME_CATS : EXPENSE_CATS;
-      document.getElementById('qaCatGrid').innerHTML = list.map(c => `<button type="button" class="cat-tile ${qaCategory === c.id ? 'active' : ''}" onclick="selectQaCat('${c.id}')"><span class="em">${c.emoji}</span><span>${c.id}</span></button>`).join('');
+      const list = getAllCats(qaType);
+      document.getElementById('qaCatGrid').innerHTML = list.map(c => `<button type="button" class="cat-tile ${qaCategory === c.id ? 'active' : ''}" onclick="selectQaCat('${escapeHtml(c.id)}')"><span class="em">${c.emoji}</span><span>${escapeHtml(c.id)}</span></button>`).join('');
       const active = list.find(c => c.id === qaCategory) || list[0];
-      document.getElementById('qaSubcatStrip').innerHTML = active.subs.map(s => `<button type="button" class="subcat-pill ${qaSubcat === s ? 'active' : ''}" onclick="selectQaSubcat('${s}')">${s}</button>`).join('');
+      document.getElementById('qaSubcatStrip').innerHTML = (active.subs || []).map(s => `<button type="button" class="subcat-pill ${qaSubcat === s ? 'active' : ''}" onclick="selectQaSubcat('${escapeHtml(s)}')">${escapeHtml(s)}</button>`).join('');
     }
-    function selectQaCat(id) { qaCategory = id; qaSubcat = getCatMeta(qaType, id).subs[0] || ''; renderQaCategories(); updateCalcDisplay(); }
+    function renderQaTags() {
+      const allTags = Array.from(new Set([...DEFAULT_TAGS, ...qaSelectedTags]));
+      document.getElementById('qaTagsStrip').innerHTML = allTags.map(tg => `
+        <button type="button" class="subcat-pill ${qaSelectedTags.includes(tg) ? 'tag-active' : ''}" onclick="toggleQaTag('${escapeHtml(tg)}')">#${escapeHtml(tg)}</button>
+      `).join('') + `<button type="button" class="subcat-pill" onclick="promptNewQaTag()">＋自訂標籤</button>`;
+    }
+    function toggleQaTag(tg) {
+      if (qaSelectedTags.includes(tg)) qaSelectedTags = qaSelectedTags.filter(x => x !== tg);
+      else qaSelectedTags.push(tg);
+      renderQaTags();
+    }
+    function promptNewQaTag() {
+      const t = prompt('輸入新標籤名稱（免打 #）：');
+      if (!t || !t.trim()) return;
+      const clean = t.trim().replace(/^#/, '');
+      if (!qaSelectedTags.includes(clean)) qaSelectedTags.push(clean);
+      renderQaTags();
+    }
+    function selectQaCat(id) { qaCategory = id; const m = getCatMeta(qaType, id); qaSubcat = (m.subs && m.subs[0]) || ''; renderQaCategories(); updateCalcDisplay(); }
     function selectQaSubcat(sub) { qaSubcat = sub; renderQaCategories(); updateCalcDisplay(); }
     function kpPress(key) {
       if (key === 'C') kpExpr = '';
@@ -2309,17 +2796,46 @@ service cloud.firestore {
       el.className = 'calc-val ' + qaType;
       el.textContent = '$' + (kpExpr && !hasOp ? kpExpr : val.toLocaleString('zh-TW'));
     }
+
     function saveQuickAdd() {
       const id = document.getElementById('qaEditId').value;
       const amount = evalMathExpr(kpExpr);
       if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
       const titleInput = document.getElementById('qaTitle').value.trim();
       const date = (qaType === 'transfer' ? document.getElementById('qaDateTrf').value : document.getElementById('qaDate').value) || todayStr();
+      const installments = (!id && qaType === 'expense') ? (parseInt(document.getElementById('qaInstallments').value, 10) || 1) : 1;
+
+      if (installments > 1) {
+        const accId = document.getElementById('qaAccount').value;
+        const perTerm = Math.round(amount / installments);
+        const baseTitle = titleInput || qaSubcat || qaCategory;
+        const baseId = Date.now();
+        for (let k = 0; k < installments; k++) {
+          const termAmt = (k === installments - 1) ? (amount - perTerm * (installments - 1)) : perTerm;
+          const tx = {
+            id: `inst_${baseId}_${k + 1}`, type: 'expense', amount: Math.max(1, termAmt),
+            category: qaCategory, subcat: qaSubcat,
+            title: `${baseTitle} (${k + 1}/${installments}期)`,
+            accountId: accId, date: addMonthsToDateStr(date, k), status: 'confirmed',
+            tags: Array.from(new Set([...qaSelectedTags, '分期'])),
+            note: `總額 $${amount} 分 ${installments} 期`,
+            expiryDate: k === 0 ? document.getElementById('qaExpiry').value : '',
+            expectedDays: k === 0 ? (parseInt(document.getElementById('qaDays').value, 10) || 0) : 0,
+            photo: k === 0 ? modalPhotoDataUrl : '', updatedAt: baseId + k
+          };
+          transactions.unshift(tx); syncTxUpsertToCloud(tx);
+        }
+        settings.lastAccountId = accId;
+        saveAllData(true); closeQuickAdd(); renderAll();
+        showToast(`💳 已自動拆成 ${installments} 期入帳！`);
+        return;
+      }
+
       const prevTx = id ? transactions.find(t => t.id === id) : null;
       let payload = {
         ...(prevTx || {}),
         id: id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
-        type: qaType, amount, date, status: 'confirmed',
+        type: qaType, amount, date, status: 'confirmed', tags: [...qaSelectedTags],
         expiryDate: document.getElementById('qaExpiry').value,
         expectedDays: parseInt(document.getElementById('qaDays').value, 10) || 0,
         note: document.getElementById('qaNote').value.trim(),
@@ -2339,23 +2855,54 @@ service cloud.firestore {
         payload.accountId = accId;
         payload.title = titleInput || qaSubcat || qaCategory;
       }
-      if (id) {
-        const idx = transactions.findIndex(t => t.id === id);
-        if (idx >= 0) transactions[idx] = payload;
-      } else transactions.unshift(payload);
+      if (id) { const idx = transactions.findIndex(t => t.id === id); if (idx >= 0) transactions[idx] = payload; }
+      else transactions.unshift(payload);
 
       const d = parseLocalDate(date);
       if (d) { viewYear = d.getFullYear(); viewMonth = d.getMonth(); }
       saveAllData(true); syncTxUpsertToCloud(payload);
       closeQuickAdd(); renderAll();
-      showToast(id ? '已更新明細' : `已記帳：${payload.title} ${fmtMoney(amount)}`);
+      showToast(id ? '已更新明細' : `已記帳：${payload.title} ${fmtMoneyRaw(amount)}`);
     }
     function deleteEditingTx() {
       const id = document.getElementById('qaEditId').value;
-      if (!id || !confirm('確定刪除此筆明細嗎？')) return;
+      if (!id || !confirm('確定刪除此筆明細？')) return;
       transactions = transactions.filter(t => t.id !== id);
       saveLocalOnly(); syncTxDeleteFromCloud(id);
       closeQuickAdd(); renderAll(); showToast('已刪除明細');
+    }
+
+    // ==================== CUSTOM CATEGORIES ====================
+    function addCustomCategory() {
+      const type = document.getElementById('newCatType').value;
+      const emoji = document.getElementById('newCatEmoji').value.trim() || '⭐';
+      const name = document.getElementById('newCatName').value.trim();
+      const color = document.getElementById('newCatColor').value;
+      const subsRaw = document.getElementById('newCatSubs').value.trim();
+      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : ['一般'];
+      if (!name) { showToast('請輸入分類名稱'); return; }
+      if (getAllCats(type).some(c => c.id === name)) { showToast('分類名稱已存在'); return; }
+      customCats[type] = customCats[type] || [];
+      customCats[type].push({ id: name, emoji, color, subs });
+      document.getElementById('newCatName').value = ''; document.getElementById('newCatSubs').value = '';
+      saveAllData(true); renderCustomCatList(); showToast(`已新增自訂分類：${emoji} ${name}`);
+    }
+    function deleteCustomCategory(type, name) {
+      customCats[type] = (customCats[type] || []).filter(c => c.id !== name);
+      saveAllData(true); renderCustomCatList();
+    }
+    function renderCustomCatList() {
+      const all = [
+        ...(customCats.expense || []).map(c => ({ ...c, _t: 'expense' })),
+        ...(customCats.income || []).map(c => ({ ...c, _t: 'income' }))
+      ];
+      document.getElementById('customCatList').innerHTML = !all.length
+        ? '<div style="font-size:12px;color:var(--text-sec)">尚未建立自訂分類</div>'
+        : all.map(c => `
+          <div class="rec-row">
+            <span>${c.emoji} <strong>${escapeHtml(c.id)}</strong> <span class="badge ${c._t === 'income' ? 'green' : 'blue'}">${c._t === 'income' ? '收入' : '支出'}</span></span>
+            <button class="mini-btn del" onclick="deleteCustomCategory('${c._t}','${escapeHtml(c.id)}')">刪除</button>
+          </div>`).join('');
     }
 
     // ==================== BUDGET MODAL ====================
@@ -2364,12 +2911,11 @@ service cloud.firestore {
     function saveBudget() {
       const v = parseFloat(document.getElementById('budgetInput').value);
       if (!(v > 0)) { showToast('請輸入有效預算'); return; }
-      settings.monthlyBudget = Math.round(v);
-      saveAllData(true); closeBudgetModal(); renderLedger();
-      showToast(`本月預算已設為 ${fmtMoney(settings.monthlyBudget)}`);
+      settings.monthlyBudget = Math.round(v); saveAllData(true); closeBudgetModal();
+      renderLedger(); renderCategoryBudgets(); showToast(`本月預算已設為 ${fmtMoneyRaw(settings.monthlyBudget)}`);
     }
 
-    // ==================== CSV DIFF RECONCILER (抓漏核心) ====================
+    // ==================== CSV DIFF, INVOICE, COMPARE, SPLIT, RECEIPTS, BACKUP ====================
     function parseCsvLine(line) {
       const out = []; let cur = '', inQ = false;
       for (let i = 0; i < line.length; i++) {
@@ -2387,15 +2933,12 @@ service cloud.firestore {
       let y = parseInt(m[1], 10); if (y < 200) y += 1911;
       return `${y}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
     }
-    function isDateWithinDays(d1Str, d2Str, maxDays = 1) {
-      const a = parseLocalDate(d1Str), b = parseLocalDate(d2Str);
-      if (!a || !b) return false;
-      return Math.abs(Math.round((a - b) / 86400000)) <= maxDays;
+    function isDateWithinDays(d1, d2, maxD = 1) {
+      const a = parseLocalDate(d1), b = parseLocalDate(d2);
+      return a && b && Math.abs(Math.round((a - b) / 86400000)) <= maxD;
     }
-
     function previewBankCsvDiff(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
       const reader = new FileReader();
       reader.onload = e => {
@@ -2406,10 +2949,7 @@ service cloud.firestore {
         const idxTitle = headers.findIndex(h => /摘要|說明|備註|品項|商家|desc|memo|title/i.test(h));
         const idxExp = headers.findIndex(h => /支出|提款|扣款|消費|金額|amount|debit/i.test(h));
         const idxInc = headers.findIndex(h => /收入|存入|轉入|credit/i.test(h));
-
-        pendingCsvDiff = [];
-        let matchedCount = 0;
-
+        pendingCsvDiff = []; let matchedCount = 0;
         for (let i = 1; i < lines.length; i++) {
           const cols = parseCsvLine(lines[i]);
           const date = normalizeDateString(cols[idxDate >= 0 ? idxDate : 0]);
@@ -2420,21 +2960,13 @@ service cloud.firestore {
           if (rawInc > 0 && rawExp === 0) { type = 'income'; amount = rawInc; }
           else if (rawExp !== 0) { type = 'expense'; amount = Math.abs(rawExp); }
           if (!(amount > 0)) continue;
-
-          // Check if already recorded in ledger (same account or same amount within ±1 day)
-          const matched = transactions.some(t =>
-            Math.round(Number(t.amount)) === Math.round(amount) &&
-            isDateWithinDays(t.date, date, 1) &&
-            (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === type)
-          );
+          const matched = transactions.some(t => Math.round(Number(t.amount)) === Math.round(amount) && isDateWithinDays(t.date, date, 1) && (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === type));
           if (matched) matchedCount++;
           else pendingCsvDiff.push({ idx: pendingCsvDiff.length, date, title, type, amount, checked: true });
         }
-
         const box = document.getElementById('csvPreviewArea');
         if (!pendingCsvDiff.length) {
-          box.innerHTML = `<div class="sync-status-card" style="color:var(--income)">🎉 太棒了！比對了 ${matchedCount} 筆網銀明細，你的帳本<strong>完全沒有漏記</strong>！</div>`;
-          return;
+          box.innerHTML = `<div class="sync-status-card" style="color:var(--income)">🎉 比對了 ${matchedCount} 筆網銀明細，完全沒有漏記！</div>`; return;
         }
         const rows = pendingCsvDiff.map((r, i) => `
           <label class="diff-row">
@@ -2445,59 +2977,40 @@ service cloud.firestore {
             </div>
             <strong style="color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoney(r.amount)}</strong>
           </label>`).join('');
-
-        box.innerHTML = `
-          <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
-            <div style="font-size:12px;font-weight:800;margin-bottom:6px;">
-              ⚠️ 抓出 <span style="color:var(--expense)">${pendingCsvDiff.length} 筆漏記項目</span>（另有 ${matchedCount} 筆已記過自動略過）
-            </div>
-            <div style="max-height:260px;overflow-y:auto;">${rows}</div>
-          </div>
-          <button class="btn btn-green" onclick="confirmCsvDiffImport()">一鍵補齊勾選的漏記明細</button>`;
+        box.innerHTML = `<div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">⚠️ 抓出 ${pendingCsvDiff.length} 筆漏記（${matchedCount} 筆已記過略過）</div><div style="max-height:250px;overflow-y:auto;">${rows}</div></div><button class="btn btn-green" onclick="confirmCsvDiffImport()">補齊勾選的漏記明細</button>`;
       };
       reader.readAsText(file, 'utf-8');
     }
-
     async function confirmCsvDiffImport() {
       const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
-      const toAdd = pendingCsvDiff.filter(x => x.checked);
-      if (!toAdd.length) { showToast('未勾選任何項目'); return; }
+      const toAdd = pendingCsvDiff.filter(x => x.checked); if (!toAdd.length) return;
       for (const r of toAdd) {
-        const isFee = /手續費|跨行/.test(r.title);
-        const isInt = /利息|回饋/.test(r.title);
+        const isFee = /手續費|跨行/.test(r.title), isInt = /利息|回饋/.test(r.title);
         const tx = {
           id: 'diff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           type: r.type, amount: r.amount,
-          category: r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : (isFee ? '其他' : '其他'),
+          category: r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : '其他',
           subcat: isFee ? '手續費' : (isInt ? '活存利息' : ''),
           title: r.title, accountId: accId, date: r.date, status: 'confirmed', source: 'csv_diff',
-          expiryDate: '', expectedDays: 0, note: 'CSV 抓漏補齊', photo: '', updatedAt: Date.now()
+          note: 'CSV 抓漏補齊', photo: '', updatedAt: Date.now()
         };
-        transactions.unshift(tx);
-        await syncTxUpsertToCloud(tx);
+        transactions.unshift(tx); await syncTxUpsertToCloud(tx);
       }
-      pendingCsvDiff = [];
-      document.getElementById('csvPreviewArea').innerHTML = '';
-      document.getElementById('csvFileInput').value = '';
-      saveLocalOnly(); renderAll();
-      showToast(`✅ 已補齊 ${toAdd.length} 筆漏記明細！`);
+      pendingCsvDiff = []; document.getElementById('csvPreviewArea').innerHTML = ''; document.getElementById('csvFileInput').value = '';
+      saveLocalOnly(); renderAll(); showToast(`✅ 已補齊 ${toAdd.length} 筆漏記！`);
     }
-
     function parseTaiwanInvoice() {
       const raw = document.getElementById('invoiceQrInput').value.trim();
       if (raw.length < 37) { showToast('發票 QR 至少需 37 碼'); return; }
       const invNo = raw.slice(0, 10), rocY = parseInt(raw.slice(10, 13), 10);
       const mm = raw.slice(13, 15), dd = raw.slice(15, 17), amount = parseInt(raw.slice(29, 37), 16);
-      const dateStr = (!isNaN(rocY) && mm && dd) ? `${rocY + 1911}-${mm}-${dd}` : todayStr();
       openQuickAdd('', 'expense');
       kpExpr = (!isNaN(amount) && amount > 0) ? String(amount) : '';
       document.getElementById('qaTitle').value = `電子發票 ${invNo}`;
-      document.getElementById('qaDate').value = dateStr;
-      document.getElementById('qaNote').value = `發票字軌：${invNo}`;
-      updateCalcDisplay();
+      document.getElementById('qaDate').value = (!isNaN(rocY) && mm && dd) ? `${rocY + 1911}-${mm}-${dd}` : todayStr();
+      document.getElementById('qaNote').value = `發票字軌：${invNo}`; updateCalcDisplay();
     }
 
-    // ==================== COMPARE, SPLIT, RECEIPTS, BACKUP ====================
     async function fetchExchangeRates(manual = false) {
       const banner = document.getElementById('fxStatusBanner'), txt = document.getElementById('fxStatusText');
       try {
@@ -2510,15 +3023,12 @@ service cloud.firestore {
         if (manual) showToast('已更新匯率');
       } catch (e) {
         liveRatesToTWD = { ...FALLBACK_RATES_TO_TWD };
-        banner.className = 'api-status warn';
-        txt.textContent = `離線備援匯率 (${e.message})`;
+        banner.className = 'api-status warn'; txt.textContent = `離線備援匯率 (${e.message})`;
       }
       renderCompare();
     }
-
     async function lookupBarcode() {
-      const code = document.getElementById('barcodeInput').value.trim();
-      const out = document.getElementById('barcodeResult');
+      const code = document.getElementById('barcodeInput').value.trim(), out = document.getElementById('barcodeResult');
       if (!code) { showToast('請輸入條碼'); return; }
       out.textContent = '查詢中...';
       try {
@@ -2531,17 +3041,13 @@ service cloud.firestore {
         out.textContent = `✅ 找到：${name}`;
       } catch { out.textContent = '離線或 API 無法連線'; }
     }
-
     function addCompareItem() {
       const name = document.getElementById('cmpName').value.trim() || `品項 ${compareItems.length + 1}`;
-      const price = parseFloat(document.getElementById('cmpPrice').value);
-      const currency = document.getElementById('cmpCurrency').value;
-      const qty = parseFloat(document.getElementById('cmpQty').value);
-      const unit = document.getElementById('cmpUnit').value;
+      const price = parseFloat(document.getElementById('cmpPrice').value), currency = document.getElementById('cmpCurrency').value;
+      const qty = parseFloat(document.getElementById('cmpQty').value), unit = document.getElementById('cmpUnit').value;
       if (!(price > 0) || !(qty > 0)) { showToast('請輸入售價與容量'); return; }
       compareItems.push({ id: String(Date.now()), name, price, currency, qty, unit });
-      localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems));
-      syncMetaToCloud();
+      localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems)); syncMetaToCloud();
       document.getElementById('cmpName').value = ''; document.getElementById('cmpPrice').value = ''; document.getElementById('cmpQty').value = '';
       renderCompare();
     }
@@ -2559,7 +3065,7 @@ service cloud.firestore {
         const twd = it.price * (liveRatesToTWD[it.currency] || 1), base = (it.unit === 'g' || it.unit === 'ml') ? 100 : 1;
         return { ...it, twd, base, up: (twd / it.qty) * base };
       }).sort((a, b) => a.up - b.up);
-      const best = enr[0].up, worst = enr[enr.length - 1].up;
+      const worst = enr[enr.length - 1].up;
       el.innerHTML = enr.map((it, idx) => `
         <div class="compare-item ${idx === 0 && enr.length > 1 ? 'best' : ''}">
           ${idx === 0 && enr.length > 1 ? `<span class="badge green" style="margin-bottom:4px">👑 最划算（省 ${Math.round(((worst - it.up)/worst)*100)}%）</span>` : ''}
@@ -2583,8 +3089,7 @@ service cloud.firestore {
       const checked = Array.from(document.querySelectorAll('input[name="splitPart"]:checked')).map(c => c.value);
       if (!(amount > 0) || !checked.length) { showToast('請輸入金額並勾選成員'); return; }
       splitState.items.push({ id: String(Date.now()), title, amount, payer, sharedBy: checked });
-      document.getElementById('splitItemName').value = ''; document.getElementById('splitItemAmount').value = '';
-      saveSplitState();
+      document.getElementById('splitItemName').value = ''; document.getElementById('splitItemAmount').value = ''; saveSplitState();
     }
     function removeSplitItem(id) { splitState.items = splitState.items.filter(i => i.id !== id); saveSplitState(); }
     function computeSplitSettlement() {
@@ -2612,8 +3117,8 @@ service cloud.firestore {
       document.getElementById('splitParticipants').innerHTML = splitState.members.map(m => `<label style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-sub);padding:5px 9px;border-radius:9px;font-size:12px;"><input type="checkbox" name="splitPart" value="${escapeHtml(m)}" checked style="width:auto;margin:0;accent-color:var(--accent);" /> ${escapeHtml(m)}</label>`).join('');
       document.getElementById('splitExpenseList').innerHTML = splitState.items.map(it => `<div class="tx-row" style="padding:8px 0;cursor:default"><div class="tx-body"><div class="tx-title">${escapeHtml(it.title)} · ${fmtMoney(it.amount)}</div><div class="tx-sub">${escapeHtml(it.payer)} 先付</div></div><button class="mini-btn del" onclick="removeSplitItem('${it.id}')">刪</button></div>`).join('');
       const { total, trf } = computeSplitSettlement(), bn = document.getElementById('splitBankNote').value.trim();
-      const lines = [`🧾 【${splitState.title}】分帳結算`, `總金額：${fmtMoney(total)}`, ''];
-      trf.forEach(t => lines.push(`• ${t.from} ➜ ${t.to}：${fmtMoney(t.amt)}`));
+      const lines = [`🧾 【${splitState.title}】分帳結算`, `總金額：${fmtMoneyRaw(total)}`, ''];
+      trf.forEach(t => lines.push(`• ${t.from} ➜ ${t.to}：${fmtMoneyRaw(t.amt)}`));
       if (!trf.length) lines.push('• 目前已結清');
       if (bn) lines.push('', `🏦 收款：${bn}`);
       document.getElementById('lineSummaryText').textContent = lines.join('\n');
@@ -2658,11 +3163,11 @@ service cloud.firestore {
         `<div class="receipt-grid">` + list.map(t => `<div class="receipt-card" onclick="openQuickAdd('${t.id}')"><img src="${t.photo}" /><div class="receipt-card-info"><div style="font-weight:700">${escapeHtml(t.title)}</div><div style="color:var(--text-sec)">${t.date} · ${fmtMoney(t.amount)}</div></div></div>`).join('') + `</div>`;
     }
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-MOZE-v4', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v5', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v4_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
-      showToast('已下載備份');
+      a.href = u; a.download = `SmartExpense_v5_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      showToast('已下載完整備份');
     }
     function importBackupJSON(ev) {
       const f = ev.target.files[0]; if (!f) return;
@@ -2675,22 +3180,15 @@ service cloud.firestore {
           if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
           if (d.etfPrices) etfPrices = d.etfPrices;
           if (d.bankReportedBal) bankReportedBal = d.bankReportedBal;
-          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); }
-          saveLocalOnly();
-          if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
-          renderAll(); showToast('還原成功');
+          if (Array.isArray(d.recurringRules)) recurringRules = d.recurringRules;
+          if (d.categoryBudgets) categoryBudgets = d.categoryBudgets;
+          if (d.customCats) customCats = d.customCats;
+          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
+          saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
+          renderAll(); showToast('備份還原成功');
         } catch { showToast('JSON 格式錯誤'); }
       };
       r.readAsText(f); ev.target.value = '';
-    }
-    function loadDemoData() {
-      accounts = buildPersonalDefaultAccounts();
-      etfHoldings = buildDefaultEtfHoldings();
-      transactions = [
-        { id: 'd1', type: 'expense', amount: 15, category: '其他', subcat: '手續費', title: '跨行轉帳手續費（範例待確認）', accountId: 'acc_ctbc', date: todayStr(0), status: 'pending', source: 'bank_email', updatedAt: Date.now() },
-        { id: 'd2', type: 'expense', amount: 135, category: '飲食', subcat: '午餐', title: '麥當勞', accountId: 'acc_card', date: todayStr(0), status: 'confirmed', updatedAt: Date.now() - 1000 }
-      ];
-      saveAllData(true); renderAll(); showToast('已載入範例資料（含 1 筆待確認動帳）');
     }
     function clearAllData() {
       if (!confirm('確定清空本機所有明細？')) return;
@@ -2700,11 +3198,11 @@ service cloud.firestore {
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderCompare(); renderSplit(); renderReceipts(); setCloudUI(cloudStatus, cloudErrorMsg);
+      renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      setCloudUI(cloudStatus, cloudErrorMsg);
     }
-
     function renderAll() {
-      renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderExpiry(); renderTools();
+      renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderExpiry(); renderTools();
     }
 
     // ==================== INIT ====================
@@ -2714,6 +3212,7 @@ service cloud.firestore {
     window.addEventListener('load', () => {
       if (cloudCfg) initCloudConnection(false);
       else setCloudUI('local');
+      runDueRecurring(false);
       if (etfHoldings.length) refreshAllEtfPrices(false);
     });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
