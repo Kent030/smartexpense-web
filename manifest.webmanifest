@@ -1,11 +1,11 @@
 {
-  "name": "SmartExpense 省錢管家",
+  "name": "SmartExpense · MOZE 記帳",
   "short_name": "SmartExpense",
-  "description": "記帳、智慧比價、效期折舊燈號、合購分攤與收據留存",
+  "description": "MOZE 風格多帳戶記帳、計算機鍵盤、資產淨值、Apple Pay 捷徑、網銀 CSV 匯入、效期折舊與比價",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F2F2F7",
-  "theme_color": "#007AFF",
+  "background_color": "#0F1117",
+  "theme_color": "#0F1117",
   "icons": [
     {
       "src": "./apple-touch-icon.png",
