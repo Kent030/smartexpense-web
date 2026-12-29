@@ -140,6 +140,20 @@
       justify-content: center; cursor: pointer; font-size: 15px; transition: transform 0.12s ease;
     }
     .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.has-update { position: relative; border-color: rgba(59, 130, 246, 0.55); color: var(--accent); }
+    .icon-btn.has-update::after {
+      content: ""; position: absolute; top: 4px; right: 4px;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--expense);
+      box-shadow: 0 0 0 2px var(--bg-elev);
+    }
+    .update-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 16px; padding: 11px 13px; margin-bottom: 12px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .update-banner.show { display: flex; }
 
     main { max-width: 680px; margin: 0 auto; padding: 12px 14px calc(104px + var(--safe-bottom)); }
     .tab-pane { display: none; animation: fadeIn 0.18s ease; }
@@ -512,12 +526,22 @@
         <span class="dot"></span>
         <span id="cloudPillText">本機模式</span>
       </button>
+      <button class="icon-btn" id="otaTopBtn" onclick="onTopUpdateClick()" title="一鍵檢查並更新 App">🔄</button>
       <button class="icon-btn" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="隱藏/顯示金額">👁️</button>
       <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切換深淺色">☀️</button>
     </div>
   </header>
 
   <main>
+    <!-- Global OTA Update Banner (Auto-detects new version on GitHub Pages) -->
+    <div id="updateBanner" class="update-banner">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:13px;font-weight:800;color:var(--text)" id="updateBannerTitle">🚀 發現新版本</div>
+        <div style="font-size:11px;color:var(--text-sec);margin-top:2px" id="updateBannerSub">點擊一鍵更新，所有記帳與雲端設定 100% 保留</div>
+      </div>
+      <button type="button" class="mini-btn ok" style="padding:8px 12px;font-size:12px;flex-shrink:0;" onclick="applySafeAppUpdate()">一鍵更新</button>
+    </div>
+
     <!-- ==================== TAB 1: LEDGER & CALENDAR (明細/月曆) ==================== -->
     <section id="tab-ledger" class="tab-pane active">
       <!-- Pending Bank Auto-Synced Inbox -->
@@ -764,8 +788,22 @@
         <button class="seg-btn" id="toolSegManage" onclick="switchToolSub('manage')">⚙️ 分類/備份</button>
       </div>
 
-      <!-- Tool Sub 1: Firebase Cloud Sync + MOZE Recurring Bills -->
+      <!-- Tool Sub 1: App OTA Update + MOZE Recurring Bills + Firebase Cloud Sync -->
       <div id="tool-cloud">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
+            <span class="badge blue" id="appVersionBadge">v9</span>
+          </div>
+          <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
+            目前版本：<strong>v9</strong> · 遠端狀態：尚未檢查<br>
+            <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="otaCheckBtn" onclick="checkAndApplyAppUpdate(true)">🚀 檢查並一鍵更新</button>
+            <button type="button" class="btn btn-soft" style="flex:0.85" onclick="applySafeAppUpdate()">⚡ 強制刷新介面</button>
+          </div>
+        </div>
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">🔁 固定收支／訂閱自動入帳（MOZE 週期帳）</h2>
@@ -3658,19 +3696,183 @@
       renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderExpiry(); renderTools();
     }
 
+    // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
+    const APP_VERSION = 'v9';
+    let remoteVersionInfo = null;
+    let lastOtaCheckAt = 0;
+
+    function updateOtaUI(statusHtml, hasNew = false) {
+      const badge = document.getElementById('appVersionBadge');
+      const box = document.getElementById('otaStatusBox');
+      const topBtn = document.getElementById('otaTopBtn');
+      const banner = document.getElementById('updateBanner');
+      if (badge) badge.textContent = APP_VERSION;
+      if (box && statusHtml) box.innerHTML = statusHtml;
+      if (topBtn) topBtn.classList.toggle('has-update', hasNew);
+      if (banner) {
+        if (hasNew && remoteVersionInfo) {
+          document.getElementById('updateBannerTitle').textContent = `🚀 發現新版本 ${remoteVersionInfo.version}（目前 ${APP_VERSION}）`;
+          document.getElementById('updateBannerSub').textContent = remoteVersionInfo.notes || '點擊一鍵更新，所有記帳與雲端設定 100% 保留';
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+    }
+
+    async function checkForAppUpdate(manual = false) {
+      lastOtaCheckAt = Date.now();
+      if (!location.protocol.startsWith('http')) {
+        if (manual) showToast('本機單檔預覽模式無法自動拉取 GitHub 更新');
+        return null;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('目前為離線狀態，請連線後再檢查更新');
+        return null;
+      }
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (manual) {
+            updateOtaUI(`目前版本：<strong>${APP_VERSION}</strong> · 找不到遠端 version.json<br><span style="color:var(--text-sec)">可直接點右側「⚡ 強制刷新介面」套用 GitHub 上最新的 index.html（資料 100% 保留）。</span>`, false);
+          }
+          return null;
+        }
+        const info = await res.json();
+        remoteVersionInfo = info;
+        const isNewer = !!(info && info.version && info.version !== APP_VERSION);
+        if (isNewer) {
+          updateOtaUI(`目前版本：<strong>${APP_VERSION}</strong> ➔ <strong style="color:var(--income)">發現新版 ${escapeHtml(info.version)}</strong><br>${escapeHtml(info.notes || '已有新版功能上線')}<br><span style="color:var(--text-sec)">點下方按鈕立即套用，所有帳目與 Firebase 設定 100% 保留。</span>`, true);
+        } else {
+          updateOtaUI(`目前版本：<strong>${APP_VERSION}</strong> · <span style="color:var(--income)">✅ 已是最新版本</span>（檢查於 ${nowTimeStr()}）<br><span style="color:var(--text-sec)">若剛上傳新版到 GitHub Pages（通常需等 1 分鐘部署），可稍後再按或點右側強制刷新。</span>`, false);
+        }
+        return { isNewer, info };
+      } catch (err) {
+        if (manual) showToast('檢查更新失敗，請稍後再試');
+        return null;
+      }
+    }
+
+    async function checkAndApplyAppUpdate(manual = true) {
+      const btn = document.getElementById('otaCheckBtn');
+      if (btn) btn.textContent = '⏳ 檢查中...';
+      const result = await checkForAppUpdate(manual);
+      if (btn) btn.textContent = '🚀 檢查並一鍵更新';
+      if (result && result.isNewer) {
+        await applySafeAppUpdate();
+      } else if (manual) {
+        if (confirm(`目前版本 ${APP_VERSION} 與伺服器相同。
+（若剛推上 GitHub，Pages 部署約需 1 分鐘）
+
+仍要立即「強制刷新最新介面」嗎？（所有資料 100% 保留）`)) {
+          await applySafeAppUpdate();
+        }
+      }
+    }
+
+    async function onTopUpdateClick() {
+      if (remoteVersionInfo && remoteVersionInfo.version && remoteVersionInfo.version !== APP_VERSION) {
+        if (confirm(`發現新版本 ${remoteVersionInfo.version}！
+${remoteVersionInfo.notes || ''}
+
+確定立即一鍵更新？（所有記帳、帳戶、ETF 與雲端設定 100% 保留）`)) {
+          await applySafeAppUpdate();
+        }
+      } else {
+        showToast('🔍 正在檢查 GitHub 最新版本...');
+        const result = await checkForAppUpdate(true);
+        if (result && result.isNewer) {
+          if (confirm(`🚀 發現新版本 ${result.info.version}！
+${result.info.notes || ''}
+
+確定立即一鍵更新？（資料全部保留）`)) {
+            await applySafeAppUpdate();
+          }
+        } else {
+          if (confirm(`目前（${APP_VERSION}）已是最新版本。
+
+要手動強制重新載入最新網頁程式嗎？（不會清除任何記帳資料）`)) {
+            await applySafeAppUpdate();
+          }
+        }
+      }
+    }
+
+    async function applySafeAppUpdate() {
+      if (!navigator.onLine) {
+        showToast('⚠️ 目前無網路連線，已取消更新以維持離線可用');
+        return;
+      }
+      showToast('🔄 正在安全備份並更新至最新版（資料不會遺失）...');
+      // 1. Flush all state to localStorage + best-effort cloud sync (max 1.2s)
+      saveLocalOnly();
+      if (fbDb && cloudCfg) {
+        try {
+          await Promise.race([syncMetaToCloud(), new Promise(r => setTimeout(r, 1200))]);
+        } catch {}
+      }
+      // 2. Clear ONLY static file Cache Storage & Service Worker (NEVER touches localStorage!)
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch {}
+      // 3. Reload fresh index.html with cache-busting query param
+      try { sessionStorage.setItem('smartexpense_just_updated', '1'); } catch {}
+      const cleanPath = location.origin + location.pathname;
+      location.replace(`${cleanPath}?_ota=${Date.now()}`);
+    }
+
+    function handlePostOtaCleanup() {
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.has('_ota')) {
+          history.replaceState({}, '', location.pathname);
+        }
+        if (sessionStorage.getItem('smartexpense_just_updated') === '1') {
+          sessionStorage.removeItem('smartexpense_just_updated');
+          setTimeout(() => showToast(`✅ App 已更新完成（${APP_VERSION}），全部資料皆已保留！`), 450);
+        }
+      } catch {}
+    }
+
     // ==================== INIT ====================
     loadAll();
     renderAll();
     fetchExchangeRates(false);
+    handlePostOtaCleanup();
     window.addEventListener('load', () => {
       if (cloudCfg) initCloudConnection(false);
       else setCloudUI('local');
       runDueRecurring(false);
       if (etfHoldings.length) refreshAllEtfPrices(false);
+      checkForAppUpdate(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastOtaCheckAt > 180000) {
+        checkForAppUpdate(false);
+      }
     });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.update();
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (nw) {
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  checkForAppUpdate(false);
+                }
+              });
+            }
+          });
+        }).catch(() => {});
       });
     }
   </script>
