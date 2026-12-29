@@ -440,45 +440,208 @@
     .sheet-title { font-size: 16px; font-weight: 800; margin: 0; }
     .sheet-close { border: none; background: var(--bg-sub); color: var(--text-sec); width: 30px; height: 30px; border-radius: 999px; font-size: 18px; cursor: pointer; }
 
-    /* Quick-Add Display & Keypad */
-    .calc-display { background: var(--bg-sub); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .calc-cat-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
-    .calc-nums { text-align: right; font-variant-numeric: tabular-nums; }
-    .calc-expr { font-size: 11px; color: var(--text-sec); min-height: 15px; }
-    .calc-val { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; }
+    /* Quick-Add v13 Visual MOZE Sheet */
+    .sheet.qa-sheet {
+      display: flex; flex-direction: column;
+      max-height: 93dvh; max-height: 93vh;
+      padding: 0; overflow: hidden;
+    }
+    .qa-top-fixed {
+      flex-shrink: 0;
+      padding: 9px 15px 10px;
+      border-bottom: 0.5px solid var(--sep);
+      background: var(--bg-elev);
+    }
+    .qa-header-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .qa-type-seg {
+      display: inline-flex; background: var(--bg-sub); padding: 3px; border-radius: 999px; gap: 2px;
+    }
+    .qa-type-btn {
+      border: none; background: transparent; color: var(--text-sec);
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .qa-type-btn.active.exp { background: var(--expense); color: #fff; box-shadow: 0 3px 10px rgba(244, 63, 94, 0.35); }
+    .qa-type-btn.active.inc { background: var(--income); color: #052e16; box-shadow: 0 3px 10px rgba(52, 211, 153, 0.35); }
+    .qa-type-btn.active.trf { background: var(--transfer); color: #fff; box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35); }
+
+    .calc-display {
+      background: var(--bg-sub); border: 1.5px solid var(--sep);
+      border-radius: 18px; padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+    .calc-cat-badge { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .qa-hero-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px; flex-shrink: 0;
+      background: var(--accent-soft);
+      transition: background 0.2s ease;
+    }
+    .qa-hero-meta { min-width: 0; }
+    .qa-hero-cat-line { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; }
+    .qa-hero-sub-pill {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--bg-elev); color: var(--text-sec); white-space: nowrap;
+    }
+    .qa-hero-acc-line {
+      font-size: 11px; color: var(--text-sec); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .calc-nums { text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .calc-expr { font-size: 11px; color: var(--text-sec); min-height: 14px; }
+    .calc-val { font-size: 29px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.05; }
     .calc-val.expense { color: var(--expense); }
     .calc-val.income { color: var(--income); }
     .calc-val.transfer { color: var(--transfer); }
-
-    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 9px; }
-    .cat-tile {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 4px; border-radius: 12px; border: 1.5px solid transparent;
-      background: var(--bg-sub); color: var(--text-sec); font-size: 11px; font-weight: 600; cursor: pointer;
+    .qa-bal-preview {
+      font-size: 10.5px; color: var(--text-sec); margin-top: 3px; font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
-    .cat-tile span.em { font-size: 19px; line-height: 1.1; }
-    .cat-tile.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-    .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+
+    .qa-scroll-body {
+      flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 15px 14px;
+    }
+    .qa-section { margin-bottom: 13px; }
+    .qa-section:last-child { margin-bottom: 2px; }
+    .qa-sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 800; color: var(--text-sec);
+      letter-spacing: 0.2px; margin-bottom: 7px; padding: 0 2px;
+    }
+    .qa-sec-hint { font-size: 11px; font-weight: 700; color: var(--accent); }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 8px; }
+    .cat-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 7px 3px; border-radius: 14px; border: 1.5px solid transparent;
+      background: var(--bg-sub); color: var(--text-sec); font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .cat-tile:active { transform: scale(0.94); }
+    .cat-tile .em-ring {
+      width: 34px; height: 34px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1;
+    }
+    .cat-tile.active { color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16); }
+
+    .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .subcat-strip::-webkit-scrollbar { display: none; }
-    .subcat-pill { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--sep); background: var(--bg-sub); color: var(--text-sec); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .subcat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .subcat-pill {
+      flex: 0 0 auto; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--sep); background: var(--bg-sub); color: var(--text-sec);
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.14s ease;
+    }
+    .subcat-pill.active { background: var(--accent); color: #fff; border-color: transparent; }
     .subcat-pill.tag-active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    /* Visual Account Mini-Cards Strip */
+    .qa-acc-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+    .qa-acc-strip::-webkit-scrollbar { display: none; }
+    .qa-acc-card {
+      flex: 0 0 auto; min-width: 124px; max-width: 175px;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 14px;
+      border: 1.5px solid var(--sep); background: var(--bg-sub);
+      cursor: pointer; text-align: left; color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .qa-acc-card:active { transform: scale(0.96); }
+    .qa-acc-card.active { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.18); }
+    .qa-acc-dot {
+      width: 30px; height: 30px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: #fff; flex-shrink: 0;
+    }
+    .qa-acc-text { min-width: 0; flex: 1; }
+    .qa-acc-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qa-acc-bal { font-size: 10.5px; color: var(--text-sec); margin-top: 1px; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    /* Visual Transfer Flow Box */
+    .qa-trf-flow {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      background: var(--bg-sub); border-radius: 16px; padding: 10px; border: 0.5px solid var(--sep);
+    }
+    .qa-trf-box label { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-sec); margin-bottom: 4px; }
+    .qa-trf-box select { background: var(--bg-elev); padding: 8px 9px; font-size: 12.5px; border-radius: 10px; font-weight: 700; }
+    .qa-trf-bal { font-size: 10.5px; color: var(--text-sec); margin-top: 4px; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .qa-swap-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--sep);
+      background: var(--bg-elev); color: var(--transfer); font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .qa-swap-btn:active { transform: rotate(180deg) scale(0.92); }
+    .qa-fee-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+    /* Visual Date Chips + Clean Note Bar */
+    .qa-date-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .qa-date-chip {
+      padding: 6px 11px; border-radius: 10px; border: 1px solid var(--sep);
+      background: var(--bg-sub); color: var(--text-sec); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .qa-date-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .qa-date-picker-wrap {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: flex-end;
+    }
+    .qa-date-picker-wrap input[type="date"] {
+      padding: 6px 10px; font-size: 12.5px; border-radius: 10px; font-weight: 700; text-align: center;
+    }
+    .qa-note-row { display: flex; gap: 7px; align-items: center; }
+    .qa-note-input { flex: 1; padding: 9px 12px; font-size: 13.5px; border-radius: 12px; }
+    .qa-more-btn {
+      flex-shrink: 0; height: 38px; padding: 0 11px; border-radius: 11px;
+      border: 1px solid var(--sep); background: var(--bg-sub); color: var(--text-sec);
+      font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .qa-more-btn.has-data { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
 
     .quick-meta-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
     .quick-meta-bar select, .quick-meta-bar input { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
 
+    /* Pinned Bottom Calculator Keypad */
+    .qa-keypad-dock {
+      flex-shrink: 0; background: var(--keypad-bg);
+      border-top: 0.5px solid var(--sep);
+      padding: 8px 12px calc(10px + var(--safe-bottom));
+    }
+    .qa-keypad-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 7px; padding: 0 2px;
+    }
+    .qa-kp-toggle {
+      border: none; background: transparent; color: var(--text-sec);
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px 6px; border-radius: 8px;
+    }
     .keypad {
-      background: var(--keypad-bg); margin: 8px -16px calc(-16px - var(--safe-bottom));
-      padding: 10px 12px calc(12px + var(--safe-bottom));
-      border-top: 0.5px solid var(--sep); display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
     }
+    .keypad.collapsed { display: none; }
     .k-btn {
-      height: 45px; border-radius: 12px; border: none; background: var(--key-bg); color: var(--text);
-      font-size: 19px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none;
+      height: 44px; border-radius: 13px; border: 0.5px solid var(--sep); background: var(--key-bg); color: var(--text);
+      font-size: 19px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      user-select: none; box-shadow: 0 1px 2px rgba(0,0,0,0.12); transition: transform 0.08s ease;
     }
-    .k-btn:active { opacity: 0.72; transform: scale(0.97); }
-    .k-btn.op { background: var(--key-op); color: var(--accent); font-size: 18px; }
-    .k-btn.save { background: var(--accent); color: #fff; font-size: 16px; grid-column: span 2; }
+    .k-btn:active { opacity: 0.78; transform: scale(0.95); }
+    .k-btn.op { background: var(--key-op); color: var(--accent); font-size: 17px; border-color: transparent; }
+    .k-btn.save {
+      background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%);
+      color: #fff; font-size: 15px; font-weight: 800; grid-column: span 2; border: none;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+    }
+    .k-btn.save.income {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .k-btn.save.transfer {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
 
     /* Misc */
     .sync-status-card { background: var(--bg-sub); border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 12px; line-height: 1.65; }
@@ -793,10 +956,10 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-            <span class="badge blue" id="appVersionBadge">v11</span>
+            <span class="badge blue" id="appVersionBadge">v13</span>
           </div>
           <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-            目前版本：<strong>v11</strong> · 遠端狀態：尚未檢查<br>
+            目前版本：<strong>v13</strong> · 遠端狀態：尚未檢查<br>
             <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
           </div>
           <div class="btn-row">
@@ -852,13 +1015,16 @@
       <div id="tool-reconcile" style="display:none;">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🧹 重複明細清理（解決明細 ×2）</h2>
-            <span class="badge amber" id="dupCountBadge">一鍵掃描</span>
+            <h2 class="card-title">🧹 帳單匯入異常／重複明細清理</h2>
+            <span class="badge amber" id="dupCountBadge">一鍵處理</span>
           </div>
           <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            如果匯入帳單時重複補齊導致明細變成兩倍，點下方按鈕即可自動找出所有重複項（保留原本 1 筆，只刪多餘副本並同步清理雲端）。
+            若先前匯入誤把「結餘／餘額」算成扣款，或出現重複 ×2 明細，可點下方一鍵列出並批次刪除（同步清理雲端，不影響手動記帳與 ETF），再重新用 v12 精準匯入。
           </p>
-          <button type="button" class="btn btn-soft" onclick="scanDuplicateTransactions()">🔍 掃描帳本重複明細</button>
+          <div class="btn-row">
+            <button type="button" class="btn btn-soft" style="font-size:13px;" onclick="scanDuplicateTransactions()">🔍 掃描重複明細</button>
+            <button type="button" class="btn btn-danger" style="font-size:13px;" onclick="scanImportedStatementTxs()">↩️ 撤銷匯入的帳單明細</button>
+          </div>
           <div id="dupScanResultArea" style="margin-top:10px;"></div>
         </div>
 
@@ -1020,116 +1186,179 @@
     </button>
   </nav>
 
-  <!-- ==================== MOZE 3-SEC QUICK-ADD SHEET ==================== -->
+  <!-- ==================== MOZE v13 VISUAL QUICK-ADD SHEET ==================== -->
   <div class="modal-backdrop" id="quickAddModal" onclick="if(event.target===this) closeQuickAdd()">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-header">
-        <h2 class="sheet-title" id="qaModalTitle">記一筆</h2>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button id="qaDeleteBtn" style="display:none;border:none;background:var(--expense-soft);color:var(--expense);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer" onclick="deleteEditingTx()">刪除</button>
-          <button class="sheet-close" onclick="closeQuickAdd()">×</button>
-        </div>
-      </div>
-      <input type="hidden" id="qaEditId" />
-
-      <div class="seg">
-        <button class="seg-btn exp active" id="qaTypeExp" onclick="setQaType('expense')">支出</button>
-        <button class="seg-btn inc" id="qaTypeInc" onclick="setQaType('income')">收入</button>
-        <button class="seg-btn trf" id="qaTypeTrf" onclick="setQaType('transfer')">轉帳</button>
-      </div>
-
-      <div class="calc-display">
-        <div class="calc-cat-badge">
-          <span style="font-size:22px" id="qaCatEmoji">🍔</span>
-          <div>
-            <div id="qaCatLabel">飲食</div>
-            <div style="font-size:11px;color:var(--text-sec)" id="qaSubcatLabel">午餐</div>
+    <div class="sheet qa-sheet">
+      <!-- ZONE 1: Pinned Header + Live Visual Hero Banner -->
+      <div class="qa-top-fixed">
+        <div class="sheet-handle"></div>
+        <div class="qa-header-row">
+          <h2 class="sheet-title" id="qaModalTitle" style="font-size:15px;">記一筆</h2>
+          <div class="qa-type-seg">
+            <button type="button" class="qa-type-btn exp active" id="qaTypeExp" onclick="setQaType('expense')">支出</button>
+            <button type="button" class="qa-type-btn inc" id="qaTypeInc" onclick="setQaType('income')">收入</button>
+            <button type="button" class="qa-type-btn trf" id="qaTypeTrf" onclick="setQaType('transfer')">轉帳</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="qaDeleteBtn" style="display:none;border:none;background:var(--expense-soft);color:var(--expense);padding:5px 9px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer" onclick="deleteEditingTx()">刪除</button>
+            <button type="button" class="sheet-close" onclick="closeQuickAdd()">×</button>
           </div>
         </div>
-        <div class="calc-nums">
-          <div class="calc-expr" id="qaExprText"></div>
-          <div class="calc-val expense" id="qaAmountText">$0</div>
+        <input type="hidden" id="qaEditId" />
+
+        <div class="calc-display" id="qaHeroCard" onclick="expandQaKeypad()">
+          <div class="calc-cat-badge">
+            <div class="qa-hero-icon" id="qaHeroIcon"><span id="qaCatEmoji">🍔</span></div>
+            <div class="qa-hero-meta">
+              <div class="qa-hero-cat-line">
+                <span id="qaCatLabel">飲食</span>
+                <span class="qa-hero-sub-pill" id="qaSubcatLabel">午餐</span>
+              </div>
+              <div class="qa-hero-acc-line" id="qaHeroAccLine">🏦 中信簽帳卡 · 今天</div>
+            </div>
+          </div>
+          <div class="calc-nums">
+            <div class="calc-expr" id="qaExprText"></div>
+            <div class="calc-val expense" id="qaAmountText">$0</div>
+            <div class="qa-bal-preview" id="qaBalPreview">餘額試算</div>
+          </div>
         </div>
       </div>
 
-      <div id="qaCatSection">
-        <div class="cat-grid" id="qaCatGrid"></div>
-        <div class="subcat-strip" id="qaSubcatStrip"></div>
-      </div>
+      <!-- ZONE 2: Clean Scrollable Visual Sections -->
+      <div class="qa-scroll-body">
+        <!-- Section A: Visual Category Grid & Subcategories -->
+        <div id="qaCatSection" class="qa-section">
+          <div class="qa-sec-head">
+            <span>選擇分類</span>
+            <span class="qa-sec-hint" id="qaCatHint">點選圖示與細項</span>
+          </div>
+          <div class="cat-grid" id="qaCatGrid"></div>
+          <div class="subcat-strip" id="qaSubcatStrip"></div>
+        </div>
 
-      <!-- Account + Date + Installment Strip -->
-      <div class="quick-meta-bar" id="qaAccNormal">
-        <select id="qaAccount" onchange="updateInstallmentVisibility()"></select>
-        <input type="date" id="qaDate" />
-      </div>
-      <div id="qaInstallmentBar" style="display:none;margin-bottom:8px;">
-        <select id="qaInstallments" onchange="onInstallmentSelectChange()" style="padding:8px 10px;font-size:13px;border-radius:10px;">
-          <option value="1">💳 信用卡：一次付清</option>
-          <option value="3">💳 信用卡分期：分 3 期（自動拆成 3 個月）</option>
-          <option value="6">💳 信用卡分期：分 6 期（自動拆成 6 個月）</option>
-          <option value="12">💳 信用卡分期：分 12 期（自動拆成 12 個月）</option>
-          <option value="24">💳 信用卡分期：分 24 期（自動拆成 24 個月）</option>
-          <option value="custom">⚙️ 自訂任意期數（含舊分期剩餘期數）</option>
-        </select>
-        <div id="qaCustomInstRow" class="quick-meta-bar" style="display:none;margin-top:6px;margin-bottom:0;">
-          <input type="number" id="qaCustomInstCount" inputmode="numeric" min="2" max="48" placeholder="本次拆分期數 (例: 5)" />
-          <input type="number" id="qaCustomInstStart" inputmode="numeric" min="1" max="48" value="1" placeholder="起始期數 (舊分期如第8期填8)" />
+        <!-- Section B1: Visual Account Mini-Cards (Expense / Income) -->
+        <div id="qaAccNormal" class="qa-section">
+          <div class="qa-sec-head">
+            <span>付款 / 入帳帳戶</span>
+            <span class="qa-sec-hint" id="qaAccBalHint">即時餘額</span>
+          </div>
+          <div class="qa-acc-strip" id="qaAccountCards"></div>
+          <select id="qaAccount" onchange="onQaAccountSelectChange()" style="display:none;"></select>
+        </div>
+
+        <!-- Section B2: Credit Card Installment Pills (Auto-shows on Credit Card Expense) -->
+        <div id="qaInstallmentBar" class="qa-section" style="display:none;">
+          <div class="qa-sec-head">
+            <span>💳 信用卡分期設定</span>
+            <span class="qa-sec-hint" id="qaInstPreviewHint">一次付清</span>
+          </div>
+          <div class="subcat-strip" id="qaInstPills"></div>
+          <select id="qaInstallments" onchange="onInstallmentSelectChange()" style="display:none;">
+            <option value="1">1</option>
+            <option value="3">3</option>
+            <option value="6">6</option>
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="custom">custom</option>
+          </select>
+          <div id="qaCustomInstRow" class="quick-meta-bar" style="display:none;margin-top:7px;margin-bottom:0;">
+            <input type="number" id="qaCustomInstCount" inputmode="numeric" min="2" max="48" placeholder="拆分期數 (例: 5)" oninput="updateCalcDisplay()" />
+            <input type="number" id="qaCustomInstStart" inputmode="numeric" min="1" max="48" value="1" placeholder="起始期數 (例: 8)" oninput="updateCalcDisplay()" />
+          </div>
+        </div>
+
+        <!-- Section B3: Visual Transfer Flow (Transfer Mode) -->
+        <div id="qaAccTransfer" class="qa-section" style="display:none;">
+          <div class="qa-sec-head">
+            <span>帳戶轉帳流向</span>
+            <span class="qa-sec-hint">點 ⇄ 可快速互換</span>
+          </div>
+          <div class="qa-trf-flow">
+            <div class="qa-trf-box">
+              <label>轉出（扣款）</label>
+              <select id="qaFromAccount" onchange="updateTransferFlowVisuals()"></select>
+              <div class="qa-trf-bal" id="qaFromBalText">餘額 $0</div>
+            </div>
+            <button type="button" class="qa-swap-btn" onclick="swapTransferAccounts()" title="互換轉出與轉入">⇄</button>
+            <div class="qa-trf-box">
+              <label>轉入（入帳）</label>
+              <select id="qaToAccount" onchange="updateTransferFlowVisuals()"></select>
+              <div class="qa-trf-bal" id="qaToBalText">餘額 $0</div>
+            </div>
+          </div>
+          <div class="qa-fee-row">
+            <button type="button" class="subcat-pill" id="qaFeeBtn0" onclick="setQaTransferFee(0)">免手續費</button>
+            <button type="button" class="subcat-pill" id="qaFeeBtn15" onclick="setQaTransferFee(15)">跨行 $15</button>
+            <input type="number" id="qaTransferFee" inputmode="decimal" placeholder="自訂手續費" oninput="updateTransferFlowVisuals()" style="flex:1;padding:6px 10px;font-size:12.5px;border-radius:10px;" />
+          </div>
+          <input type="date" id="qaDateTrf" style="display:none;" />
+        </div>
+
+        <!-- Section C: 1-Tap Date Bar + Clean Note + Collapsible Tags/Extras Drawer -->
+        <div class="qa-section">
+          <div class="qa-sec-head">
+            <span>日期與備註</span>
+            <span class="qa-sec-hint" id="qaDateWeekdayHint">今天</span>
+          </div>
+          <div class="qa-date-row">
+            <button type="button" class="qa-date-chip" id="qaDateChip0" onclick="setQaQuickDate(0)">今天</button>
+            <button type="button" class="qa-date-chip" id="qaDateChip1" onclick="setQaQuickDate(-1)">昨天</button>
+            <button type="button" class="qa-date-chip" id="qaDateChip2" onclick="setQaQuickDate(-2)">前天</button>
+            <div class="qa-date-picker-wrap">
+              <input type="date" id="qaDate" onchange="onQaDateChange()" />
+            </div>
+          </div>
+          <div class="qa-note-row">
+            <input type="text" id="qaTitle" class="qa-note-input" placeholder="✏️ 輸入商家名稱或消費備註（選填）" onfocus="collapseQaKeypadForTyping()" />
+            <button type="button" id="qaMoreBtn" class="qa-more-btn" onclick="toggleQaExtras()">🏷️ 更多 ▾</button>
+          </div>
+
+          <div id="qaExtrasBox" style="display:none;background:var(--bg-sub);padding:11px;border-radius:14px;margin-top:8px;border:0.5px solid var(--sep);">
+            <div style="font-size:11px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速 #標籤（可多選）</div>
+            <div class="subcat-strip" id="qaTagsStrip" style="margin-bottom:10px;"></div>
+            <div class="form-grid">
+              <div class="field" style="margin-bottom:8px;"><label>到期 / 保固日</label><input type="date" id="qaExpiry" onchange="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
+              <div class="field" style="margin-bottom:8px;"><label>折舊天數</label><input type="number" id="qaDays" inputmode="numeric" placeholder="自動算" oninput="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
+            </div>
+            <div class="field" style="margin-bottom:8px;"><label>補充備註</label><input type="text" id="qaNote" placeholder="規格 / 發票號碼" oninput="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
+            <div class="field" style="margin-bottom:0;">
+              <label>📷 收據照片</label>
+              <input type="file" id="qaPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" style="background:var(--bg-elev);font-size:12px;padding:7px;" />
+              <img id="qaPhotoPreview" class="photo-preview" alt="收據預覽" />
+              <button type="button" id="qaRemovePhotoBtn" class="btn btn-danger" style="margin-top:6px;min-height:34px;font-size:12px;display:none" onclick="removeModalPhoto()">移除照片</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="qaAccTransfer" style="display:none;margin-bottom:8px;">
-        <div class="quick-meta-bar">
-          <select id="qaFromAccount"></select>
-          <select id="qaToAccount"></select>
-        </div>
-        <div class="quick-meta-bar">
-          <input type="number" id="qaTransferFee" inputmode="decimal" placeholder="手續費 (預設 0)" />
-          <input type="date" id="qaDateTrf" />
-        </div>
-      </div>
 
-      <!-- Quick #Tag Strip -->
-      <div class="subcat-strip" id="qaTagsStrip"></div>
-
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input type="text" id="qaTitle" placeholder="備註 / 商家名稱（選填）" style="flex:1;padding:9px 11px;font-size:14px;" />
-        <button type="button" class="btn btn-gray" style="width:auto;min-height:38px;padding:0 11px;font-size:12px;" onclick="toggleQaExtras()">效期/收據 ▾</button>
-      </div>
-
-      <div id="qaExtrasBox" style="display:none;background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:8px;">
-        <div class="form-grid">
-          <div class="field" style="margin-bottom:8px;"><label>到期 / 保固日</label><input type="date" id="qaExpiry" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
-          <div class="field" style="margin-bottom:8px;"><label>折舊天數</label><input type="number" id="qaDays" inputmode="numeric" placeholder="自動算" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
+      <!-- ZONE 3: Pinned Bottom Calculator Keypad -->
+      <div class="qa-keypad-dock">
+        <div class="qa-keypad-bar">
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;" id="qaKeypadHint">支援加減乘除即時試算</span>
+          <button type="button" class="qa-kp-toggle" id="qaKpToggleBtn" onclick="toggleQaKeypad()">收合鍵盤 ▾</button>
         </div>
-        <div class="field" style="margin-bottom:8px;"><label>補充備註</label><input type="text" id="qaNote" placeholder="規格 / 發票號碼" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
-        <div class="field" style="margin-bottom:0;">
-          <label>收據照片</label>
-          <input type="file" id="qaPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" style="background:var(--bg-elev);font-size:12px;padding:7px;" />
-          <img id="qaPhotoPreview" class="photo-preview" alt="收據預覽" />
-          <button type="button" id="qaRemovePhotoBtn" class="btn btn-danger" style="margin-top:6px;min-height:34px;font-size:12px;display:none" onclick="removeModalPhoto()">移除照片</button>
+        <div class="keypad" id="qaKeypadGrid">
+          <button type="button" class="k-btn" onclick="kpPress('7')">7</button>
+          <button type="button" class="k-btn" onclick="kpPress('8')">8</button>
+          <button type="button" class="k-btn" onclick="kpPress('9')">9</button>
+          <button type="button" class="k-btn op" onclick="kpPress('⌫')">⌫</button>
+          <button type="button" class="k-btn" onclick="kpPress('4')">4</button>
+          <button type="button" class="k-btn" onclick="kpPress('5')">5</button>
+          <button type="button" class="k-btn" onclick="kpPress('6')">6</button>
+          <button type="button" class="k-btn op" onclick="kpPress('+')">＋</button>
+          <button type="button" class="k-btn" onclick="kpPress('1')">1</button>
+          <button type="button" class="k-btn" onclick="kpPress('2')">2</button>
+          <button type="button" class="k-btn" onclick="kpPress('3')">3</button>
+          <button type="button" class="k-btn op" onclick="kpPress('-')">－</button>
+          <button type="button" class="k-btn" onclick="kpPress('00')">00</button>
+          <button type="button" class="k-btn" onclick="kpPress('0')">0</button>
+          <button type="button" class="k-btn" onclick="kpPress('.')">.</button>
+          <button type="button" class="k-btn op" onclick="kpPress('*')">×</button>
+          <button type="button" class="k-btn op" onclick="kpPress('C')">AC</button>
+          <button type="button" class="k-btn op" onclick="kpPress('=')">＝</button>
+          <button type="button" class="k-btn save" id="qaSaveBtn" onclick="saveQuickAdd()">儲存支出</button>
         </div>
-      </div>
-
-      <div class="keypad">
-        <button type="button" class="k-btn" onclick="kpPress('7')">7</button>
-        <button type="button" class="k-btn" onclick="kpPress('8')">8</button>
-        <button type="button" class="k-btn" onclick="kpPress('9')">9</button>
-        <button type="button" class="k-btn op" onclick="kpPress('⌫')">⌫</button>
-        <button type="button" class="k-btn" onclick="kpPress('4')">4</button>
-        <button type="button" class="k-btn" onclick="kpPress('5')">5</button>
-        <button type="button" class="k-btn" onclick="kpPress('6')">6</button>
-        <button type="button" class="k-btn op" onclick="kpPress('+')">＋</button>
-        <button type="button" class="k-btn" onclick="kpPress('1')">1</button>
-        <button type="button" class="k-btn" onclick="kpPress('2')">2</button>
-        <button type="button" class="k-btn" onclick="kpPress('3')">3</button>
-        <button type="button" class="k-btn op" onclick="kpPress('-')">－</button>
-        <button type="button" class="k-btn" onclick="kpPress('00')">00</button>
-        <button type="button" class="k-btn" onclick="kpPress('0')">0</button>
-        <button type="button" class="k-btn" onclick="kpPress('.')">.</button>
-        <button type="button" class="k-btn op" onclick="kpPress('*')">×</button>
-        <button type="button" class="k-btn op" onclick="kpPress('C')">AC</button>
-        <button type="button" class="k-btn op" onclick="kpPress('=')">＝</button>
-        <button type="button" class="k-btn save" onclick="saveQuickAdd()">儲存紀錄</button>
       </div>
     </div>
   </div>
@@ -2029,6 +2258,7 @@
       openQuickAdd('', 'expense');
       document.getElementById('qaDate').value = ds;
       document.getElementById('qaDateTrf').value = ds;
+      syncQaDateVisuals();
     }
 
     function renderLedger() {
@@ -2891,11 +3121,65 @@
       }).join('');
     }
 
-    // ==================== QUICK-ADD MODAL (WITH TAGS & INSTALLMENTS) ====================
+    // ==================== QUICK-ADD v13 VISUAL MOZE CONTROLLER ====================
+    let qaKeypadCollapsed = false;
+
+    function setQaKeypadState(collapsed) {
+      qaKeypadCollapsed = !!collapsed;
+      const grid = document.getElementById('qaKeypadGrid');
+      const btn = document.getElementById('qaKpToggleBtn');
+      if (grid) grid.classList.toggle('collapsed', qaKeypadCollapsed);
+      if (btn) btn.textContent = qaKeypadCollapsed ? '展開計算機 ▴' : '收合鍵盤 ▾';
+    }
+    function toggleQaKeypad() { setQaKeypadState(!qaKeypadCollapsed); }
+    function expandQaKeypad() { if (qaKeypadCollapsed) setQaKeypadState(false); }
+    function collapseQaKeypadForTyping() {
+      // On small screens, gently collapse keypad while typing note so mobile keyboard has room
+      if (window.innerHeight < 760) setQaKeypadState(true);
+    }
+
+    function selectQaInstallment(val) {
+      document.getElementById('qaInstallments').value = String(val);
+      onInstallmentSelectChange();
+    }
+
+    function renderQaInstallmentPills() {
+      const cur = document.getElementById('qaInstallments').value || '1';
+      const opts = [
+        { v: '1', l: '一次付清' },
+        { v: '3', l: '3期' },
+        { v: '6', l: '6期' },
+        { v: '12', l: '12期' },
+        { v: '24', l: '24期' },
+        { v: 'custom', l: '自訂期數' }
+      ];
+      const box = document.getElementById('qaInstPills');
+      if (box) {
+        box.innerHTML = opts.map(o =>
+          `<button type="button" class="subcat-pill ${cur === o.v ? 'active' : ''}" onclick="selectQaInstallment('${o.v}')">${o.l}</button>`
+        ).join('');
+      }
+      const hint = document.getElementById('qaInstPreviewHint');
+      if (hint) {
+        const amt = evalMathExpr(kpExpr);
+        let n = cur === 'custom' ? (parseInt(document.getElementById('qaCustomInstCount').value, 10) || 0) : (parseInt(cur, 10) || 1);
+        if (n > 1 && amt > 0) {
+          hint.textContent = `每期約 ${fmtMoneyRaw(Math.round(amt / n))} × ${n} 期`;
+        } else if (n > 1) {
+          hint.textContent = `將自動拆成 ${n} 個月`;
+        } else {
+          hint.textContent = '一次付清';
+        }
+      }
+    }
+
     function onInstallmentSelectChange() {
       const isCustom = document.getElementById('qaInstallments').value === 'custom';
       document.getElementById('qaCustomInstRow').style.display = isCustom ? 'grid' : 'none';
+      renderQaInstallmentPills();
+      updateCalcDisplay();
     }
+
     function updateInstallmentVisibility() {
       const editId = document.getElementById('qaEditId').value;
       const acc = getAccountById(document.getElementById('qaAccount').value);
@@ -2907,6 +3191,126 @@
       } else {
         onInstallmentSelectChange();
       }
+    }
+
+    function renderQaAccountCards() {
+      const activeId = document.getElementById('qaAccount').value || (accounts[0] && accounts[0].id);
+      const strip = document.getElementById('qaAccountCards');
+      if (!strip) return;
+      strip.innerHTML = accounts.map(a => {
+        const bal = calcAccountBalance(a.id);
+        const isActive = a.id === activeId;
+        const color = a.color || '#2563EB';
+        const balLabel = a.group === 'credit'
+          ? (bal < 0 ? `已刷 ${fmtMoney(Math.abs(bal))}` : '已繳清')
+          : fmtMoney(bal);
+        const styleStr = isActive ? `border-color:${color};background:${color}1F;` : '';
+        return `
+          <button type="button" class="qa-acc-card ${isActive ? 'active' : ''}" style="${styleStr}" onclick="selectQaAccount('${escapeHtml(a.id)}')">
+            <div class="qa-acc-dot" style="background:${color}">${GROUP_META[a.group].emoji}</div>
+            <div class="qa-acc-text">
+              <div class="qa-acc-name">${escapeHtml(a.name)}</div>
+              <div class="qa-acc-bal">${balLabel}</div>
+            </div>
+          </button>`;
+      }).join('');
+      const acc = getAccountById(activeId);
+      const balHint = document.getElementById('qaAccBalHint');
+      if (balHint && acc) {
+        const b = calcAccountBalance(acc.id);
+        balHint.textContent = acc.group === 'credit'
+          ? `目前總已刷 ${fmtMoney(Math.max(0, -b))}`
+          : `可用 ${fmtMoney(b)}`;
+      }
+    }
+
+    function selectQaAccount(accId) {
+      document.getElementById('qaAccount').value = accId;
+      onQaAccountSelectChange();
+    }
+
+    function onQaAccountSelectChange() {
+      renderQaAccountCards();
+      updateInstallmentVisibility();
+      updateCalcDisplay();
+    }
+
+    function swapTransferAccounts() {
+      const fEl = document.getElementById('qaFromAccount');
+      const tEl = document.getElementById('qaToAccount');
+      const tmp = fEl.value;
+      fEl.value = tEl.value;
+      tEl.value = tmp;
+      updateTransferFlowVisuals();
+    }
+
+    function setQaTransferFee(val) {
+      document.getElementById('qaTransferFee').value = val === 0 ? '' : String(val);
+      updateTransferFlowVisuals();
+    }
+
+    function updateTransferFlowVisuals() {
+      const fId = document.getElementById('qaFromAccount').value;
+      const tId = document.getElementById('qaToAccount').value;
+      const fee = parseFloat(document.getElementById('qaTransferFee').value) || 0;
+      const fBalEl = document.getElementById('qaFromBalText');
+      const tBalEl = document.getElementById('qaToBalText');
+      if (fBalEl) fBalEl.textContent = `目前 ${fmtMoney(calcAccountBalance(fId))}`;
+      if (tBalEl) tBalEl.textContent = `目前 ${fmtMoney(calcAccountBalance(tId))}`;
+      const b0 = document.getElementById('qaFeeBtn0');
+      const b15 = document.getElementById('qaFeeBtn15');
+      if (b0) b0.classList.toggle('active', fee === 0);
+      if (b15) b15.classList.toggle('active', fee === 15);
+      updateCalcDisplay();
+    }
+
+    function setQaQuickDate(offsetDays) {
+      const ds = todayStr(offsetDays);
+      document.getElementById('qaDate').value = ds;
+      document.getElementById('qaDateTrf').value = ds;
+      syncQaDateVisuals();
+    }
+
+    function onQaDateChange() {
+      const ds = document.getElementById('qaDate').value || todayStr();
+      document.getElementById('qaDateTrf').value = ds;
+      syncQaDateVisuals();
+    }
+
+    function syncQaDateVisuals() {
+      const ds = document.getElementById('qaDate').value || todayStr();
+      document.getElementById('qaDateTrf').value = ds;
+      const t0 = todayStr(0), t1 = todayStr(-1), t2 = todayStr(-2);
+      const c0 = document.getElementById('qaDateChip0');
+      const c1 = document.getElementById('qaDateChip1');
+      const c2 = document.getElementById('qaDateChip2');
+      if (c0) c0.classList.toggle('active', ds === t0);
+      if (c1) c1.classList.toggle('active', ds === t1);
+      if (c2) c2.classList.toggle('active', ds === t2);
+
+      const hint = document.getElementById('qaDateWeekdayHint');
+      if (hint) {
+        const dt = parseLocalDate(ds);
+        const wk = ['日', '一', '二', '三', '四', '五', '六'];
+        if (ds === t0) hint.textContent = `今天 · 週${dt ? wk[dt.getDay()] : ''}`;
+        else if (ds === t1) hint.textContent = `昨天 · 週${dt ? wk[dt.getDay()] : ''}`;
+        else if (ds === t2) hint.textContent = `前天 · 週${dt ? wk[dt.getDay()] : ''}`;
+        else hint.textContent = dt ? `${dt.getMonth() + 1}/${dt.getDate()} 週${wk[dt.getDay()]}` : ds;
+      }
+      updateCalcDisplay();
+    }
+
+    function updateQaMoreBadge() {
+      const btn = document.getElementById('qaMoreBtn');
+      if (!btn) return;
+      const cnt = qaSelectedTags.length
+        + (document.getElementById('qaExpiry').value ? 1 : 0)
+        + (Number(document.getElementById('qaDays').value) > 0 ? 1 : 0)
+        + (document.getElementById('qaNote').value.trim() ? 1 : 0)
+        + (modalPhotoDataUrl ? 1 : 0);
+      const open = document.getElementById('qaExtrasBox').style.display !== 'none';
+      btn.classList.toggle('has-data', cnt > 0);
+      btn.textContent = cnt > 0 ? `🏷️ 已設 ${cnt} ${open ? '▴' : '▾'}` : `🏷️ 更多 ${open ? '▴' : '▾'}`;
     }
 
     function openQuickAdd(editId = '', forceType = '') {
@@ -2953,13 +3357,22 @@
         modalPhotoDataUrl = '';
       }
       document.getElementById('qaPhotoInput').value = '';
-      document.getElementById('qaExtrasBox').style.display = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo)) ? 'block' : 'none';
+      const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
+      document.getElementById('qaExtrasBox').style.display = hasExtras ? 'block' : 'none';
+      setQaKeypadState(false);
       syncModalPhotoPreview();
       setQaType(qaType, true);
+      syncQaDateVisuals();
+      updateQaMoreBadge();
       document.getElementById('quickAddModal').classList.add('open');
     }
+
     function closeQuickAdd() { document.getElementById('quickAddModal').classList.remove('open'); }
-    function toggleQaExtras() { const b = document.getElementById('qaExtrasBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+    function toggleQaExtras() {
+      const b = document.getElementById('qaExtrasBox');
+      b.style.display = b.style.display === 'none' ? 'block' : 'none';
+      updateQaMoreBadge();
+    }
 
     function setQaType(type, preserveCat = false) {
       qaType = type;
@@ -2967,32 +3380,56 @@
       document.getElementById('qaTypeInc').classList.toggle('active', type === 'income');
       document.getElementById('qaTypeTrf').classList.toggle('active', type === 'transfer');
       document.getElementById('qaCatSection').style.display = type === 'transfer' ? 'none' : 'block';
-      document.getElementById('qaAccNormal').style.display = type === 'transfer' ? 'none' : 'grid';
+      document.getElementById('qaAccNormal').style.display = type === 'transfer' ? 'none' : 'block';
       document.getElementById('qaAccTransfer').style.display = type === 'transfer' ? 'block' : 'none';
       if (!preserveCat && type !== 'transfer') {
         const list = getAllCats(type);
         qaCategory = list[0].id; qaSubcat = (list[0].subs && list[0].subs[0]) || '';
       }
-      renderQaCategories(); renderQaTags(); updateInstallmentVisibility(); updateCalcDisplay();
+      renderQaCategories();
+      renderQaAccountCards();
+      renderQaTags();
+      updateInstallmentVisibility();
+      if (type === 'transfer') updateTransferFlowVisuals();
+      else updateCalcDisplay();
     }
+
     function renderQaCategories() {
       if (qaType === 'transfer') return;
       const list = getAllCats(qaType);
-      document.getElementById('qaCatGrid').innerHTML = list.map(c => `<button type="button" class="cat-tile ${qaCategory === c.id ? 'active' : ''}" onclick="selectQaCat('${escapeHtml(c.id)}')"><span class="em">${c.emoji}</span><span>${escapeHtml(c.id)}</span></button>`).join('');
+      document.getElementById('qaCatGrid').innerHTML = list.map(c => {
+        const isActive = qaCategory === c.id;
+        const tileStyle = isActive ? `border-color:${c.color};background:${c.color}22;` : '';
+        return `
+          <button type="button" class="cat-tile ${isActive ? 'active' : ''}" style="${tileStyle}" onclick="selectQaCat('${escapeHtml(c.id)}')">
+            <span class="em-ring" style="background:${c.color}${isActive ? '33' : '1E'}">${c.emoji}</span>
+            <span>${escapeHtml(c.id)}</span>
+          </button>`;
+      }).join('');
       const active = list.find(c => c.id === qaCategory) || list[0];
-      document.getElementById('qaSubcatStrip').innerHTML = (active.subs || []).map(s => `<button type="button" class="subcat-pill ${qaSubcat === s ? 'active' : ''}" onclick="selectQaSubcat('${escapeHtml(s)}')">${escapeHtml(s)}</button>`).join('');
+      const catHint = document.getElementById('qaCatHint');
+      if (catHint) catHint.textContent = `${active.emoji} ${active.id}${qaSubcat ? ' · ' + qaSubcat : ''}`;
+      document.getElementById('qaSubcatStrip').innerHTML = (active.subs || []).map(s => {
+        const isSubActive = qaSubcat === s;
+        const pillStyle = isSubActive ? `background:${active.color};color:#fff;border-color:${active.color};` : '';
+        return `<button type="button" class="subcat-pill ${isSubActive ? 'active' : ''}" style="${pillStyle}" onclick="selectQaSubcat('${escapeHtml(s)}')">${escapeHtml(s)}</button>`;
+      }).join('');
     }
+
     function renderQaTags() {
       const allTags = Array.from(new Set([...DEFAULT_TAGS, ...qaSelectedTags]));
       document.getElementById('qaTagsStrip').innerHTML = allTags.map(tg => `
         <button type="button" class="subcat-pill ${qaSelectedTags.includes(tg) ? 'tag-active' : ''}" onclick="toggleQaTag('${escapeHtml(tg)}')">#${escapeHtml(tg)}</button>
       `).join('') + `<button type="button" class="subcat-pill" onclick="promptNewQaTag()">＋自訂標籤</button>`;
+      updateQaMoreBadge();
     }
+
     function toggleQaTag(tg) {
       if (qaSelectedTags.includes(tg)) qaSelectedTags = qaSelectedTags.filter(x => x !== tg);
       else qaSelectedTags.push(tg);
       renderQaTags();
     }
+
     function promptNewQaTag() {
       const t = prompt('輸入新標籤名稱（免打 #）：');
       if (!t || !t.trim()) return;
@@ -3000,8 +3437,10 @@
       if (!qaSelectedTags.includes(clean)) qaSelectedTags.push(clean);
       renderQaTags();
     }
+
     function selectQaCat(id) { qaCategory = id; const m = getCatMeta(qaType, id); qaSubcat = (m.subs && m.subs[0]) || ''; renderQaCategories(); updateCalcDisplay(); }
     function selectQaSubcat(sub) { qaSubcat = sub; renderQaCategories(); updateCalcDisplay(); }
+
     function kpPress(key) {
       if (key === 'C') kpExpr = '';
       else if (key === '⌫') kpExpr = kpExpr.slice(0, -1);
@@ -3009,16 +3448,76 @@
       else if (kpExpr.length < 22) kpExpr += key;
       updateCalcDisplay();
     }
+
     function updateCalcDisplay() {
       const meta = getCatMeta(qaType, qaCategory);
+      const editId = document.getElementById('qaEditId').value;
+      const val = evalMathExpr(kpExpr), hasOp = /[+\-*/]/.test(kpExpr);
+      const ds = document.getElementById('qaDate').value || todayStr();
+      const dateShort = ds === todayStr(0) ? '今天' : (ds === todayStr(-1) ? '昨天' : ds.slice(5).replace('-', '/'));
+
+      // Dynamic Hero Card Color & Icon Glow
+      const heroCard = document.getElementById('qaHeroCard');
+      const heroIcon = document.getElementById('qaHeroIcon');
+      if (heroCard) {
+        heroCard.style.borderColor = meta.color + '66';
+        heroCard.style.background = `linear-gradient(135deg, ${meta.color}1C 0%, var(--bg-sub) 68%)`;
+      }
+      if (heroIcon) heroIcon.style.background = meta.color + '2E';
+
       document.getElementById('qaCatEmoji').textContent = meta.emoji;
       document.getElementById('qaCatLabel').textContent = qaType === 'transfer' ? '帳戶轉帳' : qaCategory;
-      document.getElementById('qaSubcatLabel').textContent = qaType === 'transfer' ? '含繳卡費 / 儲值' : (qaSubcat || '一般');
-      const val = evalMathExpr(kpExpr), hasOp = /[+\-*/]/.test(kpExpr);
+      document.getElementById('qaSubcatLabel').textContent = qaType === 'transfer' ? '雙邊連動' : (qaSubcat || '一般');
+
+      // Hero account & live balance impact preview
+      const accLineEl = document.getElementById('qaHeroAccLine');
+      const balPrevEl = document.getElementById('qaBalPreview');
+      if (qaType === 'transfer') {
+        const fAcc = getAccountById(document.getElementById('qaFromAccount').value);
+        const tAcc = getAccountById(document.getElementById('qaToAccount').value);
+        const fee = parseFloat(document.getElementById('qaTransferFee').value) || 0;
+        if (accLineEl) accLineEl.textContent = `${fAcc.name} ➜ ${tAcc.name} · ${dateShort}`;
+        if (balPrevEl) {
+          const fBal = calcAccountBalance(fAcc.id);
+          balPrevEl.textContent = val > 0
+            ? `轉出後 ${fmtMoney(fBal - val - fee)}${fee > 0 ? ' (含費$' + fee + ')' : ''}`
+            : `轉出帳戶 ${fmtMoney(fBal)}`;
+        }
+      } else {
+        const acc = getAccountById(document.getElementById('qaAccount').value);
+        const curBal = calcAccountBalance(acc.id);
+        if (accLineEl) accLineEl.textContent = `${GROUP_META[acc.group].emoji} ${acc.name} · ${dateShort}`;
+        if (balPrevEl) {
+          if (val > 0 && !editId) {
+            const afterBal = qaType === 'income' ? (curBal + val) : (curBal - val);
+            balPrevEl.textContent = acc.group === 'credit'
+              ? `已刷 ${fmtMoney(Math.max(0, -curBal))} ➜ ${fmtMoney(Math.max(0, -afterBal))}`
+              : `餘額 ${fmtMoney(curBal)} ➜ ${fmtMoney(afterBal)}`;
+          } else {
+            balPrevEl.textContent = acc.group === 'credit'
+              ? `目前總已刷 ${fmtMoney(Math.max(0, -curBal))}`
+              : `目前餘額 ${fmtMoney(curBal)}`;
+          }
+        }
+      }
+
       document.getElementById('qaExprText').textContent = hasOp ? kpExpr.replace(/\*/g, '×').replace(/\//g, '÷') : '';
       const el = document.getElementById('qaAmountText');
       el.className = 'calc-val ' + qaType;
       el.textContent = '$' + (kpExpr && !hasOp ? kpExpr : val.toLocaleString('zh-TW'));
+
+      // Dynamic Save Button Color & Label
+      const saveBtn = document.getElementById('qaSaveBtn');
+      if (saveBtn) {
+        saveBtn.className = 'k-btn save ' + qaType;
+        if (editId) saveBtn.textContent = '儲存變更';
+        else saveBtn.textContent = qaType === 'income' ? '儲存收入' : (qaType === 'transfer' ? '確認轉帳' : '儲存支出');
+      }
+
+      // Live installment per-month preview if visible
+      if (document.getElementById('qaInstallmentBar').style.display !== 'none') {
+        renderQaInstallmentPills();
+      }
     }
 
     function saveQuickAdd() {
@@ -3026,7 +3525,7 @@
       const amount = evalMathExpr(kpExpr);
       if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
       const titleInput = document.getElementById('qaTitle').value.trim();
-      const date = (qaType === 'transfer' ? document.getElementById('qaDateTrf').value : document.getElementById('qaDate').value) || todayStr();
+      const date = document.getElementById('qaDate').value || document.getElementById('qaDateTrf').value || todayStr();
       let installments = 1, startTerm = 1;
       if (!id && qaType === 'expense') {
         const rawSel = document.getElementById('qaInstallments').value;
@@ -3100,6 +3599,7 @@
       closeQuickAdd(); renderAll();
       showToast(id ? '已更新明細' : `已記帳：${payload.title} ${fmtMoneyRaw(amount)}`);
     }
+
     function deleteEditingTx() {
       const id = document.getElementById('qaEditId').value;
       if (!id || !confirm('確定刪除此筆明細？')) return;
@@ -3227,9 +3727,9 @@
       if (!raw) { showToast('請先貼上明細文字'); return; }
       const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const rows = parseLooseStatementLines(lines);
-      lastParsedStatementBalance = null;
-      renderStatementDiffResults(rows, accId, '貼上文字', lines.slice(0, 15).join('\n'), '');
+      const parsed = parseLooseStatementLines(lines);
+      lastParsedStatementBalance = parsed.latestBalance ?? null;
+      renderStatementDiffResults(parsed.rows, accId, '貼上文字', lines.slice(0, 15).join('\n'), '');
     }
 
     function decodeBankCsvText(buf) {
@@ -3243,6 +3743,65 @@
         } catch {}
       }
       return txt.replace(/^\uFEFF/, '');
+    }
+
+    // ==================== v12 BALANCE-SAFE STATEMENT PARSER ENGINE ====================
+    function normalizeHeaderCell(h) {
+      return String(h || '').replace(/\s+/g, '').trim();
+    }
+
+    function parseMoneyValue(raw) {
+      const s = String(raw || '').replace(/[,$元\sNTWD＋]/gi, '').replace(/[－−]/g, '-');
+      if (!s || !/\d/.test(s)) return 0;
+      const v = parseFloat(s);
+      return isFinite(v) ? v : 0;
+    }
+
+    /**
+     * Mathematical Running-Balance Verifier:
+     * Given rows with candidate (amount, balance, type) and optional alternative numbers,
+     * verify across adjacent rows whether B_new - B_old == +/- amount.
+     * Guarantees 結餘/餘額 is NEVER mistaken for a deduction amount, and auto-corrects expense/income direction!
+     */
+    function verifyRowsWithRunningBalance(rows) {
+      if (!rows || rows.length < 2) return rows;
+      const withBal = rows.filter(r => typeof r.balance === 'number' && !isNaN(r.balance));
+      if (withBal.length < 2) return rows;
+
+      // Determine chronological direction (ascending vs descending)
+      let ascScore = 0, descScore = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const a = rows[i - 1], b = rows[i];
+        if (typeof a.balance !== 'number' || typeof b.balance !== 'number') continue;
+        if (b.date > a.date) ascScore++;
+        else if (b.date < a.date) descScore++;
+        // Check delta match: if ascending, b.balance - a.balance == +/- b.amount; if descending, a.balance - b.balance == +/- a.amount
+        if (Math.abs(Math.abs(b.balance - a.balance) - b.amount) <= 1.5) ascScore += 2;
+        if (Math.abs(Math.abs(a.balance - b.balance) - a.amount) <= 1.5) descScore += 2;
+      }
+      const isDescending = descScore > ascScore;
+
+      for (let i = 0; i < rows.length; i++) {
+        const cur = rows[i];
+        const prev = isDescending ? rows[i + 1] : rows[i - 1];
+        if (!cur || !prev || typeof cur.balance !== 'number' || typeof prev.balance !== 'number') continue;
+        const delta = Math.round((cur.balance - prev.balance) * 100) / 100;
+        const absDelta = Math.abs(delta);
+        if (absDelta <= 0) continue;
+
+        // Case 1: Current parsed amount already matches the running-balance delta -> lock direction with 100% certainty!
+        if (Math.abs(absDelta - cur.amount) <= 1.5) {
+          cur.type = delta < 0 ? 'expense' : 'income';
+          cur.balanceVerified = true;
+        }
+        // Case 2: Current parsed amount accidentally equals cur.balance (or wrong column) while candidate list or delta has the true amount!
+        else if (Math.abs(cur.amount - cur.balance) <= 1.5 || (cur.candNums && cur.candNums.some(n => Math.abs(Math.abs(n) - absDelta) <= 1.5))) {
+          cur.amount = absDelta;
+          cur.type = delta < 0 ? 'expense' : 'income';
+          cur.balanceVerified = true;
+        }
+      }
+      return rows;
     }
 
     function parseBankCsvOrHtmlBuffer(buf) {
@@ -3266,27 +3825,37 @@
 
       if (tableLines.length < 2) throw new Error('檔案內容過少');
 
-      // Auto-locate true header row within first 35 rows
-      let headerIdx = 0;
+      // Auto-locate true header row within first 35 rows (handles spaced Chinese headers like "結 餘" / "支 出")
+      let headerIdx = -1;
       for (let i = 0; i < Math.min(35, tableLines.length); i++) {
-        const joined = tableLines[i].join(' ');
-        if (/日|date/i.test(joined) && /金額|支出|提款|扣款|存入|消費|轉出|轉入|amount|debit|credit/i.test(joined)) {
+        const joined = tableLines[i].map(normalizeHeaderCell).join(' ');
+        if (/日|date/i.test(joined) && /金額|支出|提款|扣款|存入|消費|轉出|轉入|異動|amount|debit|credit/i.test(joined)) {
           headerIdx = i;
           break;
         }
       }
 
-      const headers = tableLines[headerIdx];
+      if (headerIdx < 0) {
+        // Fallback: no clear header row -> treat as loose text lines
+        const flatLines = tableLines.map(c => c.join(' '));
+        const loose = parseLooseStatementLines(flatLines);
+        return { rows: loose.rows, rawPreview: flatLines.slice(0, 18).join('\n'), latestBalance: loose.latestBalance };
+      }
+
+      const headers = tableLines[headerIdx].map(normalizeHeaderCell);
+      const isBalHeader = h => /結餘|餘額|剩餘|可用|balance/i.test(h);
+
       const idxDate  = headers.findIndex(h => /交易日|帳務日|入帳日|消費日|日期|date/i.test(h));
       const idxTitle = headers.findIndex(h => /摘要|說明|交易內容|品項|特約商店|商家|desc|title/i.test(h));
       const idxMemo  = headers.findIndex(h => /備註|註記|memo|note/i.test(h));
-      const idxExp   = headers.findIndex(h => /支出|提款|扣款|轉出|借方|消費金額|金額|amount|debit/i.test(h) && !/餘額|結餘|balance/i.test(h));
-      const idxInc   = headers.findIndex(h => /收入|存入|轉入|貸方|credit/i.test(h) && !/餘額|結餘|balance/i.test(h));
-      const idxBal   = headers.findIndex(h => /結餘|餘額|balance/i.test(h));
+      const idxDir   = headers.findIndex(h => /借貸|收支|存提|交易別|方向|type|dr\/cr/i.test(h));
+      const idxBal   = headers.findIndex(h => isBalHeader(h));
+      const idxExp   = headers.findIndex((h, idx) => idx !== idxBal && !isBalHeader(h) && /支出|提款|扣款|轉出|借方|消費金額|異動金額|交易金額|金額|amount|debit/i.test(h));
+      const idxInc   = headers.findIndex((h, idx) => idx !== idxBal && idx !== idxExp && !isBalHeader(h) && /收入|存入|轉入|貸方|credit/i.test(h));
 
-      const cleanNum = s => parseFloat(String(s || '').replace(/[,$元\sNTWD]/gi, '')) || 0;
       const rows = [];
       let latestBalance = null;
+      let latestBalanceDate = '';
 
       for (let i = headerIdx + 1; i < tableLines.length; i++) {
         const cols = tableLines[i];
@@ -3297,30 +3866,56 @@
         const mainTitle = (cols[idxTitle >= 0 ? idxTitle : 1] || '網銀明細').replace(/^"|"$/g, '').trim();
         const extraMemo = (idxMemo >= 0 && idxMemo !== idxTitle && cols[idxMemo]) ? cols[idxMemo].replace(/^"|"$/g, '').trim() : '';
         const title = extraMemo ? `${mainTitle} · ${extraMemo}` : mainTitle;
-        if (/合計|總計|上期結餘|本期結餘/.test(title)) continue;
+        if (/合計|總計|上期結餘|本期結餘|前期餘額/.test(title)) continue;
 
-        const rawExp = cleanNum(cols[idxExp >= 0 ? idxExp : 2]);
-        const rawInc = idxInc >= 0 ? cleanNum(cols[idxInc]) : 0;
-        if (idxBal >= 0 && cols[idxBal]) {
-          const b = cleanNum(cols[idxBal]);
-          if (b >= 0 && /\d/.test(cols[idxBal])) latestBalance = b;
+        let bal = null;
+        if (idxBal >= 0 && cols[idxBal] && /\d/.test(cols[idxBal])) {
+          const b = parseMoneyValue(cols[idxBal]);
+          if (b >= 0) {
+            bal = b;
+            if (!latestBalanceDate || date >= latestBalanceDate) {
+              latestBalanceDate = date;
+              latestBalance = b;
+            }
+          }
         }
+
+        // CRITICAL: Never fall back to idxBal column!
+        const rawExp = idxExp >= 0 ? parseMoneyValue(cols[idxExp]) : 0;
+        const rawInc = idxInc >= 0 ? parseMoneyValue(cols[idxInc]) : 0;
+        const dirText = idxDir >= 0 ? String(cols[idxDir] || '') : '';
 
         let type = 'expense', amount = 0;
-        if (rawInc > 0 && rawExp === 0) { type = 'income'; amount = rawInc; }
-        else if (rawExp < 0 && idxInc < 0) { type = 'expense'; amount = Math.abs(rawExp); }
-        else if (rawExp > 0) {
-          type = (/存入|轉入|利息|回饋|退款|薪資/.test(title) && idxInc < 0) ? 'income' : 'expense';
-          amount = rawExp;
+        if (rawInc > 0 && rawExp === 0) {
+          type = 'income'; amount = rawInc;
+        } else if (rawExp !== 0) {
+          amount = Math.abs(rawExp);
+          if (idxInc >= 0) {
+            // Dedicated expense column
+            type = 'expense';
+          } else if (dirText) {
+            type = /存|入|貸|收|credit|cr/i.test(dirText) ? 'income' : 'expense';
+          } else if (rawExp < 0) {
+            type = 'expense';
+          } else {
+            type = /存入|轉入|利息|回饋|退款|薪資|股利|配息/.test(title) ? 'income' : 'expense';
+          }
         }
-        if (amount > 0) rows.push({ date, title: title.slice(0, 48), type, amount });
+
+        if (amount > 0) {
+          rows.push({ date, title: title.slice(0, 48), type, amount, balance: bal });
+        }
       }
+
+      verifyRowsWithRunningBalance(rows);
       const rawPreview = tableLines.slice(0, 18).map(c => c.join(' | ')).join('\n');
       return { rows, rawPreview, latestBalance };
     }
 
     function parseLooseStatementLines(lines) {
       const rows = [];
+      let latestBalance = null;
+      let latestBalanceDate = '';
       const curYear = new Date().getFullYear();
       const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月|存款交易明細|下載日期|查詢區間/;
 
@@ -3332,23 +3927,64 @@
         if (/^\d{2}\/\d{2}$/.test(rawDate)) rawDate = `${curYear}/${rawDate}`;
         const date = normalizeDateString(rawDate);
 
-        const rest = line.slice(line.indexOf(dm[1]) + dm[1].length).trim();
-        const withoutSecondDate = rest.replace(/^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+|^\d{2}\/\d{2}\s+/, '');
-        const numMatches = [...withoutSecondDate.matchAll(/(?:^|\s|\t)(-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|-?(?:NT\$|\$)?\d{1,7}(?:\.\d{1,2})?)(?=\s|\t|$)/g)];
-        const parsedNums = numMatches
-          .map(m => ({ raw: m[1], val: parseFloat(m[1].replace(/[,NT$]/gi, '')), idx: m.index }))
-          .filter(x => !isNaN(x.val) && Math.abs(x.val) > 0 && Math.abs(x.val) < 10000000 && !/^\d{8,}$/.test(x.raw.replace(/[^\d]/g, '')));
-        if (!parsedNums.length) return;
+        // Strip explicit "結餘/餘額：xxx" tags first so standalone labeled balance is captured as balance, NOT amount!
+        let rest = line.slice(line.indexOf(dm[1]) + dm[1].length).trim();
+        let explicitBal = null;
+        rest = rest.replace(/(?:結餘|帳戶餘額|可用餘額|目前餘額|剩餘金額|異動後餘額|餘額)\s*[:：]?\s*(?:NT\$|TWD|\$)?\s*([\d,]+(?:\.\d{1,2})?)/gi, (_, mVal) => {
+          const bv = parseFloat(mVal.replace(/,/g, ''));
+          if (!isNaN(bv)) explicitBal = bv;
+          return ' ';
+        });
 
-        const chosen = parsedNums.length >= 2 ? parsedNums[parsedNums.length - 2] : parsedNums[parsedNums.length - 1];
-        let title = withoutSecondDate.slice(0, parsedNums[0].idx).replace(/\s+/g, ' ').trim();
+        const withoutSecondDate = rest.replace(/^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+|^\d{2}\/\d{2}\s+/, '');
+        // Remove times (HH:MM:SS) and long account numbers (8+ digits or bank-account patterns like 822-123456789)
+        const cleaned = withoutSecondDate
+          .replace(/\b\d{2}:\d{2}(?::\d{2})?\b/g, ' ')
+          .replace(/\b\d{3}-\d{6,}\b/g, ' ')
+          .replace(/\*{2,}\d+/g, ' ');
+
+        const numMatches = [...cleaned.matchAll(/(?:^|\s|\t)([+-]?(?:NT\$|\$)?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|[+-]?(?:NT\$|\$)?\d{1,7}(?:\.\d{1,2})?)(?=\s|\t|$)/g)];
+        const parsedNums = numMatches
+          .map(m => ({ raw: m[1], val: parseMoneyValue(m[1]), idx: m.index }))
+          .filter(x => !isNaN(x.val) && Math.abs(x.val) < 10000000 && !/^0\d{2,}$/.test(x.raw.replace(/[^\d]/g, '')) && !/^\d{8,}$/.test(x.raw.replace(/[^\d]/g, '')));
+
+        const nonZeroNums = parsedNums.filter(x => Math.abs(x.val) > 0);
+        if (!nonZeroNums.length) return;
+
+        // CRITICAL FIX:
+        // In Taiwan deposit statements (日期 | 摘要 | 支出 | 存入 | 結餘 | 備註 | 對方帳號),
+        // the FIRST money number after 摘要 is the transaction amount, and the SECOND money number is 結餘 (running balance)!
+        // Previous bug used parsedNums[length - 2] which picked 結餘 whenever a bank code / store code / memo number appeared after 結餘!
+        let chosen = nonZeroNums[0];
+        let bal = explicitBal;
+        if (nonZeroNums.length >= 2 && bal === null) {
+          bal = Math.abs(nonZeroNums[1].val);
+        }
+        // If line only has 1 number and it was explicitly labeled as balance -> skip (not a transaction)
+        if (bal !== null && nonZeroNums.length === 1 && Math.abs(Math.abs(chosen.val) - bal) < 0.01) return;
+
+        if (bal !== null && (!latestBalanceDate || date >= latestBalanceDate)) {
+          latestBalanceDate = date;
+          latestBalance = bal;
+        }
+
+        let title = cleaned.slice(0, parsedNums[0].idx).replace(/\s+/g, ' ').trim();
         if (!title || title.length < 2) title = '網銀明細';
         title = title.replace(/^TWD\s*/i, '').slice(0, 46);
 
-        const isIncomeHint = /存入|轉入|薪資|利息|現金回饋|退款|入帳|股利|配息|退刷/.test(title) || (chosen.val < 0 && !/扣款|手續費/.test(title));
-        rows.push({ date, title, type: isIncomeHint ? 'income' : 'expense', amount: Math.abs(chosen.val) });
+        const isIncomeHint = /存入|轉入|薪資|利息|現金回饋|退款|入帳|股利|配息|退刷/.test(title) || (/^\+/.test(chosen.raw));
+        rows.push({
+          date,
+          title,
+          type: isIncomeHint ? 'income' : 'expense',
+          amount: Math.abs(chosen.val),
+          balance: bal,
+          candNums: nonZeroNums.map(x => x.val)
+        });
       });
-      return rows;
+
+      verifyRowsWithRunningBalance(rows);
+      return { rows, latestBalance };
     }
 
     async function parseBankPdfBuffer(buf, password) {
@@ -3358,7 +3994,6 @@
       const PDFJS_CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174';
       pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}/build/pdf.worker.min.js`;
 
-      // Pass CJK CMap + Standard Fonts so Taiwan bank PDFs (Adobe-CNS1 / MSung / MHei) decode dynamic Chinese & numbers!
       const loadingTask = pdfjsLib.getDocument({
         data: new Uint8Array(buf),
         password: password || undefined,
@@ -3370,8 +4005,6 @@
       const pdf = await loadingTask.promise;
 
       const allLineObjs = [];
-      let totalTextSpans = 0;
-
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const content = await page.getTextContent({ includeMarkedContent: false });
@@ -3380,10 +4013,9 @@
         const pushSpan = (x, y, str, width = 0) => {
           const clean = String(str || '').trim();
           if (!clean) return;
-          totalTextSpans++;
           let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 4.0);
           if (!bucket) { bucket = { y, items: [] }; lineBuckets.push(bucket); }
-          bucket.items.push({ x, cx: x + width / 2, str: clean });
+          bucket.items.push({ x, right: x + width, cx: x + width / 2, str: clean });
         };
 
         content.items.forEach(item => {
@@ -3392,7 +4024,6 @@
           }
         });
 
-        // Also check PDF form/widget annotations in case dynamic fields live in AcroForm
         try {
           const anns = await page.getAnnotations();
           anns.forEach(ann => {
@@ -3415,22 +4046,47 @@
       const rawLines = allLineObjs.map(o => o.text);
       const rows = [];
       let latestBalance = null;
+      let latestBalanceDate = '';
 
-      // Detect column-header X coordinates (specifically tailored for CTBC 822: 日期 摘要 支出 存入 結餘 備註 對方帳號 註記)
+      // Detect column-header X coordinates (merging adjacent spaced header chars like "結" + "餘" -> "結餘")
       let colX = null;
       allLineObjs.forEach(lo => {
-        if (/日期/.test(lo.text) && /支出|提款/.test(lo.text) && /存入|轉入/.test(lo.text)) {
-          const findX = re => {
-            const found = lo.items.find(it => re.test(it.str));
-            return found ? found.cx : null;
-          };
-          const expX = findX(/支出|提款/);
-          const incX = findX(/存入|轉入/);
-          const balX = findX(/結餘|餘額/);
-          const memoX = findX(/備註/);
-          const acctX = findX(/對方帳號/);
-          if (expX !== null && incX !== null) {
-            colX = { expX, incX, balX, memoX, acctX };
+        if (colX) return;
+        const compactLine = lo.text.replace(/\s+/g, '');
+        if (/日期/.test(compactLine) && /支出|提款/.test(compactLine) && /存入|轉入/.test(compactLine)) {
+          // Merge spans that are very close (< 14px gap) so "支" "出" or "結" "餘" become one header token
+          const merged = [];
+          lo.items.forEach(it => {
+            const prev = merged[merged.length - 1];
+            if (prev && (it.x - prev.right) < 14 && prev.str.length <= 3 && it.str.length <= 3) {
+              prev.str += it.str;
+              prev.right = Math.max(prev.right, it.right);
+              prev.cx = (prev.x + prev.right) / 2;
+            } else {
+              merged.push({ ...it });
+            }
+          });
+          const findCol = re => merged.find(it => re.test(it.str.replace(/\s+/g, '')));
+          const expCol  = findCol(/支出|提款|扣款|轉出/);
+          const incCol  = findCol(/存入|轉入|收入/);
+          const balCol  = findCol(/結餘|餘額/);
+          const memoCol = findCol(/備註|註記/);
+          const acctCol = findCol(/對方帳號/);
+
+          // Only activate X-coordinate column parser when headers truly occupy distinct X positions!
+          if (expCol && incCol && balCol &&
+              Math.abs(incCol.cx - expCol.cx) > 15 &&
+              Math.abs(balCol.cx - incCol.cx) > 15) {
+            colX = {
+              expX: expCol.cx,
+              incX: incCol.cx,
+              balX: balCol.cx,
+              expRight: expCol.right,
+              incRight: incCol.right,
+              balRight: balCol.right,
+              memoX: memoCol ? memoCol.x : null,
+              acctX: acctCol ? acctCol.x : null
+            };
           }
         }
       });
@@ -3438,7 +4094,12 @@
       const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月|存款交易明細|下載日期|查詢區間/;
 
       if (colX) {
-        // Precision X-coordinate column parsing for CTBC / Taishin Deposit PDFs
+        // Compute strict midpoint boundaries between Expense | Income | Balance | Memo
+        const bExpInc  = (colX.expX + colX.incX) / 2;
+        const bIncBal  = (colX.incX + colX.balX) / 2;
+        const bBalEnd  = colX.memoX ? (colX.balRight + colX.memoX) / 2 : (colX.balX + (colX.balX - colX.incX) * 0.7);
+        const bExpStart = colX.expX - Math.abs(colX.incX - colX.expX) * 0.65;
+
         allLineObjs.forEach(lo => {
           if (skipRe.test(lo.text)) return;
           const dateItem = lo.items.find(it => /^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}$|^\d{7,8}$/.test(it.str));
@@ -3448,50 +4109,53 @@
           let expAmt = 0, incAmt = 0, balAmt = null;
           const titleParts = [];
           const memoParts = [];
+          const candNums = [];
 
           lo.items.forEach(it => {
             if (it === dateItem) return;
-            // Ignore account number column if located clearly past acctX
-            if (colX.acctX && it.x >= colX.acctX - 18) return;
+            if (colX.acctX && it.x >= colX.acctX - 16) return;
 
-            const isMoney = /^-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?$/.test(it.str) && !/^\d{9,}$/.test(it.str.replace(/[^\d]/g, ''));
-            if (isMoney && it.cx >= colX.expX - 45 && (!colX.memoX || it.cx < colX.memoX - 10)) {
-              const val = Math.abs(parseFloat(it.str.replace(/[,NT$]/gi, '')) || 0);
-              const dExp = Math.abs(it.cx - colX.expX);
-              const dInc = Math.abs(it.cx - colX.incX);
-              const dBal = colX.balX !== null ? Math.abs(it.cx - colX.balX) : 9999;
-              if (dBal <= dExp && dBal <= dInc) {
+            const isMoney = /^[+-]?(?:NT\$|\$)?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?$/.test(it.str) && !/^\d{9,}$/.test(it.str.replace(/[^\d]/g, ''));
+            if (isMoney && it.cx >= bExpStart && it.cx <= bBalEnd) {
+              const val = Math.abs(parseMoneyValue(it.str));
+              if (val > 0) candNums.push(val);
+              // Assign strictly by column zone (NEVER overwrites balance into expense/income!)
+              if (it.cx >= bIncBal) {
                 balAmt = val;
-              } else if (dInc < dExp) {
+              } else if (it.cx >= bExpInc) {
                 if (val > 0) incAmt = val;
               } else {
                 if (val > 0) expAmt = val;
               }
             } else {
-              if (colX.memoX && it.x >= colX.memoX - 15) memoParts.push(it.str);
-              else if (it.x < colX.expX - 15) titleParts.push(it.str);
+              if (colX.memoX && it.x >= colX.memoX - 14) memoParts.push(it.str);
+              else if (it.x < bExpStart) titleParts.push(it.str);
             }
           });
 
-          if (balAmt !== null) latestBalance = balAmt;
+          if (balAmt !== null && (!latestBalanceDate || date >= latestBalanceDate)) {
+            latestBalanceDate = date;
+            latestBalance = balAmt;
+          }
           const title = [titleParts.join(' '), memoParts.join(' ')].filter(Boolean).join(' · ').slice(0, 48) || '網銀 PDF 明細';
-          if (expAmt > 0) rows.push({ date, title, type: 'expense', amount: expAmt });
-          else if (incAmt > 0) rows.push({ date, title, type: 'income', amount: incAmt });
+          if (expAmt > 0) rows.push({ date, title, type: 'expense', amount: expAmt, balance: balAmt, candNums });
+          else if (incAmt > 0) rows.push({ date, title, type: 'income', amount: incAmt, balance: balAmt, candNums });
         });
+
+        verifyRowsWithRunningBalance(rows);
       }
 
-      // Fallback to generic line regex parser if X-column didn't match (e.g. credit card statements)
+      // Fallback to balance-safe loose line parser if X-column didn't match (e.g. credit card statements)
       if (!rows.length) {
-        rows.push(...parseLooseStatementLines(rawLines));
+        const loose = parseLooseStatementLines(rawLines);
+        rows.push(...loose.rows);
+        if (latestBalance === null && loose.latestBalance !== null) latestBalance = loose.latestBalance;
       }
 
-      // Smart Diagnostic: check if PDF dynamic values were stripped / vector-outlined by bank
       let diagnostic = '';
       if (!rows.length) {
         const hasAnyDigit = rawLines.some(l => /\d{2,}/.test(l));
-        if (!hasAnyDigit && rawLines.length > 0) {
-          diagnostic = 'vector_only';
-        }
+        if (!hasAnyDigit && rawLines.length > 0) diagnostic = 'vector_only';
       }
 
       return { rows, rawPreview: rawLines.slice(0, 30).join('\n'), latestBalance, diagnostic };
@@ -3526,9 +4190,7 @@
         return;
       }
 
-      // Track occurrence index per unique row signature in this statement for deterministic IDs
       const stmtOccCount = {};
-      // 1-to-1 matching against existing ledger transactions (so each existing tx only matches once)
       const usedExistingIds = new Set();
       pendingCsvDiff = [];
       let matchedCount = 0;
@@ -3558,8 +4220,8 @@
 
       const balBanner = (lastParsedStatementBalance !== null)
         ? `<div class="sync-status-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-             <span>🏦 帳單最新結餘：<strong>${fmtMoneyRaw(lastParsedStatementBalance)}</strong></span>
-             <button type="button" class="mini-btn edit" onclick="alignSpecificAccountBalance('${accId}', ${lastParsedStatementBalance})">一鍵對齊初始餘額</button>
+             <span>🏦 帳單最新結餘（不計入扣款）：<strong>${fmtMoneyRaw(lastParsedStatementBalance)}</strong></span>
+             <button type="button" class="mini-btn edit" onclick="alignSpecificAccountBalance('${accId}', ${lastParsedStatementBalance})">一鍵對齊餘額</button>
            </div>`
         : '';
 
@@ -3587,7 +4249,11 @@
           <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="pendingCsvDiff[${i}].checked=this.checked" style="width:auto;margin:0;accent-color:var(--accent);" />
           <div style="flex:1;min-width:0;">
             <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
-            <div style="font-size:11px;color:var(--text-sec)">${r.date} · <span class="badge red">漏記</span></div>
+            <div style="font-size:11px;color:var(--text-sec)">
+              ${r.date}
+              ${r.balanceVerified ? '<span class="badge green">✓ 結餘驗算無誤</span>' : '<span class="badge red">漏記</span>'}
+              ${typeof r.balance === 'number' ? `<span style="margin-left:3px;opacity:0.8">異動後結餘 ${fmtMoneyRaw(r.balance)}</span>` : ''}
+            </div>
           </div>
           <button type="button" class="mini-btn ${r.type === 'income' ? 'ok' : 'del'}" onclick="toggleCsvDiffType(${i}, ${matchedCount}, '${escapeHtml(sourceLabel)}')">${r.type === 'income' ? '收' : '支'}</button>
           <strong style="min-width:64px;text-align:right;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoneyRaw(r.amount)}</strong>
@@ -3596,7 +4262,7 @@
       box.innerHTML = balBanner + `
         <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
           <div style="font-size:12px;font-weight:800;margin-bottom:6px;">
-            ⚠️ 從 ${escapeHtml(sourceLabel)} 抓出 <span style="color:var(--expense)">${pendingCsvDiff.length} 筆漏記</span>（另有 ${matchedCount} 筆已記過略過；點「支/收」可切換方向）
+            ⚠️ 從 ${escapeHtml(sourceLabel)} 抓出 <span style="color:var(--expense)">${pendingCsvDiff.length} 筆漏記</span>（另有 ${matchedCount} 筆已記過略過；已自動排除結餘欄）
           </div>
           <div style="max-height:280px;overflow-y:auto;">${rowsHtml}</div>
         </div>
@@ -3615,7 +4281,6 @@
       const toAdd = pendingCsvDiff.filter(x => x.checked);
       if (!toAdd.length) { showToast('未勾選任何項目'); return; }
 
-      // Lock immediately & clear pending queue BEFORE any async cloud call so double-taps can NEVER create 2x duplicates!
       isImportingStatement = true;
       pendingCsvDiff = [];
       const btn = document.getElementById('confirmImportBtn');
@@ -3637,18 +4302,17 @@
             category: r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : '其他',
             subcat: isFee ? '手續費' : (isInt ? '活存利息' : ''),
             title: r.title, accountId: accId, date: r.date, status: 'confirmed', source: 'csv_diff',
-            note: '帳單抓漏補齊', photo: '', updatedAt: now + idx
+            note: typeof r.balance === 'number' ? `帳單抓漏補齊（異動後結餘 ${fmtMoneyRaw(r.balance)}）` : '帳單抓漏補齊',
+            photo: '', updatedAt: now + idx
           };
           newTxs.push(tx);
         });
 
-        // Insert locally first
         if (newTxs.length) {
           transactions = [...newTxs, ...transactions];
           saveLocalOnly();
         }
 
-        // Fast atomic Firestore batch write (1 round-trip per 400 docs instead of slow serial writes)
         if (!suppressRemoteWrite && fbDb && cloudCfg && newTxs.length) {
           const ref = getLedgerDocRef();
           for (let i = 0; i < newTxs.length; i += 400) {
@@ -3665,7 +4329,7 @@
         document.getElementById('csvPreviewArea').innerHTML = '';
         document.getElementById('csvFileInput').value = '';
         renderAll();
-        showToast(`✅ 已安全補齊 ${newTxs.length} 筆漏記明細（絕不重複）！`);
+        showToast(`✅ 已安全補齊 ${newTxs.length} 筆漏記明細！`);
       } catch (err) {
         showToast('補齊寫入異常：' + (err.message || err));
       } finally {
@@ -3673,13 +4337,77 @@
       }
     }
 
-    // ==================== ONE-CLICK DUPLICATE TRANSACTION CLEANER ====================
+    // ==================== ONE-CLICK DUPLICATE & MIS-IMPORTED STATEMENT CLEANER ====================
+    function renderCleanerChecklist(titleHtml, buttonLabel) {
+      const area = document.getElementById('dupScanResultArea');
+      const rowsHtml = detectedDupItems.map((d, i) => {
+        const tx = d.tx;
+        const accName = tx.type === 'transfer'
+          ? `${getAccountById(tx.fromAccountId).name}➜${getAccountById(tx.toAccountId).name}`
+          : getAccountById(tx.accountId).name;
+        return `
+          <label class="diff-row">
+            <input type="checkbox" ${d.checked ? 'checked' : ''} onchange="detectedDupItems[${i}].checked=this.checked;updateDupDeleteBtnLabel()" style="width:auto;margin:0;accent-color:var(--expense);" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tx.title || tx.category)}</div>
+              <div style="font-size:11px;color:var(--text-sec)">
+                ${tx.date} · ${escapeHtml(accName)} · <span class="badge ${d.badgeClass || 'red'}">${escapeHtml(d.reason)}</span>
+              </div>
+            </div>
+            <strong style="color:${tx.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${tx.type === 'income' ? '+' : '-'}${fmtMoneyRaw(tx.amount)}</strong>
+          </label>`;
+      }).join('');
+
+      area.innerHTML = `
+        <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span>${titleHtml}</span>
+            <button type="button" class="mini-btn edit" onclick="toggleAllDupSelection()">全選/取消</button>
+          </div>
+          <div style="max-height:260px;overflow-y:auto;">${rowsHtml}</div>
+        </div>
+        <button type="button" id="dupDeleteBtn" class="btn btn-danger" onclick="executeDuplicateCleanup()">${buttonLabel}</button>`;
+    }
+
+    function toggleAllDupSelection() {
+      const allChecked = detectedDupItems.every(d => d.checked);
+      detectedDupItems.forEach(d => d.checked = !allChecked);
+      document.querySelectorAll('#dupScanResultArea input[type="checkbox"]').forEach((cb, i) => {
+        if (detectedDupItems[i]) cb.checked = detectedDupItems[i].checked;
+      });
+      updateDupDeleteBtnLabel();
+    }
+
+    function scanImportedStatementTxs() {
+      const area = document.getElementById('dupScanResultArea');
+      const badge = document.getElementById('dupCountBadge');
+      const imported = transactions.filter(t => t.source === 'csv_diff' || /^diff_/.test(t.id || ''));
+      detectedDupItems = imported.map(tx => ({
+        id: tx.id,
+        tx,
+        reason: '帳單抓漏匯入',
+        badgeClass: 'amber',
+        checked: true
+      }));
+
+      if (!detectedDupItems.length) {
+        if (badge) { badge.className = 'badge green'; badge.textContent = '無匯入項'; }
+        area.innerHTML = '<div class="sync-status-card" style="color:var(--text-sec);margin-bottom:0">目前帳本裡沒有「帳單抓漏匯入」的明細。</div>';
+        return;
+      }
+
+      if (badge) { badge.className = 'badge red'; badge.textContent = `共 ${detectedDupItems.length} 筆`; }
+      renderCleanerChecklist(
+        `找到 <strong style="color:var(--expense)">${detectedDupItems.length} 筆</strong>先前匯入的帳單明細（不影響手動記帳）`,
+        `🗑️ 一鍵撤銷刪除勾選的 ${detectedDupItems.length} 筆匯入明細`
+      );
+    }
+
     function scanDuplicateTransactions() {
       const area = document.getElementById('dupScanResultArea');
       const badge = document.getElementById('dupCountBadge');
       detectedDupItems = [];
 
-      // Group 1: Exact duplicates (same date + type + amount + account + normalized title) -> auto-checked
       const exactGroups = {};
       transactions.forEach(tx => {
         const accKey = tx.type === 'transfer'
@@ -3693,27 +4421,18 @@
       const exactDupIds = new Set();
       Object.values(exactGroups).forEach(group => {
         if (group.length < 2) return;
-        // Prefer keeping: non-csv_diff (manual / confirmed with note/photo), or earliest created
         group.sort((a, b) => {
           const scoreA = (a.photo ? 4 : 0) + (a.source !== 'csv_diff' ? 2 : 0) + (a.status === 'confirmed' ? 1 : 0);
           const scoreB = (b.photo ? 4 : 0) + (b.source !== 'csv_diff' ? 2 : 0) + (b.status === 'confirmed' ? 1 : 0);
           if (scoreB !== scoreA) return scoreB - scoreA;
           return Number(a.updatedAt || 0) - Number(b.updatedAt || 0);
         });
-        const keep = group[0];
         group.slice(1).forEach(dup => {
           exactDupIds.add(dup.id);
-          detectedDupItems.push({
-            id: dup.id,
-            tx: dup,
-            keepTitle: keep.title || keep.category,
-            reason: '完全相同重複',
-            checked: true
-          });
+          detectedDupItems.push({ id: dup.id, tx: dup, reason: '完全相同重複', badgeClass: 'red', checked: true });
         });
       });
 
-      // Group 2: Near duplicates (same date + type + amount + same account, different title/source e.g. bank_email vs csv_diff) -> unchecked by default for safety
       const nearGroups = {};
       transactions.forEach(tx => {
         if (exactDupIds.has(tx.id)) return;
@@ -3726,18 +4445,10 @@
 
       Object.values(nearGroups).forEach(group => {
         if (group.length < 2) return;
-        // Only flag if at least one comes from bank_email / csv_diff
         if (!group.some(x => x.source === 'csv_diff' || x.source === 'bank_email')) return;
         group.sort((a, b) => (a.source === 'csv_diff' ? 1 : 0) - (b.source === 'csv_diff' ? 1 : 0));
-        const keep = group[0];
         group.slice(1).forEach(dup => {
-          detectedDupItems.push({
-            id: dup.id,
-            tx: dup,
-            keepTitle: keep.title || keep.category,
-            reason: '同日同額疑似重複',
-            checked: false
-          });
+          detectedDupItems.push({ id: dup.id, tx: dup, reason: '同日同額疑似重複', badgeClass: 'amber', checked: false });
         });
       });
 
@@ -3749,46 +4460,23 @@
 
       const autoCheckedCnt = detectedDupItems.filter(d => d.checked).length;
       if (badge) { badge.className = 'badge red'; badge.textContent = `發現 ${detectedDupItems.length} 筆`; }
-
-      const rowsHtml = detectedDupItems.map((d, i) => {
-        const tx = d.tx;
-        const accName = tx.type === 'transfer'
-          ? `${getAccountById(tx.fromAccountId).name}➜${getAccountById(tx.toAccountId).name}`
-          : getAccountById(tx.accountId).name;
-        return `
-          <label class="diff-row">
-            <input type="checkbox" ${d.checked ? 'checked' : ''} onchange="detectedDupItems[${i}].checked=this.checked;updateDupDeleteBtnLabel()" style="width:auto;margin:0;accent-color:var(--expense);" />
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tx.title || tx.category)}</div>
-              <div style="font-size:11px;color:var(--text-sec)">
-                ${tx.date} · ${escapeHtml(accName)} · <span class="badge ${d.reason === '完全相同重複' ? 'red' : 'amber'}">${d.reason}</span>
-              </div>
-            </div>
-            <strong style="color:${tx.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${tx.type === 'income' ? '+' : '-'}${fmtMoneyRaw(tx.amount)}</strong>
-          </label>`;
-      }).join('');
-
-      area.innerHTML = `
-        <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
-            <span>找到 <strong style="color:var(--expense)">${detectedDupItems.length} 筆</strong>多餘副本（已自動保留原本那 1 筆）</span>
-          </div>
-          <div style="max-height:260px;overflow-y:auto;">${rowsHtml}</div>
-        </div>
-        <button type="button" id="dupDeleteBtn" class="btn btn-danger" onclick="executeDuplicateCleanup()">🗑️ 一鍵刪除勾選的 ${autoCheckedCnt} 筆重複明細</button>`;
+      renderCleanerChecklist(
+        `找到 <strong style="color:var(--expense)">${detectedDupItems.length} 筆</strong>多餘副本（已自動保留原本那 1 筆）`,
+        `🗑️ 一鍵刪除勾選的 ${autoCheckedCnt} 筆明細`
+      );
     }
 
     function updateDupDeleteBtnLabel() {
       const btn = document.getElementById('dupDeleteBtn');
       if (!btn) return;
       const cnt = detectedDupItems.filter(d => d.checked).length;
-      btn.textContent = `🗑️ 一鍵刪除勾選的 ${cnt} 筆重複明細`;
+      btn.textContent = `🗑️ 一鍵刪除勾選的 ${cnt} 筆明細`;
     }
 
     async function executeDuplicateCleanup() {
       const toDel = detectedDupItems.filter(d => d.checked).map(d => d.id);
-      if (!toDel.length) { showToast('請先勾選要刪除的重複項目'); return; }
-      if (!confirm(`確定刪除這 ${toDel.length} 筆多餘的重複明細嗎？（每組原本的那 1 筆會完整保留，並同步清理 Firebase 雲端）`)) return;
+      if (!toDel.length) { showToast('請先勾選要刪除的項目'); return; }
+      if (!confirm(`確定刪除這 ${toDel.length} 筆明細嗎？（會同步清理 Firebase 雲端）`)) return;
 
       const btn = document.getElementById('dupDeleteBtn');
       if (btn) { btn.disabled = true; btn.textContent = `⏳ 正在清理 ${toDel.length} 筆...`; }
@@ -3812,11 +4500,11 @@
         }
 
         detectedDupItems = [];
-        document.getElementById('dupScanResultArea').innerHTML = `<div class="sync-status-card" style="color:var(--income);margin-bottom:0">✅ 已成功清理 ${toDel.length} 筆重複明細，帳本與網銀餘額已恢復正確！</div>`;
+        document.getElementById('dupScanResultArea').innerHTML = `<div class="sync-status-card" style="color:var(--income);margin-bottom:0">✅ 已成功清理 ${toDel.length} 筆明細！現在可重新匯入帳單或對齊餘額。</div>`;
         const badge = document.getElementById('dupCountBadge');
         if (badge) { badge.className = 'badge green'; badge.textContent = '已清理'; }
         renderAll();
-        showToast(`🧹 已清理 ${toDel.length} 筆重複明細！`);
+        showToast(`🧹 已清理 ${toDel.length} 筆明細！`);
       } catch (err) {
         showToast('雲端清理異常：' + (err.message || err));
         if (btn) { btn.disabled = false; updateDupDeleteBtnLabel(); }
@@ -3832,7 +4520,7 @@
       kpExpr = (!isNaN(amount) && amount > 0) ? String(amount) : '';
       document.getElementById('qaTitle').value = `電子發票 ${invNo}`;
       document.getElementById('qaDate').value = (!isNaN(rocY) && mm && dd) ? `${rocY + 1911}-${mm}-${dd}` : todayStr();
-      document.getElementById('qaNote').value = `發票字軌：${invNo}`; updateCalcDisplay();
+      document.getElementById('qaNote').value = `發票字軌：${invNo}`; syncQaDateVisuals(); updateQaMoreBadge();
     }
 
     async function fetchExchangeRates(manual = false) {
@@ -3973,11 +4661,11 @@
       if (modalPhotoDataUrl) { p.src = modalPhotoDataUrl; p.style.display = 'block'; b.style.display = 'block'; }
       else { p.style.display = 'none'; b.style.display = 'none'; }
     }
-    function handlePhotoUpload(ev) { const f = ev.target.files[0]; if (f) compressImageFile(f, u => { modalPhotoDataUrl = u; syncModalPhotoPreview(); }); }
-    function removeModalPhoto() { modalPhotoDataUrl = ''; document.getElementById('qaPhotoInput').value = ''; syncModalPhotoPreview(); }
+    function handlePhotoUpload(ev) { const f = ev.target.files[0]; if (f) compressImageFile(f, u => { modalPhotoDataUrl = u; syncModalPhotoPreview(); updateQaMoreBadge(); }); }
+    function removeModalPhoto() { modalPhotoDataUrl = ''; document.getElementById('qaPhotoInput').value = ''; syncModalPhotoPreview(); updateQaMoreBadge(); }
     function handleQuickCamera(ev) {
       const f = ev.target.files[0]; if (!f) return;
-      compressImageFile(f, u => { openQuickAdd('', 'expense'); modalPhotoDataUrl = u; document.getElementById('qaExtrasBox').style.display = 'block'; syncModalPhotoPreview(); showToast('收據已載入'); });
+      compressImageFile(f, u => { openQuickAdd('', 'expense'); modalPhotoDataUrl = u; document.getElementById('qaExtrasBox').style.display = 'block'; syncModalPhotoPreview(); updateQaMoreBadge(); showToast('收據已載入'); });
       ev.target.value = '';
     }
     function renderReceipts() {
@@ -4030,7 +4718,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v11';
+    const APP_VERSION = 'v13';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
