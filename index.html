@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
     :root, [data-theme="dark"] {
       --bg: #0B0E14;
@@ -758,7 +759,7 @@
     <section id="tab-tools" class="tab-pane">
       <div class="seg">
         <button class="seg-btn active" id="toolSegCloud" onclick="switchToolSub('cloud')">☁️ 雲端/固定</button>
-        <button class="seg-btn" id="toolSegReconcile" onclick="switchToolSub('reconcile')">🔍 CSV抓漏</button>
+        <button class="seg-btn" id="toolSegReconcile" onclick="switchToolSub('reconcile')">🔍 帳單抓漏</button>
         <button class="seg-btn" id="toolSegCompare" onclick="switchToolSub('compare')">⚖️ 比價/分攤</button>
         <button class="seg-btn" id="toolSegManage" onclick="switchToolSub('manage')">⚙️ 分類/備份</button>
       </div>
@@ -812,12 +813,26 @@
       <!-- Tool Sub 2: Bank CSV Diff Reconciler & Invoice -->
       <div id="tool-reconcile" style="display:none;">
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🔍 網銀明細 CSV 差異抓漏對帳</h2></div>
+          <div class="card-header">
+            <h2 class="card-title">🔍 網銀帳單抓漏（加密 PDF / CSV）</h2>
+            <span class="badge green">🔒 本機解密</span>
+          </div>
           <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            匯入<strong>中信</strong>或<strong>台新</strong>網銀 CSV，自動比對日期（±1天）與金額，只標出帳本漏記的手續費、扣款或利息一鍵補齊。
+            支援直接匯入<strong>中信／台新加密 PDF 對帳單</strong>或 <strong>Big5／UTF-8 CSV</strong>，全程於手機／電腦瀏覽器本機解密，密碼與明細絕不上傳；系統自動比對日期（±1天）與金額，只把漏記項目抓出來。
           </p>
           <div class="field"><label>比對目標帳戶</label><select id="csvTargetAccount"></select></div>
-          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="margin-bottom:10px;" onchange="previewBankCsvDiff(event)" />
+          <div class="field">
+            <label>PDF 密碼（銀行加密 PDF 通常為身分證字號首字大寫；匯入 CSV 免填）</label>
+            <div class="btn-row">
+              <input type="password" id="pdfPwdInput" placeholder="選填：輸入 PDF 密碼" autocomplete="off" style="flex:2.2" />
+              <button type="button" class="btn btn-gray" style="flex:0.7;min-height:40px;font-size:12px;" onclick="togglePdfPwdVis()" id="pdfPwdVisBtn">顯示</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>選擇帳單檔案（.pdf 或 .csv）</label>
+            <input type="file" id="csvFileInput" accept=".pdf,.csv,application/pdf,text/csv" onchange="handleBankStatementFile()" />
+          </div>
+          <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="handleBankStatementFile()">🔍 開始解析並抓漏比對</button>
           <div id="csvPreviewArea"></div>
         </div>
 
@@ -990,12 +1005,18 @@
         <input type="date" id="qaDate" />
       </div>
       <div id="qaInstallmentBar" style="display:none;margin-bottom:8px;">
-        <select id="qaInstallments" style="padding:8px 10px;font-size:13px;border-radius:10px;">
+        <select id="qaInstallments" onchange="onInstallmentSelectChange()" style="padding:8px 10px;font-size:13px;border-radius:10px;">
           <option value="1">💳 信用卡：一次付清</option>
           <option value="3">💳 信用卡分期：分 3 期（自動拆成 3 個月）</option>
           <option value="6">💳 信用卡分期：分 6 期（自動拆成 6 個月）</option>
           <option value="12">💳 信用卡分期：分 12 期（自動拆成 12 個月）</option>
+          <option value="24">💳 信用卡分期：分 24 期（自動拆成 24 個月）</option>
+          <option value="custom">⚙️ 自訂任意期數（含舊分期剩餘期數）</option>
         </select>
+        <div id="qaCustomInstRow" class="quick-meta-bar" style="display:none;margin-top:6px;margin-bottom:0;">
+          <input type="number" id="qaCustomInstCount" inputmode="numeric" min="2" max="48" placeholder="本次拆分期數 (例: 5)" />
+          <input type="number" id="qaCustomInstStart" inputmode="numeric" min="1" max="48" value="1" placeholder="起始期數 (舊分期如第8期填8)" />
+        </div>
       </div>
       <div id="qaAccTransfer" style="display:none;margin-bottom:8px;">
         <div class="quick-meta-bar">
@@ -1065,13 +1086,14 @@
       <p style="font-size:12px;color:var(--text-sec);margin:0 0 12px;line-height:1.5;">
         自動建立兩筆連動轉帳：<strong>① 中信簽帳 ➔ 台新簽帳</strong>、<strong>② 台新簽帳 ➔ 信用卡繳費</strong>，讓台新維持 $0 且信用卡待繳歸零。
       </p>
+      <div id="pcDueHint" class="sync-status-card" style="margin-bottom:10px;"></div>
       <div class="form-grid">
-        <div class="field"><label>本次繳卡費金額 *</label><input type="number" id="pcAmount" inputmode="decimal" placeholder="例如：8500" /></div>
+        <div class="field"><label>本期應繳卡費金額 *</label><input type="number" id="pcAmount" inputmode="decimal" placeholder="例如：8500" /></div>
         <div class="field"><label>跨行轉帳手續費</label><input type="number" id="pcFee" inputmode="numeric" value="0" /></div>
       </div>
       <div class="field"><label>出錢帳戶（中信簽帳）</label><select id="pcSourceAcc"></select></div>
       <div class="field"><label>中轉扣款帳戶（台新簽帳）</label><select id="pcMidAcc"></select></div>
-      <div class="field"><label>繳費目標信用卡</label><select id="pcCardAcc"></select></div>
+      <div class="field"><label>繳費目標信用卡</label><select id="pcCardAcc" onchange="updatePayCardHint()"></select></div>
       <div class="field"><label>繳款日期</label><input type="date" id="pcDate" /></div>
       <button class="btn btn-primary" onclick="executePayCardFlow()">確認執行繳卡費</button>
     </div>
@@ -1205,10 +1227,11 @@
         <div class="field"><label>每月繳款截止日</label><input type="number" id="accDueDay" inputmode="numeric" placeholder="例：2" /></div>
       </div>
       <div id="accReconcileBox" style="display:none;background:var(--bg-sub);padding:12px;border-radius:14px;margin-bottom:12px;">
-        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 餘額校對（帳面：<span id="accCurrentBalHint">$0</span>）</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 快速對齊網銀餘額（目前帳面：<span id="accCurrentBalHint">$0</span>）</div>
+        <input type="number" id="accActualBal" inputmode="decimal" placeholder="輸入目前網銀看到的可用金額" style="background:var(--bg-elev);margin-bottom:8px;" />
         <div class="btn-row">
-          <input type="number" id="accActualBal" inputmode="decimal" placeholder="輸入網銀目前餘額" style="flex:1.6;background:var(--bg-elev)" />
-          <button type="button" class="btn btn-soft" style="flex:1" onclick="reconcileAccount()">補差額校對</button>
+          <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12px;" onclick="alignAccountInitialBalance()">🎯 改初始餘額對齊（不影響報表）</button>
+          <button type="button" class="btn btn-gray" style="min-height:38px;font-size:12px;" onclick="reconcileAccount()">📝 補差額明細</button>
         </div>
       </div>
       <div class="btn-row">
@@ -2109,6 +2132,17 @@
       return Math.round((next - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     }
 
+    function calcCreditCardBreakdown(accId) {
+      const totalBal = calcAccountBalance(accId);
+      const totalUsed = Math.max(0, -totalBal);
+      const today = todayStr();
+      const futureUnbilled = transactions
+        .filter(t => t.type === 'expense' && t.accountId === accId && (t.date || '') > today)
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const currentDue = Math.max(0, -(totalBal + futureUnbilled));
+      return { totalBal, totalUsed, currentDue, futureUnbilled };
+    }
+
     function renderAccounts() {
       let bankTotal = 0, cashTotal = 0, debtTotal = 0;
       const computed = accounts.map(a => {
@@ -2149,19 +2183,27 @@
         const cards = list.map(a => {
           let meta = GROUP_META[g].label;
           let extraHtml = '';
+          let balMainText = fmtMoney(a.bal);
+          let balSubHtml = '';
           if (g === 'credit') {
-            const used = Math.max(0, -a.bal);
+            const cc = calcCreditCardBreakdown(a.id);
             const limit = Number(a.creditLimit || 50000);
-            const usedPct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+            const usedPct = Math.min(100, Math.round((cc.totalUsed / Math.max(1, limit)) * 100));
             const remBill = daysUntilBillingDay(Number(a.billingDay || 0));
-            meta = `已刷 ${fmtMoney(used)} / 額度 ${fmtMoney(limit)} (${usedPct}%)`;
+            meta = cc.futureUnbilled > 0
+              ? `本期應繳 ${fmtMoney(cc.currentDue)} · 未到期分期 ${fmtMoney(cc.futureUnbilled)} · 額度 ${usedPct}%`
+              : `已刷 ${fmtMoney(cc.totalUsed)} / 額度 ${fmtMoney(limit)} (${usedPct}%)`;
+            balMainText = cc.currentDue > 0 ? fmtMoney(-cc.currentDue) : fmtMoney(0);
+            if (cc.futureUnbilled > 0) {
+              balSubHtml = `<div style="font-size:10px;color:var(--amber);font-weight:700;margin-top:2px;">未到期分期 ${fmtMoney(cc.futureUnbilled)}</div>`;
+            }
             extraHtml += `
               <div class="credit-meter"><div class="credit-meter-fill" style="width:${usedPct}%"></div></div>
               <div class="acc-extra-bar" onclick="event.stopPropagation()">
                 <span style="color:var(--text-sec)">
                   ${a.billingDay ? `📅 每月 ${a.billingDay} 日結帳（剩 ${remBill} 天）` : '點擊可設定結帳日與繳款日'}
                 </span>
-                ${used > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">立即繳卡費</button>` : `<span class="badge green">已繳清</span>`}
+                ${cc.currentDue > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">繳本期 ${fmtMoney(cc.currentDue)}</button>` : (cc.futureUnbilled > 0 ? `<span class="badge amber">本期已清 · 尚有分期</span>` : `<span class="badge green">已繳清</span>`)}
               </div>`;
           }
           const rep = bankReportedBal[a.id];
@@ -2184,7 +2226,7 @@
                   <div class="acc-name">${escapeHtml(a.name)}</div>
                   <div class="acc-meta">${meta}</div>
                 </div>
-                <div class="acc-bal" style="color:${a.bal < 0 ? 'var(--expense)' : 'var(--text)'}">${fmtMoney(a.bal)}</div>
+                <div class="acc-bal" style="color:${a.bal < 0 ? 'var(--expense)' : 'var(--text)'}">${balMainText}${balSubHtml}</div>
               </div>
               ${extraHtml}
             </div>`;
@@ -2209,6 +2251,18 @@
     }
 
     // 1-Tap Pay Card Modal
+    function updatePayCardHint() {
+      const cardId = document.getElementById('pcCardAcc').value;
+      const cc = calcCreditCardBreakdown(cardId);
+      const hintEl = document.getElementById('pcDueHint');
+      const suggested = cc.currentDue > 0 ? Math.round(cc.currentDue) : (cc.totalUsed > 0 ? Math.round(cc.totalUsed) : '');
+      document.getElementById('pcAmount').value = suggested;
+      if (cc.futureUnbilled > 0) {
+        hintEl.innerHTML = `💡 試算結果：本期已入帳應繳 <strong style="color:var(--expense)">${fmtMoneyRaw(cc.currentDue)}</strong><br>另有未來未到期分期 <strong style="color:var(--amber)">${fmtMoneyRaw(cc.futureUnbilled)}</strong>（總占用額度 ${fmtMoneyRaw(cc.totalUsed)}），已自動帶入本期應繳金額，避免誤繳未到期分期。`;
+      } else {
+        hintEl.innerHTML = `💡 目前待繳金額：<strong style="color:var(--expense)">${fmtMoneyRaw(cc.currentDue)}</strong>（無未到期分期）`;
+      }
+    }
     function openPayCardModal() {
       const opts = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
       document.getElementById('pcSourceAcc').innerHTML = opts;
@@ -2219,11 +2273,8 @@
       const card = accounts.find(a => a.group === 'credit') || accounts[accounts.length - 1];
       if (ctbc) document.getElementById('pcSourceAcc').value = ctbc.id;
       if (taishin) document.getElementById('pcMidAcc').value = taishin.id;
-      if (card) {
-        document.getElementById('pcCardAcc').value = card.id;
-        const owed = Math.max(0, -calcAccountBalance(card.id));
-        document.getElementById('pcAmount').value = owed > 0 ? Math.round(owed) : '';
-      }
+      if (card) document.getElementById('pcCardAcc').value = card.id;
+      updatePayCardHint();
       document.getElementById('pcFee').value = '0';
       document.getElementById('pcDate').value = todayStr();
       document.getElementById('payCardModal').classList.add('open');
@@ -2503,6 +2554,18 @@
       }
       saveAllData(true); closeAccountModal(); renderAll(); showToast(id ? '已更新帳戶' : '已新增帳戶');
     }
+    function alignAccountInitialBalance() {
+      const id = document.getElementById('accEditId').value;
+      const actual = parseFloat(document.getElementById('accActualBal').value);
+      if (!id || isNaN(actual)) { showToast('請輸入目前網銀可用金額'); return; }
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      const currentBal = calcAccountBalance(id);
+      const txDelta = currentBal - Number(acc.initialBalance || 0);
+      acc.initialBalance = Math.round((actual - txDelta) * 100) / 100;
+      saveAllData(true); closeAccountModal(); renderAll();
+      showToast(`🎯 已直接對齊「${acc.name}」為 ${fmtMoneyRaw(actual)}（不影響本月收支）`);
+    }
     function reconcileAccount() {
       const id = document.getElementById('accEditId').value, actual = parseFloat(document.getElementById('accActualBal').value);
       if (!id || isNaN(actual)) { showToast('請輸入網銀實際餘額'); return; }
@@ -2677,12 +2740,21 @@
     }
 
     // ==================== QUICK-ADD MODAL (WITH TAGS & INSTALLMENTS) ====================
+    function onInstallmentSelectChange() {
+      const isCustom = document.getElementById('qaInstallments').value === 'custom';
+      document.getElementById('qaCustomInstRow').style.display = isCustom ? 'grid' : 'none';
+    }
     function updateInstallmentVisibility() {
       const editId = document.getElementById('qaEditId').value;
       const acc = getAccountById(document.getElementById('qaAccount').value);
       const show = (!editId && qaType === 'expense' && acc && acc.group === 'credit');
       document.getElementById('qaInstallmentBar').style.display = show ? 'block' : 'none';
-      if (!show) document.getElementById('qaInstallments').value = '1';
+      if (!show) {
+        document.getElementById('qaInstallments').value = '1';
+        document.getElementById('qaCustomInstRow').style.display = 'none';
+      } else {
+        onInstallmentSelectChange();
+      }
     }
 
     function openQuickAdd(editId = '', forceType = '') {
@@ -2803,22 +2875,34 @@
       if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
       const titleInput = document.getElementById('qaTitle').value.trim();
       const date = (qaType === 'transfer' ? document.getElementById('qaDateTrf').value : document.getElementById('qaDate').value) || todayStr();
-      const installments = (!id && qaType === 'expense') ? (parseInt(document.getElementById('qaInstallments').value, 10) || 1) : 1;
+      let installments = 1, startTerm = 1;
+      if (!id && qaType === 'expense') {
+        const rawSel = document.getElementById('qaInstallments').value;
+        if (rawSel === 'custom') {
+          installments = Math.min(48, Math.max(2, parseInt(document.getElementById('qaCustomInstCount').value, 10) || 0));
+          startTerm = Math.max(1, parseInt(document.getElementById('qaCustomInstStart').value, 10) || 1);
+          if (!(installments >= 2)) { showToast('自訂分期請輸入 2 ~ 48 期'); return; }
+        } else {
+          installments = parseInt(rawSel, 10) || 1;
+        }
+      }
 
       if (installments > 1) {
         const accId = document.getElementById('qaAccount').value;
         const perTerm = Math.round(amount / installments);
         const baseTitle = titleInput || qaSubcat || qaCategory;
+        const totalLabelTerms = startTerm + installments - 1;
         const baseId = Date.now();
         for (let k = 0; k < installments; k++) {
           const termAmt = (k === installments - 1) ? (amount - perTerm * (installments - 1)) : perTerm;
+          const curTermNo = startTerm + k;
           const tx = {
             id: `inst_${baseId}_${k + 1}`, type: 'expense', amount: Math.max(1, termAmt),
             category: qaCategory, subcat: qaSubcat,
-            title: `${baseTitle} (${k + 1}/${installments}期)`,
+            title: `${baseTitle} (${curTermNo}/${totalLabelTerms}期)`,
             accountId: accId, date: addMonthsToDateStr(date, k), status: 'confirmed',
             tags: Array.from(new Set([...qaSelectedTags, '分期'])),
-            note: `總額 $${amount} 分 ${installments} 期`,
+            note: `分期總計 $${amount}（共 ${installments} 期入帳）`,
             expiryDate: k === 0 ? document.getElementById('qaExpiry').value : '',
             expectedDays: k === 0 ? (parseInt(document.getElementById('qaDays').value, 10) || 0) : 0,
             photo: k === 0 ? modalPhotoDataUrl : '', updatedAt: baseId + k
@@ -2827,7 +2911,7 @@
         }
         settings.lastAccountId = accId;
         saveAllData(true); closeQuickAdd(); renderAll();
-        showToast(`💳 已自動拆成 ${installments} 期入帳！`);
+        showToast(`💳 已拆成 ${installments} 期（第 ${startTerm}~${totalLabelTerms} 期）！`);
         return;
       }
 
@@ -2929,76 +3013,273 @@
     function normalizeDateString(raw) {
       const s = String(raw || '').trim().replace(/\//g, '-');
       const m = s.match(/(\d{3,4})-(\d{1,2})-(\d{1,2})/);
-      if (!m) return todayStr();
-      let y = parseInt(m[1], 10); if (y < 200) y += 1911;
-      return `${y}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      if (m) {
+        let y = parseInt(m[1], 10); if (y < 200) y += 1911;
+        return `${y}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      }
+      const d8 = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (d8) return `${d8[1]}-${d8[2]}-${d8[3]}`;
+      const d7 = s.match(/^(\d{3})(\d{2})(\d{2})$/);
+      if (d7) return `${parseInt(d7[1], 10) + 1911}-${d7[2]}-${d7[3]}`;
+      return todayStr();
     }
     function isDateWithinDays(d1, d2, maxD = 1) {
       const a = parseLocalDate(d1), b = parseLocalDate(d2);
       return a && b && Math.abs(Math.round((a - b) / 86400000)) <= maxD;
     }
-    function previewBankCsvDiff(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const lines = e.target.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (lines.length < 2) { showToast('CSV 內容過少'); return; }
-        const headers = parseCsvLine(lines[0]);
-        const idxDate = headers.findIndex(h => /日|date/i.test(h));
-        const idxTitle = headers.findIndex(h => /摘要|說明|備註|品項|商家|desc|memo|title/i.test(h));
-        const idxExp = headers.findIndex(h => /支出|提款|扣款|消費|金額|amount|debit/i.test(h));
-        const idxInc = headers.findIndex(h => /收入|存入|轉入|credit/i.test(h));
-        pendingCsvDiff = []; let matchedCount = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCsvLine(lines[i]);
-          const date = normalizeDateString(cols[idxDate >= 0 ? idxDate : 0]);
-          const title = (cols[idxTitle >= 0 ? idxTitle : 1] || '網銀明細').replace(/^"|"$/g, '');
-          const rawExp = parseFloat((cols[idxExp >= 0 ? idxExp : 2] || '').replace(/[,$元\s]/g, '')) || 0;
-          const rawInc = idxInc >= 0 ? (parseFloat((cols[idxInc] || '').replace(/[,$元\s]/g, '')) || 0) : 0;
-          let type = 'expense', amount = 0;
-          if (rawInc > 0 && rawExp === 0) { type = 'income'; amount = rawInc; }
-          else if (rawExp !== 0) { type = 'expense'; amount = Math.abs(rawExp); }
-          if (!(amount > 0)) continue;
-          const matched = transactions.some(t => Math.round(Number(t.amount)) === Math.round(amount) && isDateWithinDays(t.date, date, 1) && (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === type));
-          if (matched) matchedCount++;
-          else pendingCsvDiff.push({ idx: pendingCsvDiff.length, date, title, type, amount, checked: true });
-        }
-        const box = document.getElementById('csvPreviewArea');
-        if (!pendingCsvDiff.length) {
-          box.innerHTML = `<div class="sync-status-card" style="color:var(--income)">🎉 比對了 ${matchedCount} 筆網銀明細，完全沒有漏記！</div>`; return;
-        }
-        const rows = pendingCsvDiff.map((r, i) => `
-          <label class="diff-row">
-            <input type="checkbox" checked onchange="pendingCsvDiff[${i}].checked=this.checked" style="width:auto;margin:0;accent-color:var(--accent);" />
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
-              <div style="font-size:11px;color:var(--text-sec)">${r.date} · <span class="badge red">帳本漏記</span></div>
-            </div>
-            <strong style="color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoney(r.amount)}</strong>
-          </label>`).join('');
-        box.innerHTML = `<div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">⚠️ 抓出 ${pendingCsvDiff.length} 筆漏記（${matchedCount} 筆已記過略過）</div><div style="max-height:250px;overflow-y:auto;">${rows}</div></div><button class="btn btn-green" onclick="confirmCsvDiffImport()">補齊勾選的漏記明細</button>`;
-      };
-      reader.readAsText(file, 'utf-8');
+    function togglePdfPwdVis() {
+      const inp = document.getElementById('pdfPwdInput');
+      const btn = document.getElementById('pdfPwdVisBtn');
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '隱藏'; }
+      else { inp.type = 'password'; btn.textContent = '顯示'; }
     }
+
+    async function handleBankStatementFile() {
+      const fileInput = document.getElementById('csvFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { showToast('請先選擇 .pdf 或 .csv 帳單檔案'); return; }
+      const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
+      const box = document.getElementById('csvPreviewArea');
+      box.innerHTML = '<div class="sync-status-card">⏳ 正在本機解析帳單內容...</div>';
+
+      try {
+        const buf = await file.arrayBuffer();
+        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+        if (isPdf) {
+          const pwd = document.getElementById('pdfPwdInput').value.trim();
+          const { rows, rawPreview } = await parseBankPdfBuffer(buf, pwd);
+          renderStatementDiffResults(rows, accId, 'PDF 加密帳單', rawPreview);
+        } else {
+          const { rows, rawPreview } = parseBankCsvBuffer(buf);
+          renderStatementDiffResults(rows, accId, '網銀 CSV', rawPreview);
+        }
+      } catch (err) {
+        if (err && (err.name === 'PasswordException' || /password/i.test(String(err.message)))) {
+          box.innerHTML = `<div class="sync-status-card" style="color:var(--amber)">🔐 此 PDF 已加密（或密碼錯誤）。請在上方「PDF 密碼」輸入正確密碼（通常為身分證字號首字大寫），再點擊「🔍 開始解析並抓漏比對」。</div>`;
+          document.getElementById('pdfPwdInput').focus();
+          showToast('請輸入 PDF 密碼後重試');
+        } else {
+          box.innerHTML = `<div class="sync-status-card" style="color:var(--expense)">⚠️ 解析失敗：${escapeHtml(err.message || err)}</div>`;
+        }
+      }
+    }
+
+    function decodeBankCsvText(buf) {
+      let txt = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+      const hasReplacement = txt.includes('\uFFFD');
+      const hasZh = /[\u4e00-\u9fff]/.test(txt);
+      if (hasReplacement || !hasZh) {
+        try {
+          const big5Txt = new TextDecoder('big5').decode(buf);
+          if (/[\u4e00-\u9fff]/.test(big5Txt)) return big5Txt;
+        } catch {}
+      }
+      return txt.replace(/^\uFEFF/, '');
+    }
+
+    function parseBankCsvBuffer(buf) {
+      const text = decodeBankCsvText(buf);
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) throw new Error('CSV 內容過少');
+
+      // Auto-locate true header row within first 30 lines (skips CTBC / Taishin account info headers)
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(30, lines.length); i++) {
+        const cols = parseCsvLine(lines[i]);
+        const joined = cols.join(' ');
+        if (/日|date/i.test(joined) && /金額|支出|提款|扣款|存入|消費|轉出|轉入|amount|debit|credit/i.test(joined)) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      const headers = parseCsvLine(lines[headerIdx]);
+      const idxDate  = headers.findIndex(h => /交易日|帳務日|入帳日|消費日|日期|date/i.test(h));
+      const idxTitle = headers.findIndex(h => /摘要|說明|備註|交易內容|品項|特約商店|商家|desc|memo|title/i.test(h));
+      const idxExp   = headers.findIndex(h => /支出|提款|扣款|轉出|借方|消費金額|金額|amount|debit/i.test(h) && !/餘額|balance/i.test(h));
+      const idxInc   = headers.findIndex(h => /收入|存入|轉入|貸方|credit/i.test(h) && !/餘額|balance/i.test(h));
+
+      const rows = [];
+      for (let i = headerIdx + 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        if (cols.length < 2) continue;
+        const rawDate = cols[idxDate >= 0 ? idxDate : 0] || '';
+        if (!/\d{2,4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{7,8}/.test(rawDate)) continue;
+        const date = normalizeDateString(rawDate);
+        const title = (cols[idxTitle >= 0 ? idxTitle : 1] || '網銀明細').replace(/^"|"$/g, '').trim();
+        if (/合計|總計|上期結餘|本期結餘/.test(title)) continue;
+
+        const cleanNum = s => parseFloat(String(s || '').replace(/[,$元\sNTWD]/gi, '')) || 0;
+        const rawExp = cleanNum(cols[idxExp >= 0 ? idxExp : 2]);
+        const rawInc = idxInc >= 0 ? cleanNum(cols[idxInc]) : 0;
+
+        let type = 'expense', amount = 0;
+        if (rawInc > 0 && rawExp === 0) { type = 'income'; amount = rawInc; }
+        else if (rawExp < 0 && idxInc < 0) { type = 'expense'; amount = Math.abs(rawExp); }
+        else if (rawExp > 0) {
+          type = (/存入|轉入|利息|回饋|退款|薪資/.test(title) && idxInc < 0) ? 'income' : 'expense';
+          amount = rawExp;
+        }
+        if (amount > 0) rows.push({ date, title, type, amount });
+      }
+      return { rows, rawPreview: lines.slice(0, 18).join('\n') };
+    }
+
+    async function parseBankPdfBuffer(buf, password) {
+      if (typeof pdfjsLib === 'undefined') {
+        throw new Error('離線中無法載入 PDF 解密模組，請連線後再試');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf), password: password || undefined });
+      const pdf = await loadingTask.promise;
+
+      const allLines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        // Group text spans into horizontal lines by Y coordinate (tolerance 3.5px)
+        const lineBuckets = [];
+        content.items.forEach(item => {
+          const str = (item.str || '').trim();
+          if (!str) return;
+          const x = item.transform[4];
+          const y = item.transform[5];
+          let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 3.5);
+          if (!bucket) { bucket = { y, items: [] }; lineBuckets.push(bucket); }
+          bucket.items.push({ x, str });
+        });
+        lineBuckets.sort((a, b) => b.y - a.y);
+        lineBuckets.forEach(b => {
+          b.items.sort((a, c) => a.x - c.x);
+          allLines.push(b.items.map(it => it.str).join(' '));
+        });
+      }
+
+      const rows = [];
+      const curYear = new Date().getFullYear();
+      const skipRe = /本期應繳|最低應繳|信用額度|可用餘額|上期結餘|本期結餘|前期餘額|總計|小計|合計|頁次|結帳日|繳款截止|循環信用|帳單年月/;
+
+      allLines.forEach(line => {
+        if (skipRe.test(line)) return;
+        // Match YYYY/MM/DD, YYY/MM/DD (ROC), YYYY-MM-DD, or MM/DD at start or near start
+        const dm = line.match(/(?:^|\s)(\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{2}\/\d{2})(?:\s|$)/);
+        if (!dm) return;
+
+        let rawDate = dm[1];
+        if (/^\d{2}\/\d{2}$/.test(rawDate)) rawDate = `${curYear}/${rawDate}`;
+        const date = normalizeDateString(rawDate);
+
+        // Extract money-like numbers (avoiding dates & long card/account numbers >= 9 digits)
+        const rest = line.slice(line.indexOf(dm[1]) + dm[1].length).trim();
+        const withoutSecondDate = rest.replace(/^\d{3,4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+|^\d{2}\/\d{2}\s+/, '');
+        const numMatches = [...withoutSecondDate.matchAll(/(?:^|\s)(-?(?:NT\$|\$)?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|-?\d{2,7})(?=\s|$)/g)];
+        if (!numMatches.length) return;
+
+        const parsedNums = numMatches
+          .map(m => ({ raw: m[1], val: parseFloat(m[1].replace(/[,NT$]/gi, '')), idx: m.index }))
+          .filter(x => !isNaN(x.val) && Math.abs(x.val) > 0 && Math.abs(x.val) < 10000000);
+        if (!parsedNums.length) return;
+
+        // If deposit statement has [Transaction Amount, Running Balance], pick the second-to-last (transaction amount);
+        // otherwise pick the last number on the line.
+        const chosen = parsedNums.length >= 2 ? parsedNums[parsedNums.length - 2] : parsedNums[parsedNums.length - 1];
+        let title = withoutSecondDate.slice(0, parsedNums[0].idx).replace(/\s+/g, ' ').trim();
+        if (!title || title.length < 2) title = '網銀 PDF 明細';
+        title = title.replace(/^TWD\s*/i, '').slice(0, 42);
+
+        const isIncomeHint = /存入|轉入|薪資|利息|現金回饋|退款|入帳|股利|配息|退刷/.test(title) || (chosen.val < 0 && !/扣款|手續費/.test(title));
+        rows.push({
+          date,
+          title,
+          type: isIncomeHint ? 'income' : 'expense',
+          amount: Math.abs(chosen.val)
+        });
+      });
+
+      return { rows, rawPreview: allLines.slice(0, 28).join('\n') };
+    }
+
+    function renderStatementDiffResults(rows, accId, sourceLabel, rawPreview) {
+      const box = document.getElementById('csvPreviewArea');
+      if (!rows.length) {
+        box.innerHTML = `
+          <div class="sync-status-card" style="color:var(--amber)">
+            ⚠️ 未從「${escapeHtml(sourceLabel)}」中辨識出標準交易列。請展開下方原始文字確認格式：
+          </div>
+          <details style="font-size:11px;color:var(--text-sec);">
+            <summary style="cursor:pointer;margin-bottom:6px;">檢視本機解析出的前幾行原始文字</summary>
+            <div class="code-box">${escapeHtml((rawPreview || '（空白）').slice(0, 1200))}</div>
+          </details>`;
+        return;
+      }
+
+      pendingCsvDiff = [];
+      let matchedCount = 0;
+      rows.forEach(r => {
+        const matched = transactions.some(t =>
+          Math.round(Number(t.amount)) === Math.round(r.amount) &&
+          isDateWithinDays(t.date, r.date, 1) &&
+          (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === r.type)
+        );
+        if (matched) matchedCount++;
+        else pendingCsvDiff.push({ idx: pendingCsvDiff.length, ...r, checked: true });
+      });
+
+      if (!pendingCsvDiff.length) {
+        box.innerHTML = `<div class="sync-status-card" style="color:var(--income)">🎉 太棒了！從 ${escapeHtml(sourceLabel)} 比對了 ${matchedCount} 筆明細，你的帳本<strong>完全沒有漏記</strong>！</div>`;
+        return;
+      }
+      renderDiffRowsBox(matchedCount, sourceLabel);
+    }
+
+    function renderDiffRowsBox(matchedCount, sourceLabel) {
+      const box = document.getElementById('csvPreviewArea');
+      const rowsHtml = pendingCsvDiff.map((r, i) => `
+        <div class="diff-row">
+          <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="pendingCsvDiff[${i}].checked=this.checked" style="width:auto;margin:0;accent-color:var(--accent);" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
+            <div style="font-size:11px;color:var(--text-sec)">${r.date} · <span class="badge red">漏記</span></div>
+          </div>
+          <button type="button" class="mini-btn ${r.type === 'income' ? 'ok' : 'del'}" onclick="toggleCsvDiffType(${i}, ${matchedCount}, '${escapeHtml(sourceLabel)}')">${r.type === 'income' ? '收' : '支'}</button>
+          <strong style="min-width:64px;text-align:right;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoneyRaw(r.amount)}</strong>
+        </div>`).join('');
+
+      box.innerHTML = `
+        <div style="background:var(--bg-sub);padding:11px;border-radius:14px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;">
+            ⚠️ 從 ${escapeHtml(sourceLabel)} 抓出 <span style="color:var(--expense)">${pendingCsvDiff.length} 筆漏記</span>（另有 ${matchedCount} 筆已記過略過；點「支/收」可切換方向）
+          </div>
+          <div style="max-height:280px;overflow-y:auto;">${rowsHtml}</div>
+        </div>
+        <button class="btn btn-green" onclick="confirmCsvDiffImport()">一鍵補齊勾選的漏記明細</button>`;
+    }
+
+    function toggleCsvDiffType(idx, matchedCount, sourceLabel) {
+      if (!pendingCsvDiff[idx]) return;
+      pendingCsvDiff[idx].type = pendingCsvDiff[idx].type === 'income' ? 'expense' : 'income';
+      renderDiffRowsBox(matchedCount, sourceLabel);
+    }
+
     async function confirmCsvDiffImport() {
       const accId = document.getElementById('csvTargetAccount').value || accounts[0].id;
-      const toAdd = pendingCsvDiff.filter(x => x.checked); if (!toAdd.length) return;
+      const toAdd = pendingCsvDiff.filter(x => x.checked); if (!toAdd.length) { showToast('未勾選任何項目'); return; }
       for (const r of toAdd) {
-        const isFee = /手續費|跨行/.test(r.title), isInt = /利息|回饋/.test(r.title);
+        const isFee = /手續費|跨行/.test(r.title), isInt = /利息|回饋|股利|配息/.test(r.title);
         const tx = {
           id: 'diff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           type: r.type, amount: r.amount,
           category: r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : '其他',
           subcat: isFee ? '手續費' : (isInt ? '活存利息' : ''),
           title: r.title, accountId: accId, date: r.date, status: 'confirmed', source: 'csv_diff',
-          note: 'CSV 抓漏補齊', photo: '', updatedAt: Date.now()
+          note: '帳單抓漏補齊', photo: '', updatedAt: Date.now()
         };
         transactions.unshift(tx); await syncTxUpsertToCloud(tx);
       }
       pendingCsvDiff = []; document.getElementById('csvPreviewArea').innerHTML = ''; document.getElementById('csvFileInput').value = '';
-      saveLocalOnly(); renderAll(); showToast(`✅ 已補齊 ${toAdd.length} 筆漏記！`);
+      saveLocalOnly(); renderAll(); showToast(`✅ 已補齊 ${toAdd.length} 筆漏記明細！`);
     }
+
     function parseTaiwanInvoice() {
       const raw = document.getElementById('invoiceQrInput').value.trim();
       if (raw.length < 37) { showToast('發票 QR 至少需 37 碼'); return; }
