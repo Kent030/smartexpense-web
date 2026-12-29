@@ -1437,7 +1437,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v18</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1466,7 +1466,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v18 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1764,11 +1764,11 @@
           </div>
         </div>
 
-        <!-- Panel 0C: Loan Amortization Calculator & Tracker (NEW in v18) -->
+        <!-- Panel 0C: Loan Amortization Calculator & Tracker (v19 with Transfer & Consultation Fees) -->
         <div class="more-panel" id="more-panel-loans" style="display:none;">
           <div class="hero-card asset" style="margin-bottom:12px;">
             <div class="hero-top">
-              <span class="hero-label">貸款分期本息追蹤</span>
+              <span class="hero-label">貸款分期本息與費用追蹤</span>
               <span class="badge amber" id="loansCountBadge">0 筆進行中</span>
             </div>
             <div class="hero-stats three" style="margin-top:4px;">
@@ -1777,18 +1777,22 @@
                 <div class="hero-stat-val" id="loansTotalRemainVal" style="color:#FDA4AF">$0</div>
               </div>
               <div>
-                <div class="hero-stat-label">每月總還款</div>
+                <div class="hero-stat-label">每月實付總額</div>
                 <div class="hero-stat-val" id="loansMonthlySumVal">$0</div>
               </div>
               <div>
-                <div class="hero-stat-label">預估總利息</div>
+                <div class="hero-stat-label">總利息＋費用</div>
                 <div class="hero-stat-val" id="loansTotalInterestVal" style="color:#FBBF24">$0</div>
               </div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">＋ 新增貸款 / 分期試算</h2></div>
+          <div class="card" id="loanFormCard">
+            <div class="card-header">
+              <h2 class="card-title" id="loanFormTitle">＋ 新增貸款 / 分期試算</h2>
+              <button type="button" class="mini-btn del" id="loanCancelEditBtn" style="display:none;" onclick="resetLoanForm()">取消編輯</button>
+            </div>
+            <input type="hidden" id="loanEditId" />
             <div class="form-grid">
               <div class="field"><label>貸款名稱 *</label><input type="text" id="loanNameInput" placeholder="例：機車分期、學貸" /></div>
               <div class="field"><label>貸款本金 (TWD) *</label><input type="number" id="loanPrincipalInput" inputmode="numeric" placeholder="80000" oninput="previewLoanCalc()" /></div>
@@ -1798,15 +1802,27 @@
               <div class="field"><label>總期數（月）*</label><input type="number" id="loanMonthsInput" inputmode="numeric" placeholder="24" oninput="previewLoanCalc()" /></div>
             </div>
             <div class="form-grid">
+              <div class="field"><label>諮詢費 / 開辦費（一次性）</label><input type="number" id="loanUpfrontFeeInput" inputmode="numeric" placeholder="例：3000（無填 0）" oninput="previewLoanCalc()" /></div>
+              <div class="field"><label>每期轉帳 / 代收手續費</label><input type="number" id="loanPerTermFeeInput" inputmode="numeric" placeholder="例：15（無填 0）" oninput="previewLoanCalc()" /></div>
+            </div>
+            <div class="form-grid">
               <div class="field"><label>目前已繳期數</label><input type="number" id="loanPaidInput" inputmode="numeric" value="0" oninput="previewLoanCalc()" /></div>
               <div class="field"><label>每月扣款帳戶</label><select id="loanAccountSelect"></select></div>
             </div>
-            <label class="mig-chk-row" style="margin-bottom:8px;">
+            <label class="mig-chk-row">
               <input type="checkbox" id="loanIncludeNetWorth" checked />
               <span>將剩餘本金計入「資產/ETF」總負債計算</span>
             </label>
-            <div id="loanPreviewBox" class="sync-status-card" style="display:none;margin-bottom:9px;font-size:12px;"></div>
-            <button type="button" class="btn btn-primary" onclick="addLoanItem()">新增並追蹤此貸款</button>
+            <label class="mig-chk-row">
+              <input type="checkbox" id="loanSplitTermFeeTx" checked />
+              <span>繳款時將「每期轉帳／手續費」拆成獨立手續費明細</span>
+            </label>
+            <label class="mig-chk-row" id="loanRecordUpfrontWrap" style="margin-bottom:8px;">
+              <input type="checkbox" id="loanRecordUpfrontNow" />
+              <span>新增時同步將「諮詢／開辦費」記為今日支出</span>
+            </label>
+            <div id="loanPreviewBox" class="sync-status-card" style="display:none;margin-bottom:9px;font-size:11.5px;line-height:1.6;"></div>
+            <button type="button" class="btn btn-primary" id="loanSubmitBtn" onclick="addLoanItem()">新增並追蹤此貸款</button>
           </div>
 
           <div class="card">
@@ -1820,10 +1836,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v18</span>
+              <span class="badge blue" id="appVersionBadge">v19</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v18</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2320,6 +2336,14 @@
           <div id="qaCustomInstRow" class="quick-meta-bar" style="display:none;margin-top:7px;margin-bottom:0;">
             <input type="number" id="qaCustomInstCount" inputmode="numeric" min="2" max="48" placeholder="拆分期數 (例: 5)" oninput="updateCalcDisplay()" />
             <input type="number" id="qaCustomInstStart" inputmode="numeric" min="1" max="48" value="1" placeholder="起始期數 (例: 8)" oninput="updateCalcDisplay()" />
+          </div>
+          <div id="qaInstFeeRow" class="quick-meta-bar" style="display:none;margin-top:7px;margin-bottom:0;">
+            <input type="number" id="qaInstFeeAmount" inputmode="numeric" min="0" placeholder="轉帳/諮詢手續費 (選填)" oninput="updateCalcDisplay()" />
+            <select id="qaInstFeeMode" onchange="updateCalcDisplay()">
+              <option value="first">一次性併入第1期</option>
+              <option value="per_term">每期加收（元/期）</option>
+              <option value="split_all">總費用平分各期</option>
+            </select>
           </div>
         </div>
 
@@ -4995,8 +5019,17 @@
       if (hint) {
         const amt = evalMathExpr(kpExpr);
         let n = cur === 'custom' ? (parseInt(document.getElementById('qaCustomInstCount').value, 10) || 0) : (parseInt(cur, 10) || 1);
+        const feeVal = Math.max(0, Math.round(parseFloat(document.getElementById('qaInstFeeAmount')?.value) || 0));
+        const feeMode = document.getElementById('qaInstFeeMode')?.value || 'first';
         if (n > 1 && amt > 0) {
-          hint.textContent = `每期約 ${fmtMoneyRaw(Math.round(amt / n))} × ${n} 期`;
+          const basePer = Math.round(amt / n);
+          if (feeVal > 0) {
+            if (feeMode === 'per_term') hint.textContent = `每期約 ${fmtMoneyRaw(basePer + feeVal)}（含費$${feeVal}）`;
+            else if (feeMode === 'split_all') hint.textContent = `每期約 ${fmtMoneyRaw(Math.round((amt + feeVal) / n))}（含總費）`;
+            else hint.textContent = `首期 ${fmtMoneyRaw(basePer + feeVal)} · 後續 ${fmtMoneyRaw(basePer)}`;
+          } else {
+            hint.textContent = `每期約 ${fmtMoneyRaw(basePer)} × ${n} 期`;
+          }
         } else if (n > 1) {
           hint.textContent = `將自動拆成 ${n} 個月`;
         } else {
@@ -5006,8 +5039,16 @@
     }
 
     function onInstallmentSelectChange() {
-      const isCustom = document.getElementById('qaInstallments').value === 'custom';
+      const val = document.getElementById('qaInstallments').value;
+      const isCustom = val === 'custom';
+      const isInst = val !== '1';
       document.getElementById('qaCustomInstRow').style.display = isCustom ? 'grid' : 'none';
+      const feeRow = document.getElementById('qaInstFeeRow');
+      if (feeRow) feeRow.style.display = isInst ? 'grid' : 'none';
+      if (!isInst) {
+        const fInp = document.getElementById('qaInstFeeAmount');
+        if (fInp) fInp.value = '';
+      }
       renderQaInstallmentPills();
       updateCalcDisplay();
     }
@@ -5020,6 +5061,10 @@
       if (!show) {
         document.getElementById('qaInstallments').value = '1';
         document.getElementById('qaCustomInstRow').style.display = 'none';
+        const feeRow = document.getElementById('qaInstFeeRow');
+        if (feeRow) feeRow.style.display = 'none';
+        const fInp = document.getElementById('qaInstFeeAmount');
+        if (fInp) fInp.value = '';
       } else {
         onInstallmentSelectChange();
       }
@@ -5189,6 +5234,7 @@
         modalPhotoDataUrl = '';
       }
       document.getElementById('qaPhotoInput').value = '';
+      const qf = document.getElementById('qaInstFeeAmount'); if (qf) qf.value = '';
       const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
       document.getElementById('qaExtrasBox').style.display = hasExtras ? 'block' : 'none';
       setQaKeypadState(false);
@@ -5496,20 +5542,33 @@
 
       if (installments > 1) {
         const accId = document.getElementById('qaAccount').value;
-        const perTerm = Math.round(amount / installments);
+        const instFeeVal = Math.max(0, Math.round(parseFloat(document.getElementById('qaInstFeeAmount')?.value) || 0));
+        const instFeeMode = document.getElementById('qaInstFeeMode')?.value || 'first';
+        const totalFeeAll = instFeeVal > 0 ? (instFeeMode === 'per_term' ? instFeeVal * installments : instFeeVal) : 0;
+        const splitBaseTotal = (instFeeMode === 'split_all') ? (amount + instFeeVal) : amount;
+        const perTerm = Math.round(splitBaseTotal / installments);
         const baseTitle = titleInput || qaSubcat || qaCategory;
         const totalLabelTerms = startTerm + installments - 1;
         const baseId = Date.now();
         for (let k = 0; k < installments; k++) {
-          const termAmt = (k === installments - 1) ? (amount - perTerm * (installments - 1)) : perTerm;
+          let termAmt = (k === installments - 1) ? (splitBaseTotal - perTerm * (installments - 1)) : perTerm;
+          let extraFeeThisTerm = 0;
+          if (instFeeVal > 0) {
+            if (instFeeMode === 'first' && k === 0) extraFeeThisTerm = instFeeVal;
+            else if (instFeeMode === 'per_term') extraFeeThisTerm = instFeeVal;
+          }
+          termAmt += extraFeeThisTerm;
           const curTermNo = startTerm + k;
+          const feeNotePart = totalFeeAll > 0
+            ? (extraFeeThisTerm > 0 ? ` · 本期含手續/諮詢費 $${extraFeeThisTerm}` : ` · 總含手續/諮詢費 $${totalFeeAll}`)
+            : '';
           const tx = {
             id: `inst_${baseId}_${k + 1}`, type: 'expense', amount: Math.max(1, termAmt),
             category: qaCategory, subcat: qaSubcat,
             title: `${baseTitle} (${curTermNo}/${totalLabelTerms}期)`,
             accountId: accId, date: addMonthsToDateStr(date, k), status: 'confirmed',
             tags: Array.from(new Set([...qaSelectedTags, '分期'])),
-            note: `分期總計 $${amount}（共 ${installments} 期入帳）`,
+            note: `分期本金 $${amount}${feeNotePart}（共 ${installments} 期）`,
             expiryDate: k === 0 ? document.getElementById('qaExpiry').value : '',
             expectedDays: k === 0 ? (parseInt(document.getElementById('qaDays').value, 10) || 0) : 0,
             photo: k === 0 ? modalPhotoDataUrl : '', updatedAt: baseId + k
@@ -5518,7 +5577,7 @@
         }
         settings.lastAccountId = accId;
         saveAllData(true); closeQuickAdd(); renderAll();
-        showToast(`💳 已拆成 ${installments} 期（第 ${startTerm}~${totalLabelTerms} 期）！`);
+        showToast(`💳 已拆成 ${installments} 期${totalFeeAll > 0 ? `（含手續/諮詢費 $${totalFeeAll}）` : ''}！`);
         return;
       }
 
@@ -7385,10 +7444,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v18', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v19', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v18_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v19_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -7773,31 +7832,53 @@
       }).join('');
     }
 
-    // ==================== v18 LOAN AMORTIZATION ENGINE ====================
+    // ==================== v19 LOAN AMORTIZATION & FEE ENGINE ====================
     function calcLoanMetrics(loan) {
       const P = Math.max(0, Number(loan.principal || 0));
       const n = Math.max(1, parseInt(loan.totalMonths || 1, 10));
       const k = Math.min(n, Math.max(0, parseInt(loan.paidMonths || 0, 10)));
       const annualRate = Math.max(0, Number(loan.annualRate || 0));
+      const upfrontFee = Math.max(0, Math.round(Number(loan.upfrontFee || 0)));
+      const perTermFee = Math.max(0, Math.round(Number(loan.perTermFee || 0)));
       const r = annualRate / 100 / 12;
 
-      let monthlyPayment = 0, remainingPrincipal = 0, totalInterest = 0;
+      let monthlyBase = 0, remainingPrincipal = 0, totalInterest = 0;
       if (r === 0) {
-        monthlyPayment = P / n;
+        monthlyBase = P / n;
         remainingPrincipal = Math.max(0, P * ((n - k) / n));
         totalInterest = 0;
       } else {
         const powN = Math.pow(1 + r, n);
         const powK = Math.pow(1 + r, k);
-        monthlyPayment = P * (r * powN) / (powN - 1);
+        monthlyBase = P * (r * powN) / (powN - 1);
         remainingPrincipal = k >= n ? 0 : Math.max(0, P * (powN - powK) / (powN - 1));
-        totalInterest = Math.max(0, monthlyPayment * n - P);
+        totalInterest = Math.max(0, monthlyBase * n - P);
       }
+
+      const monthlyBaseR = Math.round(monthlyBase);
+      const monthlyOutflow = monthlyBaseR + perTermFee;
+      const totalInterestR = Math.round(totalInterest);
+      const totalTermFees = perTermFee * n;
+      const totalFees = upfrontFee + totalTermFees;
+      const totalExtraCost = totalInterestR + totalFees;
+      const totalOutflow = Math.round(P) + totalExtraCost;
+      const remainingMonths = Math.max(0, n - k);
+      const remainingTermFees = perTermFee * remainingMonths;
+
       return {
-        monthlyPayment: Math.round(monthlyPayment),
+        monthlyBase: monthlyBaseR,
+        monthlyPayment: monthlyBaseR,
+        perTermFee,
+        upfrontFee,
+        monthlyOutflow,
         remainingPrincipal: Math.round(remainingPrincipal),
-        totalInterest: Math.round(totalInterest),
-        remainingMonths: Math.max(0, n - k),
+        totalInterest: totalInterestR,
+        totalTermFees,
+        totalFees,
+        totalExtraCost,
+        totalOutflow,
+        remainingMonths,
+        remainingTermFees,
         progressPct: Math.min(100, Math.round((k / n) * 100))
       };
     }
@@ -7807,36 +7888,131 @@
       const n = parseInt(document.getElementById('loanMonthsInput').value, 10) || 0;
       const rate = parseFloat(document.getElementById('loanRateInput').value) || 0;
       const paid = parseInt(document.getElementById('loanPaidInput').value, 10) || 0;
+      const upfrontFee = parseFloat(document.getElementById('loanUpfrontFeeInput').value) || 0;
+      const perTermFee = parseFloat(document.getElementById('loanPerTermFeeInput').value) || 0;
       const box = document.getElementById('loanPreviewBox');
       if (!box) return;
       if (!(P > 0) || !(n > 0)) { box.style.display = 'none'; return; }
-      const m = calcLoanMetrics({ principal: P, totalMonths: n, paidMonths: paid, annualRate: rate });
+      const m = calcLoanMetrics({ principal: P, totalMonths: n, paidMonths: paid, annualRate: rate, upfrontFee, perTermFee });
+      const perTermLine = m.perTermFee > 0
+        ? `每期本息 <strong>${fmtMoneyRaw(m.monthlyBase)}</strong> ＋ 轉帳/代收費 <strong>${fmtMoneyRaw(m.perTermFee)}</strong> ＝ <strong style="color:var(--expense)">每期實付 ${fmtMoneyRaw(m.monthlyOutflow)}</strong>`
+        : `每期實付 <strong>${fmtMoneyRaw(m.monthlyOutflow)}</strong>`;
+      const feeLine = m.totalFees > 0
+        ? `總利息 <strong>${fmtMoneyRaw(m.totalInterest)}</strong> ＋ 諮詢/手續費 <strong>${fmtMoneyRaw(m.totalFees)}</strong> ＝ 額外成本 <strong style="color:var(--amber)">${fmtMoneyRaw(m.totalExtraCost)}</strong>`
+        : `總利息 <strong>${fmtMoneyRaw(m.totalInterest)}</strong>`;
       box.style.display = 'block';
-      box.innerHTML = `💡 試算結果：每月應繳 <strong>${fmtMoneyRaw(m.monthlyPayment)}</strong> · 總利息 <strong>${fmtMoneyRaw(m.totalInterest)}</strong> · 剩餘本金 <strong>${fmtMoneyRaw(m.remainingPrincipal)}</strong>`;
+      box.innerHTML = `💡 ${perTermLine}<br>📊 ${feeLine}<br>🧾 全期實付總計 <strong>${fmtMoneyRaw(m.totalOutflow)}</strong> · 剩餘本金 <strong>${fmtMoneyRaw(m.remainingPrincipal)}</strong>`;
+    }
+
+    function resetLoanForm() {
+      document.getElementById('loanEditId').value = '';
+      document.getElementById('loanFormTitle').textContent = '＋ 新增貸款 / 分期試算';
+      document.getElementById('loanCancelEditBtn').style.display = 'none';
+      document.getElementById('loanSubmitBtn').textContent = '新增並追蹤此貸款';
+      document.getElementById('loanRecordUpfrontWrap').style.display = 'flex';
+      document.getElementById('loanNameInput').value = '';
+      document.getElementById('loanPrincipalInput').value = '';
+      document.getElementById('loanRateInput').value = '0';
+      document.getElementById('loanMonthsInput').value = '';
+      document.getElementById('loanUpfrontFeeInput').value = '';
+      document.getElementById('loanPerTermFeeInput').value = '';
+      document.getElementById('loanPaidInput').value = '0';
+      document.getElementById('loanIncludeNetWorth').checked = true;
+      document.getElementById('loanSplitTermFeeTx').checked = true;
+      document.getElementById('loanRecordUpfrontNow').checked = false;
+      document.getElementById('loanPreviewBox').style.display = 'none';
+    }
+
+    function editLoanItem(id) {
+      const l = loans.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('loanEditId').value = l.id;
+      document.getElementById('loanFormTitle').textContent = `✏️ 編輯「${l.name}」`;
+      document.getElementById('loanCancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('loanSubmitBtn').textContent = '儲存貸款變更';
+      document.getElementById('loanRecordUpfrontWrap').style.display = 'none';
+      document.getElementById('loanNameInput').value = l.name || '';
+      document.getElementById('loanPrincipalInput').value = l.principal || '';
+      document.getElementById('loanRateInput').value = l.annualRate ?? 0;
+      document.getElementById('loanMonthsInput').value = l.totalMonths || '';
+      document.getElementById('loanUpfrontFeeInput').value = l.upfrontFee || '';
+      document.getElementById('loanPerTermFeeInput').value = l.perTermFee || '';
+      document.getElementById('loanPaidInput').value = l.paidMonths ?? 0;
+      document.getElementById('loanAccountSelect').value = l.accountId || '';
+      document.getElementById('loanIncludeNetWorth').checked = l.includeInNetWorth !== false;
+      document.getElementById('loanSplitTermFeeTx').checked = l.splitTermFeeTx !== false;
+      previewLoanCalc();
+      const card = document.getElementById('loanFormCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function addLoanItem() {
+      const editId = document.getElementById('loanEditId').value;
       const name = (document.getElementById('loanNameInput').value || '').trim();
       const principal = parseFloat(document.getElementById('loanPrincipalInput').value);
       const annualRate = parseFloat(document.getElementById('loanRateInput').value) || 0;
       const totalMonths = parseInt(document.getElementById('loanMonthsInput').value, 10);
+      const upfrontFee = Math.max(0, Math.round(parseFloat(document.getElementById('loanUpfrontFeeInput').value) || 0));
+      const perTermFee = Math.max(0, Math.round(parseFloat(document.getElementById('loanPerTermFeeInput').value) || 0));
       const paidMonths = Math.max(0, parseInt(document.getElementById('loanPaidInput').value, 10) || 0);
       const accountId = document.getElementById('loanAccountSelect').value || '';
       const includeInNetWorth = document.getElementById('loanIncludeNetWorth').checked;
+      const splitTermFeeTx = document.getElementById('loanSplitTermFeeTx').checked;
+      const recordUpfrontNow = document.getElementById('loanRecordUpfrontNow').checked;
+
       if (!name || !(principal > 0) || !(totalMonths > 0)) {
         showToast('請輸入貸款名稱、本金與總期數');
         return;
       }
+
+      if (editId) {
+        const idx = loans.findIndex(x => x.id === editId);
+        if (idx >= 0) {
+          loans[idx] = {
+            ...loans[idx],
+            name, principal: Math.round(principal), annualRate, totalMonths,
+            upfrontFee, perTermFee,
+            paidMonths: Math.min(totalMonths, paidMonths),
+            accountId, includeInNetWorth, splitTermFeeTx
+          };
+        }
+        resetLoanForm();
+        saveAllData(true);
+        renderAll();
+        showToast(`✅ 已更新貸款「${name}」`);
+        return;
+      }
+
       loans.unshift({
         id: 'loan_' + Date.now(),
         name, principal: Math.round(principal), annualRate, totalMonths,
-        paidMonths: Math.min(totalMonths, paidMonths), accountId, includeInNetWorth, createdAt: Date.now()
+        upfrontFee, perTermFee,
+        paidMonths: Math.min(totalMonths, paidMonths),
+        accountId, includeInNetWorth, splitTermFeeTx, createdAt: Date.now()
       });
-      document.getElementById('loanNameInput').value = '';
-      document.getElementById('loanPrincipalInput').value = '';
-      document.getElementById('loanMonthsInput').value = '';
-      document.getElementById('loanPaidInput').value = '0';
-      document.getElementById('loanPreviewBox').style.display = 'none';
+
+      if (recordUpfrontNow && upfrontFee > 0) {
+        const targetAcc = accounts.find(a => a.id === accountId) || accounts[0];
+        const feeTx = {
+          id: 'lufee_' + Date.now(),
+          type: 'expense',
+          amount: upfrontFee,
+          category: '其他',
+          subcat: '手續費',
+          title: `${name} 諮詢／開辦費`,
+          accountId: targetAcc.id,
+          date: todayStr(),
+          status: 'confirmed',
+          tags: ['貸款'],
+          note: `貸款本金 ${fmtMoneyRaw(Math.round(principal))} 之一次性諮詢／開辦費`,
+          photo: '',
+          updatedAt: Date.now()
+        };
+        transactions.unshift(feeTx);
+        syncTxUpsertToCloud(feeTx);
+      }
+
+      resetLoanForm();
       saveAllData(true);
       renderAll();
       showToast(`🏦 已建立貸款追蹤「${name}」`);
@@ -7848,38 +8024,83 @@
       if (l.paidMonths >= l.totalMonths) { showToast('此貸款已全數繳清！'); return; }
       const m = calcLoanMetrics(l);
       const acc = accounts.find(a => a.id === l.accountId);
+      const feeDesc = m.perTermFee > 0
+        ? `本息 ${fmtMoneyRaw(m.monthlyBase)} ＋ 轉帳/代收手續費 ${fmtMoneyRaw(m.perTermFee)} ＝ 實付 ${fmtMoneyRaw(m.monthlyOutflow)}`
+        : `${fmtMoneyRaw(m.monthlyOutflow)}`;
       const msg = acc
-        ? `確認繳納「${l.name}」第 ${l.paidMonths + 1}/${l.totalMonths} 期（${fmtMoneyRaw(m.monthlyPayment)}）並同步從【${acc.name}】記帳扣款？`
+        ? `確認繳納「${l.name}」第 ${l.paidMonths + 1}/${l.totalMonths} 期（${feeDesc}）並從【${acc.name}】扣款記帳？`
         : `確認標記「${l.name}」已繳第 ${l.paidMonths + 1}/${l.totalMonths} 期（僅更新期數不扣帳）？`;
       if (!confirm(msg)) return;
 
       l.paidMonths += 1;
+      const afterM = calcLoanMetrics(l);
       if (acc) {
-        const tx = {
-          id: 'lpay_' + Date.now(),
-          type: 'expense',
-          amount: m.monthlyPayment,
-          category: '居家',
-          subcat: '固定扣款',
-          title: `${l.name} (${l.paidMonths}/${l.totalMonths}期)`,
-          accountId: acc.id,
-          date: todayStr(),
-          status: 'confirmed',
-          tags: ['貸款'],
-          note: `年利率 ${l.annualRate}% · 繳後剩餘本金約 ${fmtMoneyRaw(calcLoanMetrics(l).remainingPrincipal)}`,
-          photo: '',
-          updatedAt: Date.now()
-        };
-        transactions.unshift(tx);
-        syncTxUpsertToCloud(tx);
+        const now = Date.now();
+        const splitFee = (l.splitTermFeeTx !== false) && m.perTermFee > 0;
+        if (splitFee) {
+          const txMain = {
+            id: 'lpay_' + now,
+            type: 'expense',
+            amount: m.monthlyBase,
+            category: '居家',
+            subcat: '固定扣款',
+            title: `${l.name} (${l.paidMonths}/${l.totalMonths}期)`,
+            accountId: acc.id,
+            date: todayStr(),
+            status: 'confirmed',
+            tags: ['貸款'],
+            note: `年利率 ${l.annualRate}% · 另計手續費 $${m.perTermFee} · 剩餘本金約 ${fmtMoneyRaw(afterM.remainingPrincipal)}`,
+            photo: '',
+            updatedAt: now
+          };
+          const txFee = {
+            id: 'lpfee_' + (now + 1),
+            type: 'expense',
+            amount: m.perTermFee,
+            category: '其他',
+            subcat: '手續費',
+            title: `${l.name} 轉帳/代收手續費 (${l.paidMonths}/${l.totalMonths}期)`,
+            accountId: acc.id,
+            date: todayStr(),
+            status: 'confirmed',
+            tags: ['貸款'],
+            note: `搭配「${l.name}」第 ${l.paidMonths} 期繳款`,
+            photo: '',
+            updatedAt: now + 1
+          };
+          transactions.unshift(txFee, txMain);
+          syncTxUpsertToCloud(txMain);
+          syncTxUpsertToCloud(txFee);
+        } else {
+          const tx = {
+            id: 'lpay_' + now,
+            type: 'expense',
+            amount: m.monthlyOutflow,
+            category: '居家',
+            subcat: '固定扣款',
+            title: `${l.name} (${l.paidMonths}/${l.totalMonths}期)`,
+            accountId: acc.id,
+            date: todayStr(),
+            status: 'confirmed',
+            tags: ['貸款'],
+            note: m.perTermFee > 0
+              ? `本息 $${m.monthlyBase} ＋ 手續費 $${m.perTermFee} · 剩餘本金約 ${fmtMoneyRaw(afterM.remainingPrincipal)}`
+              : `年利率 ${l.annualRate}% · 剩餘本金約 ${fmtMoneyRaw(afterM.remainingPrincipal)}`,
+            photo: '',
+            updatedAt: now
+          };
+          transactions.unshift(tx);
+          syncTxUpsertToCloud(tx);
+        }
       }
       saveAllData(true);
       renderAll();
-      showToast(`✅ 已記錄繳納「${l.name}」第 ${l.paidMonths} 期！`);
+      showToast(`✅ 已繳「${l.name}」第 ${l.paidMonths} 期（實付 ${fmtMoneyRaw(m.monthlyOutflow)}）！`);
     }
 
     function deleteLoanItem(id) {
       if (!confirm('確定刪除此筆貸款追蹤？（已記過的明細會保留）')) return;
+      if (document.getElementById('loanEditId')?.value === id) resetLoanForm();
       loans = loans.filter(x => x.id !== id);
       saveAllData(true);
       renderAll();
@@ -7895,17 +8116,17 @@
         if (prev) sel.value = prev;
       }
       const activeLoans = loans.filter(l => l.paidMonths < l.totalMonths);
-      let sumRemain = 0, sumMonthly = 0, sumInt = 0;
+      let sumRemain = 0, sumMonthly = 0, sumExtra = 0;
       loans.forEach(l => {
         const m = calcLoanMetrics(l);
         sumRemain += m.remainingPrincipal;
-        if (l.paidMonths < l.totalMonths) sumMonthly += m.monthlyPayment;
-        sumInt += m.totalInterest;
+        if (l.paidMonths < l.totalMonths) sumMonthly += m.monthlyOutflow;
+        sumExtra += m.totalExtraCost;
       });
       const bdg = document.getElementById('loansCountBadge'); if (bdg) bdg.textContent = `${activeLoans.length} 筆進行中`;
       const elR = document.getElementById('loansTotalRemainVal'); if (elR) elR.textContent = fmtMoney(sumRemain);
       const elM = document.getElementById('loansMonthlySumVal'); if (elM) elM.textContent = fmtMoney(sumMonthly);
-      const elI = document.getElementById('loansTotalInterestVal'); if (elI) elI.textContent = fmtMoney(sumInt);
+      const elI = document.getElementById('loansTotalInterestVal'); if (elI) elI.textContent = fmtMoney(sumExtra);
 
       const box = document.getElementById('loansListContainer');
       if (!box) return;
@@ -7916,25 +8137,41 @@
       box.innerHTML = loans.map(l => {
         const m = calcLoanMetrics(l);
         const done = l.paidMonths >= l.totalMonths;
+        const feeTags = [];
+        if (m.upfrontFee > 0) feeTags.push(`諮詢/開辦 ${fmtMoney(m.upfrontFee)}`);
+        if (m.perTermFee > 0) feeTags.push(`每期手續費 ${fmtMoney(m.perTermFee)}`);
         return `
           <div class="loan-card">
             <div class="loan-head">
               <div style="min-width:0;flex:1;">
                 <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏦 ${escapeHtml(l.name)}</div>
-                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">本金 ${fmtMoney(l.principal)} · 年利率 ${l.annualRate}% ${l.includeInNetWorth !== false ? '· 計入負債' : ''}</div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">本金 ${fmtMoney(l.principal)} · 利率 ${l.annualRate}%${feeTags.length ? ' · ' + feeTags.join(' · ') : ''}</div>
               </div>
               <span class="badge ${done ? 'green' : 'amber'}">${done ? '已結清' : `已繳 ${l.paidMonths}/${l.totalMonths} 期`}</span>
             </div>
             <div class="loan-grid">
-              <div><div class="lbl">每月應繳</div><div class="val">${fmtMoney(m.monthlyPayment)}</div></div>
-              <div><div class="lbl">剩餘本金</div><div class="val" style="color:var(--expense)">${fmtMoney(m.remainingPrincipal)}</div></div>
-              <div><div class="lbl">總利息</div><div class="val" style="color:var(--amber)">${fmtMoney(m.totalInterest)}</div></div>
+              <div>
+                <div class="lbl">每月實付</div>
+                <div class="val">${fmtMoney(m.monthlyOutflow)}</div>
+                ${m.perTermFee > 0 ? `<div style="font-size:9.5px;color:var(--text-sec);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">本息${fmtMoney(m.monthlyBase)}+費${fmtMoney(m.perTermFee)}</div>` : ''}
+              </div>
+              <div>
+                <div class="lbl">剩餘本金</div>
+                <div class="val" style="color:var(--expense)">${fmtMoney(m.remainingPrincipal)}</div>
+                ${m.remainingTermFees > 0 ? `<div style="font-size:9.5px;color:var(--text-sec);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">另待付費${fmtMoney(m.remainingTermFees)}</div>` : ''}
+              </div>
+              <div>
+                <div class="lbl">利息＋費用</div>
+                <div class="val" style="color:var(--amber)">${fmtMoney(m.totalExtraCost)}</div>
+                ${m.totalFees > 0 ? `<div style="font-size:9.5px;color:var(--text-sec);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">息${fmtMoney(m.totalInterest)}+費${fmtMoney(m.totalFees)}</div>` : ''}
+              </div>
             </div>
             <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${m.progressPct}%;background:${done ? '#10B981' : '#3B82F6'}"></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
-              <span style="font-size:11px;color:var(--text-sec);">${done ? '🎉 全數還清' : `剩餘 ${m.remainingMonths} 期`}</span>
-              <div style="display:flex;gap:6px;">
-                ${!done ? `<button type="button" class="mini-btn ok" onclick="payOneLoanTerm('${l.id}')">✓ 繳納 1 期</button>` : ''}
+              <span style="font-size:11px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${done ? '🎉 全數還清' : `剩 ${m.remainingMonths} 期 · 實付總計 ${fmtMoney(m.totalOutflow)}`}</span>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                ${!done ? `<button type="button" class="mini-btn ok" onclick="payOneLoanTerm('${l.id}')">✓ 繳 1 期</button>` : ''}
+                <button type="button" class="mini-btn edit" onclick="editLoanItem('${l.id}')">改</button>
                 <button type="button" class="mini-btn del" onclick="deleteLoanItem('${l.id}')">刪</button>
               </div>
             </div>
@@ -8062,7 +8299,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v18';
+    const APP_VERSION = 'v19';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
