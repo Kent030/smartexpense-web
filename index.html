@@ -530,6 +530,26 @@
       font-size: 18px; line-height: 1;
     }
     .cat-tile.active { color: var(--text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16); }
+    .cat-tile.add-cat-tile {
+      border: 1.5px dashed var(--sep); background: transparent; color: var(--accent);
+    }
+    .cat-tile.add-cat-tile:active { background: var(--accent-soft); }
+    .qa-newcat-box {
+      background: var(--bg-sub); border: 1px solid var(--accent);
+      border-radius: 14px; padding: 11px; margin-bottom: 10px;
+      animation: fadeIn 0.15s ease;
+    }
+    .hero-bal-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin: 2px 0 11px;
+    }
+    .hero-net-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; border: none; backdrop-filter: blur(6px);
+    }
+    .hero-net-pill:active { opacity: 0.8; }
 
     .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .subcat-strip::-webkit-scrollbar { display: none; }
@@ -719,7 +739,7 @@
         <div id="pendingInboxList"></div>
       </div>
 
-      <!-- MOZE Monthly Hero Card -->
+      <!-- MOZE Home Hero Card (總餘額 + 本月收支三欄整齊排版) -->
       <div class="hero-card">
         <div class="hero-top">
           <div class="month-pill">
@@ -732,16 +752,23 @@
             <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
           </div>
         </div>
-        <div class="hero-label">本月結餘（收入 − 支出）· <span id="heroCountBadge">0 筆</span></div>
-        <div class="hero-amount" id="heroBalance">$0</div>
-        <div class="hero-stats">
+        <div class="hero-label">總餘額（銀行＋現金可用）· <span id="heroCountBadge">0 筆</span></div>
+        <div class="hero-bal-row">
+          <div class="hero-amount" id="heroTotalBalance" style="margin:0;">$0</div>
+          <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
+        </div>
+        <div class="hero-stats three">
           <div>
-            <div class="hero-stat-label">本月總支出</div>
+            <div class="hero-stat-label">本月收入</div>
+            <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
+          </div>
+          <div>
+            <div class="hero-stat-label">本月支出</div>
             <div class="hero-stat-val" id="heroExpense" style="color:#FDA4AF">$0</div>
           </div>
           <div>
-            <div class="hero-stat-label">本月總收入</div>
-            <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
+            <div class="hero-stat-label">本月結餘</div>
+            <div class="hero-stat-val" id="heroBalance">$0</div>
           </div>
         </div>
         <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
@@ -956,10 +983,10 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-            <span class="badge blue" id="appVersionBadge">v13</span>
+            <span class="badge blue" id="appVersionBadge">v14</span>
           </div>
           <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-            目前版本：<strong>v13</strong> · 遠端狀態：尚未檢查<br>
+            目前版本：<strong>v14</strong> · 遠端狀態：尚未檢查<br>
             <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
           </div>
           <div class="btn-row">
@@ -1034,7 +1061,7 @@
             <span class="badge green">🔒 本機解密</span>
           </div>
           <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-            支援直接匯入<strong>中信／台新加密 PDF 對帳單</strong>或 <strong>Big5／UTF-8 CSV</strong>，全程於手機／電腦瀏覽器本機解密，密碼與明細絕不上傳；系統自動比對日期（±1天）與金額，只把漏記項目抓出來。
+            支援直接匯入<strong>中信／台新加密 PDF 對帳單</strong>或 <strong>Big5／UTF-8 CSV</strong>，全程於手機／電腦瀏覽器本機解密，密碼與明細絕不上傳；系統自動比對日期（<strong>±7天，專治中信簽帳卡延遲入帳</strong>）與金額，只把真正漏記的項目抓出來。
           </p>
           <div class="field"><label>比對目標帳戶</label><select id="csvTargetAccount"></select></div>
           <div class="field">
@@ -1227,13 +1254,47 @@
 
       <!-- ZONE 2: Clean Scrollable Visual Sections -->
       <div class="qa-scroll-body">
-        <!-- Section A: Visual Category Grid & Subcategories -->
+        <!-- Section A: Visual Category Grid, Inline Add Category & Subcategories -->
         <div id="qaCatSection" class="qa-section">
           <div class="qa-sec-head">
             <span>選擇分類</span>
             <span class="qa-sec-hint" id="qaCatHint">點選圖示與細項</span>
           </div>
           <div class="cat-grid" id="qaCatGrid"></div>
+          <div id="qaNewCatBox" class="qa-newcat-box" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:12.5px;" id="qaNewCatTitle">＋ 新增支出分類</strong>
+              <button type="button" class="mini-btn del" onclick="toggleQaNewCatBox(false)">取消</button>
+            </div>
+            <div class="form-grid" style="gap:7px;">
+              <div class="field" style="margin-bottom:7px;">
+                <label>圖示 Emoji</label>
+                <input type="text" id="qaNewCatEmoji" value="🐱" placeholder="🐱 🏍️ ☕" style="background:var(--bg-elev);padding:7px 9px;font-size:14px;" onfocus="collapseQaKeypadForTyping()" />
+              </div>
+              <div class="field" style="margin-bottom:7px;">
+                <label>分類名稱 *</label>
+                <input type="text" id="qaNewCatName" placeholder="例：愛貓、重機改裝" style="background:var(--bg-elev);padding:7px 9px;font-size:14px;" onfocus="collapseQaKeypadForTyping()" />
+              </div>
+            </div>
+            <div class="form-grid" style="gap:7px;">
+              <div class="field" style="margin-bottom:8px;">
+                <label>代表色</label>
+                <select id="qaNewCatColor" style="background:var(--bg-elev);padding:7px 9px;font-size:13px;">
+                  <option value="#F43F5E">玫瑰紅</option>
+                  <option value="#3B82F6">寶石藍</option>
+                  <option value="#10B981">翡翠綠</option>
+                  <option value="#F59E0B">琥珀橘</option>
+                  <option value="#8B5CF6">薰衣草紫</option>
+                  <option value="#EC4899">桃粉</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label>子分類（逗號隔開）</label>
+                <input type="text" id="qaNewCatSubs" placeholder="例：飼料,貓砂" style="background:var(--bg-elev);padding:7px 9px;font-size:13px;" onfocus="collapseQaKeypadForTyping()" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" style="min-height:36px;font-size:13px;" onclick="saveInlineQaCategory()">建立並立即選用</button>
+          </div>
           <div class="subcat-strip" id="qaSubcatStrip"></div>
         </div>
 
@@ -2272,7 +2333,19 @@
       const expSum = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const incSum = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
 
+      let homeCashBank = 0, homeDebt = 0;
+      accounts.forEach(a => {
+        const b = calcAccountBalance(a.id);
+        if (b < 0) homeDebt += Math.abs(b);
+        else homeCashBank += b;
+      });
+      const homeEtfNet = calcTotalEtfStats().totalNetVal;
+      const homeNetWorth = homeCashBank + homeEtfNet - homeDebt;
+
       document.getElementById('heroCountBadge').textContent = `${monthTx.length} 筆`;
+      document.getElementById('heroTotalBalance').textContent = fmtMoney(homeCashBank);
+      const nwPill = document.getElementById('heroNetWorthPill');
+      if (nwPill) nwPill.textContent = `含ETF淨值 ${fmtMoney(homeNetWorth)} ›`;
       document.getElementById('heroBalance').textContent = fmtMoney(incSum - expSum, true);
       document.getElementById('heroExpense').textContent = fmtMoney(expSum);
       document.getElementById('heroIncome').textContent = fmtMoney(incSum);
@@ -3360,6 +3433,7 @@
       const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
       document.getElementById('qaExtrasBox').style.display = hasExtras ? 'block' : 'none';
       setQaKeypadState(false);
+      toggleQaNewCatBox(false);
       syncModalPhotoPreview();
       setQaType(qaType, true);
       syncQaDateVisuals();
@@ -3394,10 +3468,47 @@
       else updateCalcDisplay();
     }
 
+    function toggleQaNewCatBox(forceState) {
+      const box = document.getElementById('qaNewCatBox');
+      if (!box) return;
+      const open = typeof forceState === 'boolean' ? forceState : (box.style.display === 'none');
+      box.style.display = open ? 'block' : 'none';
+      if (open) {
+        const t = document.getElementById('qaNewCatTitle');
+        if (t) t.textContent = qaType === 'income' ? '＋ 新增收入分類' : '＋ 新增支出分類';
+        document.getElementById('qaNewCatName').value = '';
+        document.getElementById('qaNewCatSubs').value = '';
+        collapseQaKeypadForTyping();
+        setTimeout(() => document.getElementById('qaNewCatName').focus(), 80);
+      }
+    }
+
+    function saveInlineQaCategory() {
+      const type = qaType === 'income' ? 'income' : 'expense';
+      const emoji = (document.getElementById('qaNewCatEmoji').value || '').trim() || '⭐';
+      const name = (document.getElementById('qaNewCatName').value || '').trim();
+      const color = document.getElementById('qaNewCatColor').value || '#3B82F6';
+      const subsRaw = (document.getElementById('qaNewCatSubs').value || '').trim();
+      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : ['一般'];
+      if (!name) { showToast('請輸入分類名稱'); return; }
+      if (getAllCats(type).some(c => c.id === name)) { showToast('此分類名稱已存在'); return; }
+      customCats[type] = customCats[type] || [];
+      customCats[type].push({ id: name, emoji, color, subs });
+      saveAllData(true);
+      qaCategory = name;
+      qaSubcat = subs[0] || '';
+      toggleQaNewCatBox(false);
+      setQaKeypadState(false);
+      renderQaCategories();
+      updateCalcDisplay();
+      renderCustomCatList();
+      showToast(`✅ 已新增並選用「${emoji} ${name}」`);
+    }
+
     function renderQaCategories() {
       if (qaType === 'transfer') return;
       const list = getAllCats(qaType);
-      document.getElementById('qaCatGrid').innerHTML = list.map(c => {
+      const tilesHtml = list.map(c => {
         const isActive = qaCategory === c.id;
         const tileStyle = isActive ? `border-color:${c.color};background:${c.color}22;` : '';
         return `
@@ -3406,6 +3517,12 @@
             <span>${escapeHtml(c.id)}</span>
           </button>`;
       }).join('');
+      const addTileHtml = `
+        <button type="button" class="cat-tile add-cat-tile" onclick="toggleQaNewCatBox()">
+          <span class="em-ring" style="background:var(--accent-soft);color:var(--accent);font-weight:800;">＋</span>
+          <span>新增分類</span>
+        </button>`;
+      document.getElementById('qaCatGrid').innerHTML = tilesHtml + addTileHtml;
       const active = list.find(c => c.id === qaCategory) || list[0];
       const catHint = document.getElementById('qaCatHint');
       if (catHint) catHint.textContent = `${active.emoji} ${active.id}${qaSubcat ? ' · ' + qaSubcat : ''}`;
@@ -4201,15 +4318,26 @@
         stmtOccCount[sigBase] = (stmtOccCount[sigBase] || 0) + 1;
         const detId = 'diff_' + stableStatementHash(`${sigBase}#${stmtOccCount[sigBase]}`);
 
-        const matchedTx = transactions.find(t =>
-          !usedExistingIds.has(t.id) && (
-            t.id === detId || (
-              Math.round(Number(t.amount)) === Math.round(r.amount) &&
-              isDateWithinDays(t.date, r.date, 1) &&
-              (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === r.type)
-            )
-          )
-        );
+        // Smart Delayed-Settlement Matcher (supports CTBC debit card 2~7 day posting delay!)
+        // Priority: exact detId -> ±1 day -> ±7 days (closest date wins)
+        let matchedTx = transactions.find(t => !usedExistingIds.has(t.id) && t.id === detId);
+        if (!matchedTx) {
+          const sameAmtCands = transactions.filter(t =>
+            !usedExistingIds.has(t.id) &&
+            Math.round(Number(t.amount)) === Math.round(r.amount) &&
+            isDateWithinDays(t.date, r.date, 7) &&
+            (t.accountId === accId || t.fromAccountId === accId || t.toAccountId === accId || t.type === r.type)
+          );
+          if (sameAmtCands.length) {
+            const rDt = parseLocalDate(r.date);
+            sameAmtCands.sort((a, b) => {
+              const da = rDt && parseLocalDate(a.date) ? Math.abs(rDt - parseLocalDate(a.date)) : 9e9;
+              const db = rDt && parseLocalDate(b.date) ? Math.abs(rDt - parseLocalDate(b.date)) : 9e9;
+              return da - db;
+            });
+            matchedTx = sameAmtCands[0];
+          }
+        }
         if (matchedTx) {
           usedExistingIds.add(matchedTx.id);
           matchedCount++;
@@ -4718,7 +4846,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v13';
+    const APP_VERSION = 'v14';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
