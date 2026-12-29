@@ -1189,6 +1189,67 @@
       border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
     }
   
+  
+    /* ==================== v19.5 SMART ONE-LINE ENTRY & MERCHANT MEMORY ==================== */
+    .qa-smart-bar {
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      border-radius: 14px; padding: 8px 9px; margin-bottom: 11px;
+    }
+    .qa-smart-row { display: flex; align-items: center; gap: 6px; }
+    .qa-mic-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: none;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 16px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .qa-mic-btn.listening {
+      background: var(--expense); color: #fff;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.25);
+    }
+    .qa-smart-input {
+      flex: 1; min-width: 0; padding: 7px 10px !important; font-size: 13px !important;
+      border-radius: 10px !important; background: var(--bg-elev) !important;
+    }
+    .qa-smart-go {
+      height: 34px; padding: 0 11px; border-radius: 10px; border: none;
+      background: var(--accent); color: #fff; font-size: 12px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
+    }
+    .qa-smart-go:active { opacity: 0.82; }
+    .qa-smart-multi {
+      margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--sep);
+    }
+    .qa-auto-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 6px; padding: 3px 9px; border-radius: 999px;
+      background: var(--income-soft); color: var(--income);
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .qa-freq-strip {
+      display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none;
+      margin-top: 6px; padding-bottom: 2px;
+    }
+    .qa-freq-strip::-webkit-scrollbar { display: none; }
+    .qa-freq-chip {
+      flex: 0 0 auto; padding: 4px 9px; border-radius: 999px;
+      border: 0.5px solid var(--sep); background: var(--bg-sub); color: var(--text-sec);
+      font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .qa-freq-chip:active { background: var(--accent-soft); color: var(--accent); }
+    .insight-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .insight-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      background: var(--bg-sub); border-radius: 11px; padding: 9px 11px;
+      font-size: 12px; line-height: 1.5; color: var(--text);
+    }
+    .insight-item .ic { flex-shrink: 0; font-size: 14px; line-height: 1.35; }
+    .mrule-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 0; border-bottom: 0.5px solid var(--sep); font-size: 13px;
+    }
+    .mrule-row:last-child { border-bottom: none; }
+  
   </style>
 </head>
 <body>
@@ -1285,6 +1346,8 @@
 
       <!-- 1-Tap Visual Quick Actions -->
       <div class="quick-strip">
+        <button class="quick-chip" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
+        <button class="quick-chip" onclick="openCarrierModal()">📱 載具條碼</button>
         <button class="quick-chip" onclick="quickPreset('飲食','早餐')">🍳 記早餐</button>
         <button class="quick-chip" onclick="quickPreset('飲食','午餐')">🍱 記午餐</button>
         <button class="quick-chip" onclick="quickPreset('飲食','手搖飲料')">🧋 記飲料</button>
@@ -1472,6 +1535,7 @@
               <div style="font-size:18px;font-weight:800;margin-top:3px;color:var(--income)" id="repSaveRate">0%</div>
             </div>
           </div>
+          <div id="repLocalInsights" class="insight-list"></div>
         </div>
       </div>
 
@@ -1531,7 +1595,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.4</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.5</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1560,7 +1624,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.4 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.5 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1745,6 +1809,16 @@
               </span>
               <span class="more-row-right">
                 <span class="more-row-val" id="moreRowCatStatus">126 圖示</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('merchants')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🧠</span>
+                <span class="more-row-title">商家自動分類記憶</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent" id="moreRowMerchantStatus">0 條規則</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1956,10 +2030,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.4</span>
+              <span class="badge blue" id="appVersionBadge">v19.5</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.4</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.5</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2198,6 +2272,41 @@
           </div>
         </div>
 
+        <!-- Panel 8B: Smart Merchant Auto-Category Memory (NEW in v19.5) -->
+        <div class="more-panel" id="more-panel-merchants" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🧠 商家自動分類記憶</h2>
+              <span class="badge green" id="merchantRuleCountBadge">0 條記憶</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              每次記帳系統都會自動記住「<strong>商家名稱 ➔ 分類／子分類</strong>」（並內建台灣常見超商、餐飲、交通、電信與網購關鍵字）。之後無論手打商家、語音一句話、貼發票 QR 或網銀帳單抓漏，都會自動套用最準確的分類。
+            </p>
+            <button type="button" class="btn btn-soft" onclick="learnMerchantsFromHistory(true)">✨ 從現有歷史明細一鍵學習規則</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">＋ 手動新增關鍵字規則</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>商家 / 關鍵字 *</label><input type="text" id="mruleKeywordInput" placeholder="例：狀元香、中油、房租" /></div>
+              <div class="field"><label>收支類型</label><select id="mruleTypeSelect" onchange="populateMerchantRuleCatOptions()"><option value="expense">支出</option><option value="income">收入</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>自動歸類到主分類</label><select id="mruleCatSelect" onchange="populateMerchantRuleSubOptions()"></select></div>
+              <div class="field"><label>子分類（選填）</label><select id="mruleSubSelect"></select></div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addManualMerchantRule()">儲存此自動分類規則</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📋 已記憶的商家規則</h2>
+              <button type="button" class="mini-btn del" onclick="clearAllMerchantRules()">清空</button>
+            </div>
+            <div id="merchantRulesList"></div>
+          </div>
+        </div>
+
         <!-- Panel 9: Custom Categories & Icon Library -->
         <div class="more-panel" id="more-panel-categories" style="display:none;">
           <div class="card">
@@ -2378,6 +2487,16 @@
 
       <!-- ZONE 2: Clean Scrollable Visual Sections -->
       <div class="qa-scroll-body">
+        <!-- Smart One-Line Voice / Text Quick Parser (100% Local, Zero API Key) -->
+        <div class="qa-smart-bar" id="qaSmartBar">
+          <div class="qa-smart-row">
+            <button type="button" class="qa-mic-btn" id="qaMicBtn" onclick="startQaVoiceInput()" title="語音記帳">🎙️</button>
+            <input type="text" id="qaSmartInput" class="qa-smart-input" placeholder="說或打：晚餐狀元香185中信（頓號可多筆）" onfocus="collapseQaKeypadForTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault();parseQaSmartInput();}" />
+            <button type="button" class="qa-smart-go" onclick="parseQaSmartInput()">帶入</button>
+          </div>
+          <div id="qaSmartMultiBox" class="qa-smart-multi" style="display:none;"></div>
+        </div>
+
         <!-- Section A: Visual Category Grid, Inline Add Category & Subcategories -->
         <div id="qaCatSection" class="qa-section">
           <div class="qa-sec-head">
@@ -2519,9 +2638,11 @@
             </div>
           </div>
           <div class="qa-note-row">
-            <input type="text" id="qaTitle" class="qa-note-input" placeholder="✏️ 輸入商家名稱或消費備註（選填）" onfocus="collapseQaKeypadForTyping()" />
+            <input type="text" id="qaTitle" class="qa-note-input" placeholder="✏️ 輸入商家名稱（自動記憶分類）" oninput="onQaTitleInput()" onfocus="collapseQaKeypadForTyping()" />
             <button type="button" id="qaMoreBtn" class="qa-more-btn" onclick="toggleQaExtras()">🏷️ 更多 ▾</button>
           </div>
+          <div id="qaAutoCatBadgeWrap" style="display:none;"></div>
+          <div id="qaFreqMerchants" class="qa-freq-strip"></div>
 
           <div id="qaExtrasBox" style="display:none;background:var(--bg-sub);padding:11px;border-radius:14px;margin-top:8px;border:0.5px solid var(--sep);">
             <div style="font-size:11px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速 #標籤（可多選）</div>
@@ -2864,6 +2985,7 @@
     const STORE_LOANS     = 'smartexpense_v18_loans';
     const STORE_LEDGERS   = 'smartexpense_v18_ledgers';
     const STORE_PIN       = 'smartexpense_v18_pin_hash';
+    const STORE_MERCHANTS = 'smartexpense_v195_merchant_rules';
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -2927,6 +3049,10 @@
     let pinMode = 'unlock';
     let pinInputBuf = '';
     let pinTempFirst = '';
+    let merchantRules = {};
+    let qaUserPickedCat = false;
+    let qaSmartMultiPending = [];
+    let qaVoiceRec = null;
 
     // Cloud Sync State
     let cloudCfg = null;
@@ -3295,6 +3421,7 @@
           if (Array.isArray(d.debts)) debts = d.debts;
           if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
           if (Array.isArray(d.loans)) loans = d.loans;
+          if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
@@ -3348,7 +3475,7 @@
       try {
         await getLedgerDocRef().set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, updatedAt: Date.now()
         }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
@@ -3374,7 +3501,7 @@
         const ref = getLedgerDocRef();
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const batch = fbDb.batch();
@@ -3429,6 +3556,7 @@
         localStorage.setItem(STORE_DEBTS, JSON.stringify(debts));
         localStorage.setItem(STORE_GOALS, JSON.stringify(savingGoals));
         localStorage.setItem(STORE_LOANS, JSON.stringify(loans));
+        localStorage.setItem(STORE_MERCHANTS, JSON.stringify(merchantRules));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
@@ -3450,6 +3578,7 @@
       try { const sg = JSON.parse(localStorage.getItem(STORE_GOALS) || 'null'); savingGoals = Array.isArray(sg) ? sg : []; } catch { savingGoals = []; }
       try { const ln = JSON.parse(localStorage.getItem(STORE_LOANS) || 'null'); loans = Array.isArray(ln) ? ln : []; } catch { loans = []; }
       try { const lp = JSON.parse(localStorage.getItem(STORE_LEDGERS) || 'null'); ledgerProfiles = Array.isArray(lp) ? lp : []; } catch { ledgerProfiles = []; }
+      try { const mr = JSON.parse(localStorage.getItem(STORE_MERCHANTS) || '{}'); merchantRules = (mr && typeof mr === 'object') ? mr : {}; } catch { merchantRules = {}; }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
       saveLocalOnly();
     }
@@ -3522,6 +3651,7 @@
       dedup:      '🧹 重複明細清理',
       invoice:    '🧾 台灣電子發票 QR',
       categories: '🎨 自訂分類與圖示管理',
+      merchants:  '🧠 商家自動分類記憶',
       receipts:   '📷 收據相簿',
       migrate:    '🚚 無痛搬家（多品牌匯入）',
       backup:     '📦 備份還原與帳戶範本'
@@ -3601,6 +3731,11 @@
       const carEl = document.getElementById('moreRowCarrierStatus');
       if (carEl) carEl.textContent = settings.carrierCode ? settings.carrierCode : '點擊設定';
 
+      const mRuleEl = document.getElementById('moreRowMerchantStatus');
+      if (mRuleEl) {
+        const cnt = Object.keys(merchantRules || {}).length;
+        mRuleEl.textContent = cnt > 0 ? `${cnt} 條記憶` : '內建規則';
+      }
       const catEl = document.getElementById('moreRowCatStatus');
       if (catEl) {
         const custCnt = (customCats.expense?.length || 0) + (customCats.income?.length || 0);
@@ -3762,15 +3897,29 @@
           </div>`;
       }).join('');
     }
+    function autoRefineGenericTxCategory(tx) {
+      if (!tx || tx.type === 'transfer') return;
+      const isGeneric = !tx.category || tx.category === '其他' || tx.category === '其他收入';
+      if (isGeneric && tx.title) {
+        const hit = matchSmartCategory(tx.title, tx.type);
+        if (hit) {
+          tx.category = hit.category;
+          tx.subcat = hit.subcat || '';
+        }
+      } else if (tx.title) {
+        learnMerchantRule(tx.title, tx.type, tx.category, tx.subcat || '', tx.accountId || '');
+      }
+    }
     function confirmPendingTx(id) {
       const tx = transactions.find(t => t.id === id); if (!tx) return;
+      autoRefineGenericTxCategory(tx);
       tx.status = 'confirmed'; tx.updatedAt = Date.now();
-      saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll(); showToast('已確認歸檔');
+      saveAllData(true); syncTxUpsertToCloud(tx); renderAll(); showToast(`已歸檔至「${tx.category}」`);
     }
     function confirmAllPending() {
       const pending = transactions.filter(t => t.status === 'pending');
-      pending.forEach(tx => { tx.status = 'confirmed'; tx.updatedAt = Date.now(); syncTxUpsertToCloud(tx); });
-      saveLocalOnly(); renderAll(); showToast(`已確認 ${pending.length} 筆網銀動帳`);
+      pending.forEach(tx => { autoRefineGenericTxCategory(tx); tx.status = 'confirmed'; tx.updatedAt = Date.now(); syncTxUpsertToCloud(tx); });
+      saveAllData(true); renderAll(); showToast(`已智慧歸類並確認 ${pending.length} 筆網銀動帳`);
     }
     function dismissPendingTx(id) {
       if (!confirm('確定刪除此筆自動抓到的明細？')) return;
@@ -4817,6 +4966,7 @@
       const srEl = document.getElementById('repSaveRate');
       srEl.textContent = `${saveRate}%`;
       srEl.style.color = saveRate >= 20 ? 'var(--income)' : (saveRate >= 0 ? 'var(--amber)' : 'var(--expense)');
+      renderLocalReportInsights({ scopeExp, scopeInc, saveRate, daysSpan, scopedAll, prevExpForMom });
 
       const targetTx = scopedAll.filter(t => t.type === repChartType);
       const total = targetTx.reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -5399,6 +5549,13 @@
       }
       document.getElementById('qaPhotoInput').value = '';
       qaManualInstEnabled = false;
+      qaUserPickedCat = !!tx;
+      qaSmartMultiPending = [];
+      const sInp = document.getElementById('qaSmartInput'); if (sInp) sInp.value = '';
+      const sMul = document.getElementById('qaSmartMultiBox'); if (sMul) { sMul.style.display = 'none'; sMul.innerHTML = ''; }
+      const sBar = document.getElementById('qaSmartBar'); if (sBar) sBar.style.display = tx ? 'none' : 'block';
+      const aBdg = document.getElementById('qaAutoCatBadgeWrap'); if (aBdg) { aBdg.style.display = 'none'; aBdg.innerHTML = ''; }
+      renderQaFrequentMerchants();
       const qf = document.getElementById('qaInstFeeAmount'); if (qf) qf.value = '';
       const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
       document.getElementById('qaExtrasBox').style.display = hasExtras ? 'block' : 'none';
@@ -5433,6 +5590,7 @@
       renderQaCategories();
       renderQaAccountCards();
       renderQaTags();
+      renderQaFrequentMerchants();
       updateInstallmentVisibility();
       if (type === 'transfer') updateTransferFlowVisuals();
       else updateCalcDisplay();
@@ -5596,6 +5754,7 @@
     }
 
     function selectQaCat(id) {
+      qaUserPickedCat = true;
       qaCategory = id;
       const m = getCatMeta(qaType, id);
       qaSubcat = (m.subs && m.subs[0]) || '';
@@ -5606,7 +5765,7 @@
         prefillQaNewCatFromActive();
       }
     }
-    function selectQaSubcat(sub) { qaSubcat = sub; renderQaCategories(); updateCalcDisplay(); }
+    function selectQaSubcat(sub) { qaUserPickedCat = true; qaSubcat = sub; renderQaCategories(); updateCalcDisplay(); }
 
     function kpPress(key) {
       if (key === 'C') kpExpr = '';
@@ -5740,6 +5899,7 @@
           };
           transactions.unshift(tx); syncTxUpsertToCloud(tx);
         }
+        if (titleInput) learnMerchantRule(titleInput, 'expense', qaCategory, qaSubcat, accId);
         settings.lastAccountId = accId;
         saveAllData(true); closeQuickAdd(); renderAll();
         showToast(`💳 已拆成 ${installments} 期${totalFeeAll > 0 ? `（含手續/諮詢費 $${totalFeeAll}）` : ''}！`);
@@ -5770,6 +5930,7 @@
         payload.accountId = accId;
         payload.title = titleInput || qaSubcat || qaCategory;
       }
+      if (qaType !== 'transfer' && titleInput) learnMerchantRule(titleInput, qaType, qaCategory, qaSubcat, payload.accountId);
       if (id) { const idx = transactions.findIndex(t => t.id === id); if (idx >= 0) transactions[idx] = payload; }
       else transactions.unshift(payload);
 
@@ -6487,11 +6648,14 @@
           const docId = r.detId || ('diff_' + stableStatementHash(`${accId}|${r.date}|${r.type}|${Math.round(r.amount)}|${r.title}#${idx}`));
           if (existingIdSet.has(docId)) return;
           existingIdSet.add(docId);
+          const smartHit = matchSmartCategory(r.title, r.type);
+          const finalCat = smartHit ? smartHit.category : (r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : '其他');
+          const finalSub = smartHit ? (smartHit.subcat || '') : (isFee ? '手續費' : (isInt ? '活存利息' : ''));
           const tx = {
             id: docId,
             type: r.type, amount: r.amount,
-            category: r.type === 'income' ? (isInt ? '回饋投資' : '其他收入') : '其他',
-            subcat: isFee ? '手續費' : (isInt ? '活存利息' : ''),
+            category: finalCat,
+            subcat: finalSub,
             title: r.title, accountId: accId, date: r.date, status: 'confirmed', source: 'csv_diff',
             note: typeof r.balance === 'number' ? `帳單抓漏補齊（異動後結餘 ${fmtMoneyRaw(r.balance)}）` : '帳單抓漏補齊',
             photo: '', updatedAt: now + idx
@@ -6707,11 +6871,21 @@
       if (raw.length < 37) { showToast('發票 QR 至少需 37 碼'); return; }
       const invNo = raw.slice(0, 10), rocY = parseInt(raw.slice(10, 13), 10);
       const mm = raw.slice(13, 15), dd = raw.slice(15, 17), amount = parseInt(raw.slice(29, 37), 16);
+      // Extract item names if the Taiwan e-invoice QR includes colon-delimited details after position 77
+      let itemTitle = '';
+      if (raw.length > 77 && raw.includes(':')) {
+        const parts = raw.slice(77).split(':').filter(Boolean);
+        // Standard format: :**********:itemCount:totalItems:encoding:itemName1:qty1:price1:...
+        const candidateNames = parts.filter(p => /[一-鿿A-Za-z]/.test(p) && !/^\*+$/.test(p) && p.length >= 2);
+        if (candidateNames.length) itemTitle = candidateNames[0].slice(0, 32);
+      }
       openQuickAdd('', 'expense');
       kpExpr = (!isNaN(amount) && amount > 0) ? String(amount) : '';
-      document.getElementById('qaTitle').value = `電子發票 ${invNo}`;
+      document.getElementById('qaTitle').value = itemTitle || `電子發票 ${invNo}`;
       document.getElementById('qaDate').value = (!isNaN(rocY) && mm && dd) ? `${rocY + 1911}-${mm}-${dd}` : todayStr();
-      document.getElementById('qaNote').value = `發票字軌：${invNo}`; syncQaDateVisuals(); updateQaMoreBadge();
+      document.getElementById('qaNote').value = `發票字軌：${invNo}`;
+      if (itemTitle) onQaTitleInput();
+      syncQaDateVisuals(); updateQaMoreBadge();
     }
 
     async function fetchExchangeRates(manual = false) {
@@ -7609,10 +7783,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v19', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v19.5', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v19_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v19.5_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -7632,6 +7806,7 @@
           if (Array.isArray(d.debts)) debts = d.debts;
           if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
           if (Array.isArray(d.loans)) loans = d.loans;
+          if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
           renderAll(); showToast('備份還原成功');
@@ -8541,10 +8716,659 @@
       }
     }
 
+    // ==================== v19.5 SMART MERCHANT MEMORY & AUTO-CATEGORIZATION ====================
+    const TAIWAN_BUILTIN_CAT_RULES = [
+      // 飲食
+      { re: /早餐|晨間廚房|麥味登|拉亞|美而美|早安美芝城|弘爺|永和豆漿|蛋餅|吐司|三明治|飯糰/i, type: 'expense', category: '飲食', subcat: '早餐' },
+      { re: /珍煮丹|50嵐|五十嵐|迷客夏|可不可|清心|麻古|得正|龜記|鶴茶樓|五桐號|一沐日|茶湯會|大苑子|星巴克|starbucks|路易莎|louisa|85度c|cama|咖啡|拿鐵|奶茶|手搖|飲料|紅茶|綠茶/i, type: 'expense', category: '飲食', subcat: '手搖飲料' },
+      { re: /宵夜|鹹酥雞|鹽酥雞|滷味|珍香味|燈籠滷味|喜饕|東山鴨頭|串燒|雞排|豆花|甜點|蛋糕|冰品|霜淇淋/i, type: 'expense', category: '飲食', subcat: '宵夜點心' },
+      { re: /火鍋|燒肉|居酒屋|熱炒|聚餐|吃到飽|海底撈|王品|屋馬|築間|饗食|壽喜燒|餐酒館/i, type: 'expense', category: '飲食', subcat: '聚餐' },
+      { re: /麥當勞|肯德基|kfc|摩斯|漢堡王|必勝客|達美樂|拿坡里|八方雲集|四海遊龍|爭鮮|壽司郎|藏壽司|鼎泰豐|吉野家|すき家|sukiya|松屋|便當|牛肉麵|拉麵|義大利麵|咖哩|狀元香|水餃|自助餐|ubereats|uber eats|foodpanda|外送|7-11|7-eleven|統一超商|全家|familymart|萊爾富|ok超商|午餐|晚餐/i, type: 'expense', category: '飲食', subcat: '' },
+      // 交通
+      { re: /中油|台塑|全國加油|山隆|加油站|加油|92無鉛|95無鉛|98無鉛/i, type: 'expense', category: '交通', subcat: '加油' },
+      { re: /機車|機油|輪胎|保養|換油|洗車|改裝|排氣管|煞車|車行/i, type: 'expense', category: '交通', subcat: '機車保養' },
+      { re: /停車|車位|etag|遠通|國道|過路費/i, type: 'expense', category: '交通', subcat: '停車費' },
+      { re: /捷運|悠遊卡|一卡通|tpass|高鐵|台鐵|火車|公車|客運/i, type: 'expense', category: '交通', subcat: '捷運公車' },
+      { re: /計程車|55688|台灣大車隊|yoxi|line taxi|uber(?!\s*eats)|goshare|wemo|irent/i, type: 'expense', category: '交通', subcat: '計程車' },
+      // 日用品 & 寵物
+      { re: /貓砂|貓糧|貓罐|罐罐|肉泥|飼料|寵物|動物醫院|魚中魚|寵物公園|貓咪|主子/i, type: 'expense', category: '日用品', subcat: '寵物貓咪' },
+      { re: /全聯|家樂福|好市多|costco|大潤發|愛買|美廉社|小北|光南|超市|量販|ikea|宜得利|特力屋|衛生紙/i, type: 'expense', category: '日用品', subcat: '超市採買' },
+      { re: /寶雅|屈臣氏|康是美|沐浴|洗髮|牙膏|清潔|洗衣精/i, type: 'expense', category: '日用品', subcat: '個人清潔' },
+      // 3C電子
+      { re: /youtube|icloud|google one|chatgpt|openai|adobe|office|microsoft|軟體|會員|雲端/i, type: 'expense', category: '3C電子', subcat: '軟體訂閱' },
+      { re: /原價屋|欣亞|順發|良興|三創|鍵盤|滑鼠|螢幕|記憶體|ssd|硬碟|顯卡|筆電|電腦/i, type: 'expense', category: '3C電子', subcat: '電腦周邊' },
+      { re: /保護貼|手機殼|充電|行動電源|傳輸線|耳機|apple store|iphone|ipad/i, type: 'expense', category: '3C電子', subcat: '手機配件' },
+      // 娛樂
+      { re: /netflix|disney|spotify|apple music|kkbox|巴哈姆特|動畫瘋|愛奇藝|hami/i, type: 'expense', category: '娛樂', subcat: '串流訂閱' },
+      { re: /steam|playstation|psn|nintendo|switch|mycard|gash|儲值|課金|遊戲|apex|星穹|神魔|第七史詩/i, type: 'expense', category: '娛樂', subcat: '遊戲課金' },
+      { re: /威秀|秀泰|國賓|美麗華|影城|電影|ktv|錢櫃|好樂迪|星聚點/i, type: 'expense', category: '娛樂', subcat: '電影聚會' },
+      { re: /agoda|booking|airbnb|klook|kkday|飯店|民宿|機票|旅遊|門票/i, type: 'expense', category: '娛樂', subcat: '旅遊出遊' },
+      // 購物
+      { re: /蝦皮|shopee|momo|pchome|酷澎|coupang|露天|淘寶|網購/i, type: 'expense', category: '購物', subcat: '網購蝦皮' },
+      { re: /uniqlo|gu\b|net\b|zara|h&m|nike|adidas|new balance|衣服|外套|褲子|鞋子|球鞋|服飾/i, type: 'expense', category: '購物', subcat: '服飾配件' },
+      { re: /美甲|剪髮|理髮|燙髮|染髮|保養品|化妝品|防曬/i, type: 'expense', category: '購物', subcat: '美妝保養' },
+      // 居家
+      { re: /中華電信|台灣大哥大|遠傳|凱擘|中嘉|寬頻|電信費|通話費|網路費/i, type: 'expense', category: '居家', subcat: '網路電信' },
+      { re: /房租|租金|台電|電費|水費|瓦斯|管理費/i, type: 'expense', category: '居家', subcat: '房租水電' },
+      // 醫療
+      { re: /診所|醫院|掛號|牙醫|眼科|皮膚科|中醫|復健|看病|看診/i, type: 'expense', category: '醫療', subcat: '掛號看診' },
+      { re: /藥局|成藥|保健|維他命|葉黃素|魚油|益生菌/i, type: 'expense', category: '醫療', subcat: '藥局保健' },
+      { re: /保險|產險|壽險|強制險|第三責任|富邦產|國泰產|健保/i, type: 'expense', category: '醫療', subcat: '保險費' },
+      // 學習
+      { re: /誠品|金石堂|墊腳石|博客來|書店|文具|影印|印表|教科書|專題|材料|學費|課程/i, type: 'expense', category: '學習', subcat: '書籍文具' },
+      // 其他
+      { re: /手續費|跨行|代收費|轉帳費|諮詢費|開辦費/i, type: 'expense', category: '其他', subcat: '手續費' },
+      // 收入
+      { re: /薪資|薪水|月薪|工資|打工|兼職|接案/i, type: 'income', category: '薪資', subcat: '正職薪水' },
+      { re: /股利|配息|etf|利息|活存息|回饋|現金回饋|發票中獎/i, type: 'income', category: '回饋投資', subcat: 'ETF配息' },
+      { re: /零用|生活費|獎學金|獎金|年終|紅包/i, type: 'income', category: '零用獎金', subcat: '生活費' },
+      { re: /還款|分帳|代墊|收款|退款|退刷/i, type: 'income', category: '代墊收回', subcat: '合購收款' }
+    ];
+
+    function normalizeMerchantKey(raw) {
+      return String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\(\d+\/\d+期\)/g, '')
+        .replace(/電子發票\s*[a-z]{2}\d+/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function learnMerchantRule(title, type, category, subcat = '', accountId = '') {
+      if (!title || type === 'transfer' || !category) return;
+      const key = normalizeMerchantKey(title);
+      if (key.length < 2 || key.length > 36) return;
+      // Do not pollute rules with generic names
+      const skipGeneric = new Set(['一般', '其他', '雜項', '雜項支出', '網銀明細', '網銀 pdf 明細', '搬家匯入明細', '餘額調整', '早餐', '午餐', '晚餐', '手搖飲料', '加油', '手續費']);
+      if (skipGeneric.has(key) || key === String(category).toLowerCase() || key === String(subcat || '').toLowerCase()) return;
+      const prev = merchantRules[key];
+      merchantRules[key] = {
+        keyword: String(title).trim().replace(/\(\d+\/\d+期\)/g, '').trim().slice(0, 32),
+        type,
+        category,
+        subcat: subcat || '',
+        accountId: accountId || (prev ? prev.accountId : ''),
+        hits: (prev ? Number(prev.hits || 1) : 0) + 1,
+        updatedAt: Date.now()
+      };
+    }
+
+    function matchSmartCategory(rawText, typeHint = 'expense') {
+      const clean = normalizeMerchantKey(rawText);
+      if (!clean) return null;
+      const validCats = new Set(getAllCats(typeHint).map(c => c.id));
+
+      // Tier 1: Learned user merchant rules (exact match first, then longest substring match)
+      const exact = merchantRules[clean];
+      if (exact && exact.type === typeHint && validCats.has(exact.category)) {
+        return { category: exact.category, subcat: exact.subcat || '', accountId: exact.accountId || '', source: 'memory', keyword: exact.keyword };
+      }
+      let bestRule = null;
+      let bestLen = 0;
+      Object.entries(merchantRules).forEach(([k, r]) => {
+        if (!r || r.type !== typeHint || !validCats.has(r.category)) return;
+        if (k.length >= 2 && clean.includes(k) && k.length > bestLen) {
+          bestRule = r;
+          bestLen = k.length;
+        }
+      });
+      if (bestRule) {
+        return { category: bestRule.category, subcat: bestRule.subcat || '', accountId: bestRule.accountId || '', source: 'memory', keyword: bestRule.keyword };
+      }
+
+      // Tier 2: Direct match against user's own category & subcategory names
+      const allCats = getAllCats(typeHint);
+      for (const c of allCats) {
+        for (const s of (c.subs || [])) {
+          if (s && s.length >= 2 && clean.includes(s.toLowerCase())) {
+            return { category: c.id, subcat: s, accountId: '', source: 'subcat', keyword: s };
+          }
+        }
+      }
+
+      // Tier 3: Built-in Taiwan common merchant keyword library
+      for (const rule of TAIWAN_BUILTIN_CAT_RULES) {
+        if (rule.type === typeHint && validCats.has(rule.category) && rule.re.test(rawText)) {
+          let sub = rule.subcat;
+          if (!sub && rule.category === '飲食') {
+            const hr = new Date().getHours();
+            sub = hr < 11 ? '早餐' : (hr < 15 ? '午餐' : (hr < 21 ? '晚餐' : '宵夜點心'));
+          }
+          return { category: rule.category, subcat: sub || '', accountId: '', source: 'builtin', keyword: '' };
+        }
+      }
+      return null;
+    }
+
+    function learnMerchantsFromHistory(showFeedback = false) {
+      let count = 0;
+      transactions.forEach(tx => {
+        if (tx.type === 'transfer' || !tx.title || !tx.category) return;
+        if (tx.category === '其他' && tx.subcat === '餘額調整') return;
+        const before = Object.keys(merchantRules).length;
+        learnMerchantRule(tx.title, tx.type, tx.category, tx.subcat || '', tx.accountId || '');
+        if (Object.keys(merchantRules).length > before) count++;
+      });
+      saveAllData(true);
+      renderMerchantRulesPanel();
+      renderMoreMenuStatuses();
+      if (showFeedback) {
+        showToast(`🧠 學習完成！目前共記憶 ${Object.keys(merchantRules).length} 條商家規則${count > 0 ? '（本次新增 ' + count + ' 條）' : ''}`);
+      }
+    }
+
+    function onQaTitleInput() {
+      if (qaType === 'transfer') return;
+      const val = (document.getElementById('qaTitle')?.value || '').trim();
+      const wrap = document.getElementById('qaAutoCatBadgeWrap');
+      if (!val || val.length < 2) {
+        if (wrap) { wrap.style.display = 'none'; wrap.innerHTML = ''; }
+        return;
+      }
+      const hit = matchSmartCategory(val, qaType);
+      if (hit && !qaUserPickedCat) {
+        qaCategory = hit.category;
+        if (hit.subcat) qaSubcat = hit.subcat;
+        else {
+          const m = getCatMeta(qaType, qaCategory);
+          qaSubcat = (m.subs && m.subs[0]) || '';
+        }
+        renderQaCategories();
+        updateCalcDisplay();
+        if (wrap) {
+          wrap.style.display = 'block';
+          const tagTxt = hit.source === 'memory' ? '🧠 記憶自動分類' : '✨ 智慧歸類';
+          wrap.innerHTML = `<span class="qa-auto-badge">${tagTxt}：${escapeHtml(qaCategory)}${qaSubcat ? ' · ' + escapeHtml(qaSubcat) : ''}</span>`;
+        }
+      }
+    }
+
+    function renderQaFrequentMerchants() {
+      const box = document.getElementById('qaFreqMerchants');
+      if (!box) return;
+      if (qaType === 'transfer' || document.getElementById('qaEditId')?.value) {
+        box.innerHTML = '';
+        return;
+      }
+      const ranked = Object.values(merchantRules)
+        .filter(r => r && r.type === qaType && r.keyword)
+        .sort((a, b) => (Number(b.hits || 0) - Number(a.hits || 0)) || (Number(b.updatedAt || 0) - Number(a.updatedAt || 0)))
+        .slice(0, 8);
+      if (!ranked.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = ranked.map(r => {
+        const meta = getCatMeta(r.type, r.category);
+        return `<button type="button" class="qa-freq-chip" onclick="applyQaFrequentMerchant('${escapeHtml(r.keyword)}')">${meta.emoji} ${escapeHtml(r.keyword)}</button>`;
+      }).join('');
+    }
+
+    function applyQaFrequentMerchant(keyword) {
+      const key = normalizeMerchantKey(keyword);
+      const r = merchantRules[key];
+      document.getElementById('qaTitle').value = keyword;
+      if (r) {
+        qaUserPickedCat = false;
+        qaCategory = r.category;
+        qaSubcat = r.subcat || '';
+        if (r.accountId && accounts.some(a => a.id === r.accountId)) {
+          document.getElementById('qaAccount').value = r.accountId;
+          renderQaAccountCards();
+          updateInstallmentVisibility();
+        }
+        renderQaCategories();
+        updateCalcDisplay();
+        const wrap = document.getElementById('qaAutoCatBadgeWrap');
+        if (wrap) {
+          wrap.style.display = 'block';
+          wrap.innerHTML = `<span class="qa-auto-badge">🧠 已套用記憶：${escapeHtml(qaCategory)}${qaSubcat ? ' · ' + escapeHtml(qaSubcat) : ''}</span>`;
+        }
+      }
+    }
+
+    // Merchant Rules Management Panel in More Menu
+    function populateMerchantRuleCatOptions() {
+      const type = document.getElementById('mruleTypeSelect')?.value || 'expense';
+      const catSel = document.getElementById('mruleCatSelect');
+      if (!catSel) return;
+      const cats = getAllCats(type);
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      populateMerchantRuleSubOptions();
+    }
+
+    function populateMerchantRuleSubOptions() {
+      const type = document.getElementById('mruleTypeSelect')?.value || 'expense';
+      const catId = document.getElementById('mruleCatSelect')?.value || '';
+      const subSel = document.getElementById('mruleSubSelect');
+      if (!subSel) return;
+      const cat = getAllCats(type).find(c => c.id === catId);
+      const subs = (cat && cat.subs) ? cat.subs : [];
+      subSel.innerHTML = `<option value="">（不指定子分類）</option>` + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+
+    function addManualMerchantRule() {
+      const kw = (document.getElementById('mruleKeywordInput').value || '').trim();
+      const type = document.getElementById('mruleTypeSelect').value || 'expense';
+      const cat = document.getElementById('mruleCatSelect').value;
+      const sub = document.getElementById('mruleSubSelect').value || '';
+      if (!kw || kw.length < 2) { showToast('請輸入至少 2 字的商家或關鍵字'); return; }
+      const key = normalizeMerchantKey(kw);
+      merchantRules[key] = { keyword: kw, type, category: cat, subcat: sub, accountId: '', hits: 1, updatedAt: Date.now() };
+      document.getElementById('mruleKeywordInput').value = '';
+      saveAllData(true);
+      renderMerchantRulesPanel();
+      renderMoreMenuStatuses();
+      showToast(`🧠 已記憶「${kw} ➔ ${cat}${sub ? '·' + sub : ''}」`);
+    }
+
+    function deleteMerchantRule(key) {
+      delete merchantRules[key];
+      saveAllData(true);
+      renderMerchantRulesPanel();
+      renderMoreMenuStatuses();
+    }
+
+    function clearAllMerchantRules() {
+      if (!Object.keys(merchantRules).length) return;
+      if (!confirm('確定清空所有已記憶的商家分類規則嗎？（不影響既有明細與內建台灣商家關鍵字）')) return;
+      merchantRules = {};
+      saveAllData(true);
+      renderMerchantRulesPanel();
+      renderMoreMenuStatuses();
+      showToast('已清空商家記憶規則');
+    }
+
+    function renderMerchantRulesPanel() {
+      if (document.getElementById('mruleCatSelect') && !document.getElementById('mruleCatSelect').options.length) {
+        populateMerchantRuleCatOptions();
+      }
+      const entries = Object.entries(merchantRules).sort((a, b) => (Number(b[1].hits || 0) - Number(a[1].hits || 0)) || (Number(b[1].updatedAt || 0) - Number(a[1].updatedAt || 0)));
+      const bdg = document.getElementById('merchantRuleCountBadge');
+      if (bdg) bdg.textContent = `${entries.length} 條記憶`;
+      const box = document.getElementById('merchantRulesList');
+      if (!box) return;
+      if (!entries.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:14px 0;">尚無個人記憶規則（點上方「一鍵學習」或正常記帳後就會自動累積）</div>';
+        return;
+      }
+      box.innerHTML = entries.map(([k, r]) => {
+        const meta = getCatMeta(r.type, r.category);
+        return `
+          <div class="mrule-row">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.keyword)}</div>
+              <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">
+                ${meta.emoji} ${escapeHtml(r.category)}${r.subcat ? ' · ' + escapeHtml(r.subcat) : ''} · 命中 ${r.hits || 1} 次
+              </div>
+            </div>
+            <button type="button" class="mini-btn del" onclick="deleteMerchantRule('${escapeHtml(k)}')">刪</button>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== v19.5 LOCAL ONE-LINE VOICE & TEXT QUICK PARSER ====================
+    function openQuickAddVoice() {
+      openQuickAdd('', 'expense');
+      setTimeout(() => {
+        const inp = document.getElementById('qaSmartInput');
+        if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
+      }, 160);
+    }
+
+    function startQaVoiceInput() {
+      const btn = document.getElementById('qaMicBtn');
+      const inp = document.getElementById('qaSmartInput');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
+        showToast('請直接點 iPhone 鍵盤右下角 🎤 麥克風說出消費！');
+        return;
+      }
+      if (qaVoiceRec) {
+        try { qaVoiceRec.stop(); } catch {}
+        qaVoiceRec = null;
+        if (btn) btn.classList.remove('listening');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'zh-TW';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        qaVoiceRec = rec;
+        if (btn) btn.classList.add('listening');
+        showToast('🎙️ 請說出消費（例：晚餐狀元香185中信）');
+        rec.onresult = ev => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || '';
+          if (spoken && inp) {
+            inp.value = spoken.trim();
+            parseQaSmartInput();
+          }
+        };
+        rec.onerror = () => {
+          if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
+          showToast('可直接用鍵盤右下角 🎤 語音輸入');
+        };
+        rec.onend = () => {
+          qaVoiceRec = null;
+          if (btn) btn.classList.remove('listening');
+        };
+        rec.start();
+      } catch {
+        qaVoiceRec = null;
+        if (btn) btn.classList.remove('listening');
+        if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
+        showToast('請直接點鍵盤右下角 🎤 麥克風輸入');
+      }
+    }
+
+    function matchAccountInText(text) {
+      const low = String(text || '').toLowerCase();
+      // Build scored candidate tokens for each account
+      let bestAcc = null, bestToken = '', bestScore = 0;
+      accounts.forEach(a => {
+        const fullName = String(a.name || '').trim();
+        const baseName = fullName.replace(/（.*?）|\(.*?\)/g, '').trim();
+        const tokens = [fullName, baseName];
+        if (baseName.length >= 2) tokens.push(baseName.slice(0, 2));
+        if (a.group === 'credit') tokens.push('信用卡', '刷卡', baseName.slice(0, 2) + '卡');
+        if (a.group === 'cash') tokens.push('現金', '零錢', '錢包');
+        if (a.group === 'ewallet') tokens.push('行動支付', '電子支付', 'line pay', 'linepay', '街口', '悠遊卡');
+        tokens.forEach(tok => {
+          const tl = tok.trim().toLowerCase();
+          if (tl.length >= 2 && low.includes(tl) && tl.length > bestScore) {
+            bestScore = tl.length;
+            bestToken = tok;
+            bestAcc = a;
+          }
+        });
+      });
+      return bestAcc ? { acc: bestAcc, token: bestToken } : null;
+    }
+
+    function parseSingleSmartSegment(segRaw) {
+      let s = String(segRaw || '').trim();
+      if (!s) return null;
+
+      // 1. Parse Date
+      let date = todayStr(0);
+      if (/大前天/.test(s)) { date = todayStr(-3); s = s.replace(/大前天/g, ' '); }
+      else if (/前天/.test(s)) { date = todayStr(-2); s = s.replace(/前天/g, ' '); }
+      else if (/昨天|昨日/.test(s)) { date = todayStr(-1); s = s.replace(/昨天|昨日/g, ' '); }
+      else if (/今天|今日/.test(s)) { date = todayStr(0); s = s.replace(/今天|今日/g, ' '); }
+      else {
+        const fullDm = s.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})[日號]?/);
+        const shortDm = s.match(/(\d{1,2})[\/月](\d{1,2})[日號]?/);
+        if (fullDm) {
+          date = `${fullDm[1]}-${fullDm[2].padStart(2, '0')}-${fullDm[3].padStart(2, '0')}`;
+          s = s.replace(fullDm[0], ' ');
+        } else if (shortDm && parseInt(shortDm[1], 10) >= 1 && parseInt(shortDm[1], 10) <= 12 && parseInt(shortDm[2], 10) >= 1 && parseInt(shortDm[2], 10) <= 31) {
+          date = `${new Date().getFullYear()}-${shortDm[1].padStart(2, '0')}-${shortDm[2].padStart(2, '0')}`;
+          s = s.replace(shortDm[0], ' ');
+        }
+      }
+
+      // 2. Parse Amount (prefer explicit unit like 185元/塊/$185, otherwise last valid number)
+      let amount = 0;
+      const explicitAmt = s.match(/(?:NT\$|\$)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:元|塊錢|塊|台幣|ntd)/i);
+      if (explicitAmt) {
+        amount = parseFloat((explicitAmt[1] || explicitAmt[2]).replace(/,/g, '')) || 0;
+        s = s.replace(explicitAmt[0], ' ');
+      } else {
+        const allNums = [...s.matchAll(/(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)/g)];
+        if (allNums.length) {
+          const picked = allNums[allNums.length - 1];
+          amount = parseFloat(picked[1].replace(/,/g, '')) || 0;
+          s = s.slice(0, picked.index) + ' ' + s.slice(picked.index + picked[0].length);
+        }
+      }
+      if (!(amount > 0)) return null;
+
+      // 3. Detect Transfer (e.g. "中信轉現金 2000" or "從中信轉到台新 3000")
+      const trfMatch = s.match(/從?([^\s轉]+?)(?:轉帳給|轉帳到|轉給|轉到|轉)([^\s]+)/);
+      if (trfMatch) {
+        const fromHit = matchAccountInText(trfMatch[1]);
+        const toHit = matchAccountInText(trfMatch[2]);
+        if (fromHit && toHit && fromHit.acc.id !== toHit.acc.id) {
+          return {
+            type: 'transfer',
+            date,
+            amount: Math.round(amount * 100) / 100,
+            fromAccountId: fromHit.acc.id,
+            toAccountId: toHit.acc.id,
+            category: '轉帳',
+            subcat: '',
+            title: `${fromHit.acc.name} 轉 ${toHit.acc.name}`
+          };
+        }
+      }
+
+      // 4. Detect Expense vs Income
+      const isIncome = /^(?:收入|進帳|入帳|領|收到)|(?:薪資|薪水|發薪|獎金|年終|零用錢|生活費|配息|股利|活存利息|現金回饋|發票中獎|退款|退刷|還我)/.test(s);
+      const type = isIncome ? 'income' : 'expense';
+
+      // 5. Match Account
+      const accHit = matchAccountInText(s);
+      let accountId = accHit ? accHit.acc.id : (document.getElementById('qaAccount')?.value || accounts[0].id);
+      if (accHit && accHit.token) {
+        const escTok = accHit.token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        s = s.replace(new RegExp(`(?:刷|用|從|付|入|進)?\\s*${escTok}`, 'i'), ' ');
+      }
+
+      // 6. Clean Title & Match Category / Subcat
+      const rawBeforeClean = s.trim();
+      let cleanTitle = s
+        .replace(/(?:花了|花|買了|買|吃了|吃|喝了|喝|付了|付|刷了|刷|用了|用|收到|領了|共|總共)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const smartCat = matchSmartCategory(rawBeforeClean, type) || matchSmartCategory(cleanTitle, type);
+      const fallbackCat = getAllCats(type)[0];
+      const category = smartCat ? smartCat.category : fallbackCat.id;
+      const subcat = smartCat ? (smartCat.subcat || '') : ((fallbackCat.subs && fallbackCat.subs[0]) || '');
+      if (!accHit && smartCat && smartCat.accountId && accounts.some(a => a.id === smartCat.accountId)) {
+        accountId = smartCat.accountId;
+      }
+
+      // Remove explicit meal-word prefix from title if there is a real merchant name remaining (e.g. "晚餐 狀元香" -> "狀元香")
+      if (subcat && cleanTitle.length > subcat.length + 1 && cleanTitle.startsWith(subcat)) {
+        const stripped = cleanTitle.slice(subcat.length).trim();
+        if (stripped.length >= 2) cleanTitle = stripped;
+      }
+      const title = cleanTitle || subcat || category;
+
+      return {
+        type,
+        date,
+        amount: Math.round(amount * 100) / 100,
+        accountId,
+        category,
+        subcat,
+        title: title.slice(0, 48)
+      };
+    }
+
+    function parseQaSmartInput() {
+      const raw = (document.getElementById('qaSmartInput')?.value || '').trim();
+      if (!raw) { showToast('請輸入或說出消費內容（例：晚餐狀元香185中信）'); return; }
+
+      // Split into segments if user entered multiple items separated by 、 / ， / , / ； / ; / newline / 還有
+      const segments = raw.split(/[、，,;；\n]+|(?:\s+還有\s+|\s+另外\s+)/).map(x => x.trim()).filter(Boolean);
+      const results = segments.map(parseSingleSmartSegment).filter(Boolean);
+
+      if (!results.length) {
+        showToast('未偵測到金額數字，請確認格式（例：午餐麥當勞165中信）');
+        return;
+      }
+
+      // Single item -> populate Quick-Add visual sheet directly!
+      if (results.length === 1) {
+        const r = results[0];
+        qaSmartMultiPending = [];
+        const mBox = document.getElementById('qaSmartMultiBox');
+        if (mBox) { mBox.style.display = 'none'; mBox.innerHTML = ''; }
+
+        setQaType(r.type, true);
+        kpExpr = String(r.amount);
+        document.getElementById('qaDate').value = r.date;
+        document.getElementById('qaDateTrf').value = r.date;
+        document.getElementById('qaTitle').value = r.title;
+        if (r.type === 'transfer') {
+          document.getElementById('qaFromAccount').value = r.fromAccountId;
+          document.getElementById('qaToAccount').value = r.toAccountId;
+          updateTransferFlowVisuals();
+        } else {
+          qaCategory = r.category;
+          qaSubcat = r.subcat || '';
+          qaUserPickedCat = true;
+          document.getElementById('qaAccount').value = r.accountId;
+          renderQaCategories();
+          renderQaAccountCards();
+          updateInstallmentVisibility();
+        }
+        syncQaDateVisuals();
+        setQaKeypadState(false);
+        showToast(`✨ 已帶入：${r.title} ${fmtMoneyRaw(r.amount)}（按儲存即完成）`);
+        return;
+      }
+
+      // Multiple items -> show batch preview card inside Quick-Add!
+      qaSmartMultiPending = results.map((r, i) => ({ ...r, checked: true, idx: i }));
+      renderQaSmartMultiPreview();
+      collapseQaKeypadForTyping();
+    }
+
+    function renderQaSmartMultiPreview() {
+      const box = document.getElementById('qaSmartMultiBox');
+      if (!box) return;
+      if (!qaSmartMultiPending.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      const rows = qaSmartMultiPending.map((r, i) => {
+        const meta = getCatMeta(r.type, r.category);
+        const accLabel = r.type === 'transfer'
+          ? `${getAccountById(r.fromAccountId).name}➜${getAccountById(r.toAccountId).name}`
+          : getAccountById(r.accountId).name;
+        const sign = r.type === 'income' ? '+' : (r.type === 'expense' ? '-' : '');
+        const col = r.type === 'income' ? 'var(--income)' : (r.type === 'transfer' ? 'var(--transfer)' : 'var(--expense)');
+        return `
+          <label class="diff-row" style="padding:6px 0;">
+            <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="qaSmartMultiPending[${i}].checked=this.checked" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.emoji} ${escapeHtml(r.title)}</div>
+              <div style="font-size:10.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.date} · ${escapeHtml(r.category)}${r.subcat ? '/' + escapeHtml(r.subcat) : ''} · ${escapeHtml(accLabel)}</div>
+            </div>
+            <strong style="color:${col};white-space:nowrap;">${sign}${fmtMoneyRaw(r.amount)}</strong>
+          </label>`;
+      }).join('');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;color:var(--accent);">✨ 已一次拆出 ${qaSmartMultiPending.length} 筆消費：</div>
+        <div style="max-height:170px;overflow-y:auto;">${rows}</div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-green" style="min-height:36px;font-size:12.5px;" onclick="saveQaSmartMultiAll()">✅ 一次存入全部勾選</button>
+          <button type="button" class="btn btn-gray" style="flex:0.45;min-height:36px;font-size:12px;" onclick="qaSmartMultiPending=[];renderQaSmartMultiPreview()">取消</button>
+        </div>`;
+    }
+
+    async function saveQaSmartMultiAll() {
+      const toSave = qaSmartMultiPending.filter(x => x.checked);
+      if (!toSave.length) { showToast('請先勾選至少 1 筆'); return; }
+      const now = Date.now();
+      const newTxs = [];
+      toSave.forEach((r, idx) => {
+        const tx = {
+          id: `qs_${now}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+          type: r.type,
+          amount: r.amount,
+          date: r.date,
+          category: r.category,
+          subcat: r.subcat || '',
+          title: r.title,
+          status: 'confirmed',
+          tags: [],
+          note: '一句話多筆快速記帳',
+          photo: '',
+          updatedAt: now + idx
+        };
+        if (r.type === 'transfer') {
+          tx.fromAccountId = r.fromAccountId;
+          tx.toAccountId = r.toAccountId;
+          tx.fee = 0;
+        } else {
+          tx.accountId = r.accountId;
+          learnMerchantRule(r.title, r.type, r.category, r.subcat || '', r.accountId);
+        }
+        newTxs.push(tx);
+      });
+
+      transactions = [...newTxs, ...transactions];
+      saveAllData(true);
+      if (!suppressRemoteWrite && fbDb && cloudCfg) {
+        const ref = getLedgerDocRef();
+        const batch = fbDb.batch();
+        newTxs.forEach(tx => batch.set(ref.collection('transactions').doc(tx.id), tx, { merge: true }));
+        await batch.commit();
+      }
+      qaSmartMultiPending = [];
+      closeQuickAdd();
+      renderAll();
+      showToast(`🎉 已一次存入 ${newTxs.length} 筆明細！`);
+    }
+
+    // ==================== v19.5 LOCAL AUTOMATIC FINANCIAL HEALTH INSIGHTS ====================
+    function renderLocalReportInsights({ scopeExp, scopeInc, saveRate, daysSpan, scopedAll, prevExpForMom }) {
+      const box = document.getElementById('repLocalInsights');
+      if (!box) return;
+      const tips = [];
+
+      if (reportScope === 'month') {
+        const budget = Number(settings.monthlyBudget || 15000);
+        const curCyc = getCycleDateRange(viewYear, viewMonth);
+        const totalCycDays = Math.max(1, Math.round((curCyc.end - curCyc.start) / 86400000) + 1);
+        const timePct = Math.min(100, Math.round((daysSpan / totalCycDays) * 100));
+        const budgPct = budget > 0 ? Math.round((scopeExp / budget) * 100) : 0;
+        if (budget > 0) {
+          if (budgPct > 100) tips.push({ ic: '🚨', txt: `本期預算已超支 <strong>${fmtMoney(scopeExp - budget)}</strong>（使用 ${budgPct}%），建議檢視上方 Top 10 大額花費。` });
+          else if (budgPct > timePct + 15) tips.push({ ic: '⚠️', txt: `週期已過 ${timePct}%，但預算已用 ${budgPct}%，花費節奏偏快，剩餘日均建議控制在 <strong>${fmtMoney(Math.max(0, Math.floor((budget - scopeExp) / Math.max(1, totalCycDays - daysSpan + 1))))}/天</strong>。` });
+          else tips.push({ ic: '✅', txt: `週期已過 ${timePct}%，預算僅用 ${budgPct}%，整體消費節奏非常穩健。` });
+        }
+      }
+
+      const expOnly = scopedAll.filter(t => t.type === 'expense');
+      if (expOnly.length && scopeExp > 0) {
+        const catMap = {};
+        expOnly.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount || 0); });
+        const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
+        if (topCat) {
+          const pct = Math.round((topCat[1] / scopeExp) * 100);
+          const meta = getCatMeta('expense', topCat[0]);
+          tips.push({ ic: meta.emoji, txt: `本期最大開銷為「<strong>${escapeHtml(topCat[0])}</strong>」，共 <strong>${fmtMoney(topCat[1])}</strong>（佔總支出 ${pct}%）。` });
+        }
+      }
+
+      if (prevExpForMom !== null && prevExpForMom > 0 && scopeExp > 0) {
+        const deltaPct = Math.round(((scopeExp - prevExpForMom) / prevExpForMom) * 100);
+        if (deltaPct >= 20) tips.push({ ic: '📈', txt: `本期支出較上期增加 <strong>+${deltaPct}%</strong>（多花 ${fmtMoney(scopeExp - prevExpForMom)}），可留意是否有一次性大筆消費。` });
+        else if (deltaPct <= -15) tips.push({ ic: '🎉', txt: `本期支出比上期省下 <strong>${Math.abs(deltaPct)}%</strong>（少花 ${fmtMoney(prevExpForMom - scopeExp)}），省錢成效很有感！` });
+      }
+
+      const monthlyLoanSum = loans.filter(l => l.paidMonths < l.totalMonths).reduce((s, l) => s + calcLoanMetrics(l).monthlyOutflow, 0);
+      if (monthlyLoanSum > 0) {
+        tips.push({ ic: '🏦', txt: `目前進行中的分期／貸款每月實付合計約 <strong>${fmtMoney(monthlyLoanSum)}</strong>（已含轉帳／代收手續費）。` });
+      }
+
+      if (!tips.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = tips.slice(0, 4).map(t => `<div class="insight-item"><span class="ic">${t.ic}</span><span>${t.txt}</span></div>`).join('');
+    }
+
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderMoreMenuStatuses(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
@@ -8552,7 +9376,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.4';
+    const APP_VERSION = 'v19.5';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -8699,6 +9523,7 @@ ${result.info.notes || ''}
 
     // ==================== INIT ====================
     loadAll();
+    if (!Object.keys(merchantRules).length && transactions.length) learnMerchantsFromHistory(false);
     if (localStorage.getItem(STORE_PIN)) openPinOverlay('unlock');
     renderAll();
     fetchExchangeRates(false);
