@@ -876,6 +876,225 @@
     .diff-row:last-child { border-bottom: none; }
     .rec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--sep); }
     .rec-row:last-child { border-bottom: none; }
+  
+    /* ==================== v17 GLOBAL NO-WRAP & MOBILE POLISH ==================== */
+    .topbar-left { min-width: 0; flex: 1; }
+    .topbar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { flex-shrink: 0; flex-wrap: nowrap; }
+    .cloud-pill { white-space: nowrap; flex-shrink: 0; }
+    .icon-btn { flex-shrink: 0; }
+
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: nowrap; }
+    .hero-top > div { min-width: 0; flex: 1; }
+    .hero-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-sub-meta { font-size: 10.5px; opacity: 0.78; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .hero-action-btn {
+      flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+      border: none; background: rgba(255, 255, 255, 0.2); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(6px); line-height: 1.2; transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+    .hero-action-btn:active { opacity: 0.8; transform: scale(0.96); }
+    .hero-amount { font-size: clamp(27px, 8vw, 34px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-net-pill { white-space: nowrap; flex-shrink: 0; }
+    .hero-stat-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(10px, 2.7vw, 11px); }
+    .hero-stat-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(12.5px, 3.6vw, 15.5px); }
+    .budget-head { white-space: nowrap; gap: 8px; }
+    .budget-head span { overflow: hidden; text-overflow: ellipsis; }
+
+    .month-pill { white-space: nowrap; flex-shrink: 0; }
+    .month-pill span, .month-pill button { white-space: nowrap; }
+    .view-toggle { flex-shrink: 0; }
+    .view-toggle button { white-space: nowrap; flex-shrink: 0; }
+
+    .seg { flex-wrap: nowrap; }
+    .seg-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.1vw, 12.5px); padding: 8px 4px; }
+
+    .btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px 12px; font-size: clamp(12.5px, 3.5vw, 14px); }
+    .btn-row > .btn { min-width: 0; padding: 9px 10px; font-size: clamp(11.5px, 3.2vw, 13px); }
+    .mini-btn { white-space: nowrap; flex-shrink: 0; }
+    .badge { white-space: nowrap; flex-shrink: 0; }
+    .tag-pill { white-space: nowrap; flex-shrink: 0; }
+    .acc-pill { white-space: nowrap; flex-shrink: 0; max-width: 118px; overflow: hidden; text-overflow: ellipsis; }
+    .chip { white-space: nowrap; flex-shrink: 0; }
+    .quick-chip { white-space: nowrap; flex-shrink: 0; }
+    .tab-btn { white-space: nowrap; }
+    .tab-btn span { white-space: nowrap; }
+
+    .card-header { flex-wrap: nowrap; gap: 8px; }
+    .card-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(13.5px, 3.8vw, 15px); }
+    .card-header > button, .card-header > span, .card-header > div { flex-shrink: 0; white-space: nowrap; }
+
+    .etf-top { flex-wrap: nowrap; }
+    .etf-top > div:first-child { min-width: 0; flex: 1; }
+    .etf-sym { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .etf-pnl { flex-shrink: 0; white-space: nowrap; text-align: right; }
+    .etf-grid > div { min-width: 0; }
+    .etf-grid-lbl, .etf-grid-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .etf-actions > .btn { white-space: nowrap; font-size: 12px; padding: 6px 8px; }
+
+    .acc-info { min-width: 0; flex: 1; }
+    .acc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acc-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acc-bal { flex-shrink: 0; white-space: nowrap; text-align: right; }
+    .acc-extra-bar { flex-wrap: nowrap; gap: 6px; }
+    .acc-extra-bar > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tx-body { min-width: 0; flex: 1; }
+    .tx-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-right { flex-shrink: 0; text-align: right; }
+    .tx-amt, .tx-avail, .tx-dep { white-space: nowrap; }
+    .day-head { flex-wrap: nowrap; gap: 8px; }
+    .day-head > span:first-child { white-space: nowrap; }
+    .day-head > span:last-child { white-space: nowrap; flex-shrink: 0; }
+
+    .mb-budget-left { min-width: 0; flex: 1; }
+    .mb-budget-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mb-budget-spent { white-space: nowrap; flex-shrink: 0; }
+    .mb-budget-foot { white-space: nowrap; gap: 8px; }
+    .mb-budget-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reward-head { white-space: nowrap; gap: 6px; }
+    .reward-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .more-row-left { min-width: 0; flex: 1; }
+    .more-row-right { white-space: nowrap; flex-shrink: 0; }
+    .more-row-val { white-space: nowrap; }
+    .more-back-btn { white-space: nowrap; flex-shrink: 0; }
+    .more-sub-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .update-banner button { white-space: nowrap; flex-shrink: 0; }
+
+    .qa-type-btn { white-space: nowrap; flex-shrink: 0; }
+    .qa-hero-cat-line { white-space: nowrap; overflow: hidden; }
+    .qa-hero-sub-pill { white-space: nowrap; flex-shrink: 0; }
+    .qa-bal-preview { white-space: nowrap; }
+    .qa-sec-head { white-space: nowrap; gap: 8px; }
+    .qa-sec-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-tile span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .subcat-pill { white-space: nowrap; flex-shrink: 0; }
+    .qa-date-chip { white-space: nowrap; flex-shrink: 0; }
+    .qa-more-btn { white-space: nowrap; flex-shrink: 0; }
+    .k-btn { white-space: nowrap; }
+    .debt-row > div:last-child { white-space: nowrap; flex-shrink: 0; }
+
+    /* ==================== v17 MULTI-BRAND MIGRATION TOOL ==================== */
+    .mig-brand-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .mig-brand-card {
+      background: var(--bg-sub); border: 1px solid var(--sep); border-radius: 11px;
+      padding: 8px 6px; text-align: center; cursor: pointer; transition: all 0.14s ease;
+    }
+    .mig-brand-card.active {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .mig-brand-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .mig-brand-hint { font-size: 9.5px; color: var(--text-sec); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mig-map-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
+    }
+    .mig-map-grid .field { margin-bottom: 0; }
+    .mig-map-grid label { font-size: 11px; margin-bottom: 3px; white-space: nowrap; }
+    .mig-map-grid select { padding: 7px 8px; font-size: 12px; border-radius: 9px; }
+    .mig-chk-row {
+      display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 0; cursor: pointer;
+    }
+    .mig-chk-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+    .mig-preview-stat {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 9px; text-align: center;
+    }
+    .mig-stat-box {
+      background: var(--bg-elev); border-radius: 10px; padding: 7px 4px; border: 0.5px solid var(--sep);
+    }
+    .mig-stat-box .lbl { font-size: 9.5px; color: var(--text-sec); white-space: nowrap; }
+    .mig-stat-box .val { font-size: 13.5px; font-weight: 800; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  
+  
+    /* ==================== v18 FLAGSHIP MODULES CSS ==================== */
+    .mom-badge {
+      display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 5px;
+      border-radius: 999px; margin-top: 3px; white-space: nowrap;
+    }
+    .mom-badge.up-bad { background: var(--expense-soft); color: var(--expense); }
+    .mom-badge.dn-good { background: var(--income-soft); color: var(--income); }
+    .mom-badge.flat { background: var(--bg-elev); color: var(--text-sec); }
+
+    .top10-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 0;
+      border-bottom: 0.5px solid var(--sep); cursor: pointer;
+    }
+    .top10-row:last-child { border-bottom: none; }
+    .top10-rank {
+      width: 24px; height: 24px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      background: var(--bg-sub); color: var(--text-sec);
+    }
+    .top10-rank.r1 { background: rgba(245, 158, 11, 0.22); color: #F59E0B; }
+    .top10-rank.r2 { background: rgba(148, 163, 184, 0.24); color: #94A3B8; }
+    .top10-rank.r3 { background: rgba(217, 119, 6, 0.22); color: #D97706; }
+
+    .cc-stmt-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 0;
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .cc-stmt-row:last-child { border-bottom: none; }
+    .cc-stmt-chk {
+      width: 20px; height: 20px; accent-color: var(--income); flex-shrink: 0; cursor: pointer;
+    }
+    .cc-stmt-row.checked .cc-stmt-title { opacity: 0.55; text-decoration: line-through; }
+
+    .goal-card, .loan-card, .ledger-card {
+      background: var(--bg-sub); border: 0.5px solid var(--sep);
+      border-radius: 15px; padding: 12px 13px; margin-bottom: 10px;
+    }
+    .ledger-card.active {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .goal-head, .loan-head, .ledger-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .loan-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin: 8px 0; padding: 8px; border-radius: 11px; background: var(--bg-elev);
+      font-variant-numeric: tabular-nums;
+    }
+    .loan-grid > div { min-width: 0; }
+    .loan-grid .lbl { font-size: 10px; color: var(--text-sec); white-space: nowrap; }
+    .loan-grid .val { font-size: 13px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Fullscreen 4-Digit PIN Lock Overlay */
+    #pinLockOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg); backdrop-filter: blur(20px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 20px calc(24px + var(--safe-bottom));
+    }
+    #pinLockOverlay.open { display: flex; }
+    .pin-logo { font-size: 42px; margin-bottom: 10px; }
+    .pin-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+    .pin-sub { font-size: 12.5px; color: var(--text-sec); margin-bottom: 22px; text-align: center; }
+    .pin-dots { display: flex; gap: 16px; margin-bottom: 26px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--text-muted); background: transparent;
+      transition: all 0.14s ease;
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.12); }
+    .pin-dot.err { background: var(--expense); border-color: var(--expense); }
+    .pin-pad {
+      display: grid; grid-template-columns: repeat(3, 74px); gap: 14px;
+    }
+    .pin-key {
+      width: 74px; height: 74px; border-radius: 50%;
+      border: 0.5px solid var(--sep); background: var(--bg-elev); color: var(--text);
+      font-size: 24px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none; transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .pin-key:active { transform: scale(0.92); background: var(--accent-soft); }
+    .pin-key.ghost { background: transparent; border-color: transparent; font-size: 13px; color: var(--text-sec); font-weight: 700; }
+  
   </style>
 </head>
 <body>
@@ -1000,7 +1219,7 @@
         <div class="hero-card asset">
           <div class="hero-top">
             <span class="hero-label">總資產淨值（Net Worth）</span>
-            <button style="border:none;background:rgba(255,255,255,0.18);color:#fff;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer" onclick="openAccountModal()">＋ 新增帳戶</button>
+            <button type="button" class="hero-action-btn" onclick="openAccountModal()">＋ 新增帳戶</button>
           </div>
           <div class="hero-amount" id="netWorthVal">$0</div>
           <div class="hero-stats three">
@@ -1034,10 +1253,10 @@
         <div class="hero-card etf">
           <div class="hero-top">
             <div>
-              <span class="hero-label" id="etfHeroTitleLabel">台股 / ETF · 預估庫存總淨值</span>
-              <div style="font-size:10px;opacity:0.76;margin-top:2px" id="etfLastUpdateText">尚未刷新報價</div>
+              <span class="hero-label" id="etfHeroTitleLabel">台股 / ETF · 預估總淨值</span>
+              <div class="hero-sub-meta" id="etfLastUpdateText">尚未刷新報價</div>
             </div>
-            <button style="border:none;background:rgba(255,255,255,0.2);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer" id="etfRefreshBtn" onclick="refreshAllEtfPrices(true)">🔄 刷新報價</button>
+            <button type="button" class="hero-action-btn" id="etfRefreshBtn" onclick="refreshAllEtfPrices(true)">🔄 刷新報價</button>
           </div>
           <div class="hero-amount" id="etfTotalMarketVal">$0</div>
           <div class="hero-stats three">
@@ -1058,7 +1277,7 @@
 
         <div class="btn-row" style="margin-bottom:12px;">
           <button class="btn btn-primary" onclick="openEtfModal()">＋ 新增台股 / ETF</button>
-          <button class="btn btn-gray" style="flex:0.75" onclick="toggleEtfFeeMode()" id="etfFeeToggleBtn">含稅費估算：開</button>
+          <button class="btn btn-gray" style="flex:0.72" onclick="toggleEtfFeeMode()" id="etfFeeToggleBtn">含稅費：開</button>
         </div>
 
         <div id="etfListContainer"></div>
@@ -1126,6 +1345,14 @@
         <div class="card" id="repTagDetailCard" style="display:none;">
           <div class="card-header"><h2 class="card-title" id="repTagDetailTitle">標籤明細</h2></div>
           <div id="repTagDetailList"></div>
+        </div>
+
+        <div class="card" id="repTop10Card">
+          <div class="card-header">
+            <h2 class="card-title">🏆 本期單筆支出 Top 10</h2>
+            <span class="badge amber" id="repTop10Badge">前 10 大</span>
+          </div>
+          <div id="repTop10List"></div>
         </div>
 
         <div class="card" id="repTrendCard">
@@ -1210,9 +1437,19 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v16</span>
+            <span class="badge blue" id="moreMenuVerBadge">v18</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
+              <span class="more-row-left">
+                <span class="more-row-icon">📚</span>
+                <span class="more-row-title">多帳本切換與共享邀請</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent" id="moreRowLedgerStatus">我的個人帳本</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="openMorePanel('cloud')">
               <span class="more-row-left">
                 <span class="more-row-icon">☁️</span>
@@ -1229,7 +1466,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v16 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v18 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1240,6 +1477,25 @@
               </span>
               <span class="more-row-right">
                 <span class="ios-switch" id="morePrivacySwitch"></span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="promptCycleStartDay()">
+              <span class="more-row-left">
+                <span class="more-row-icon">📅</span>
+                <span class="more-row-title">每月預算結算起始日</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val accent" id="moreRowCycleDayStatus">每月 1 日</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="togglePinLockFromMenu()">
+              <span class="more-row-left">
+                <span class="more-row-icon">🔒</span>
+                <span class="more-row-title">App 啟動 PIN 密碼鎖</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch" id="morePinSwitch"></span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="toggleTheme()">
@@ -1260,6 +1516,26 @@
             <span class="more-group-head-left">✨ 進階記帳工具</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('goals')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🐷</span>
+                <span class="more-row-title">存錢罐目標追蹤</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green" id="moreRowGoalStatus">0 個目標</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('loans')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🏦</span>
+                <span class="more-row-title">貸款分期本息自動計算</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowLoanStatus">尚無貸款</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="openMorePanel('debts')">
               <span class="more-row-left">
                 <span class="more-row-icon">🤝</span>
@@ -1352,12 +1628,22 @@
           </div>
         </div>
 
-        <!-- Group 4: 分類、匯出與備份還原 -->
+        <!-- Group 4: 分類、搬家與備份還原 -->
         <div class="more-group">
           <div class="more-group-head">
-            <span class="more-group-head-left">💾 分類與備份還原</span>
+            <span class="more-group-head-left">💾 分類、搬家與備份</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="openMorePanel('migrate')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🚚</span>
+                <span class="more-row-title">從其他記帳 App 無痛搬家</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">MOZE / CW / 多品牌</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="openMorePanel('categories')">
               <span class="more-row-left">
                 <span class="more-row-icon">🎨</span>
@@ -1400,15 +1686,144 @@
           <span style="width:42px;"></span>
         </div>
 
+        <!-- Panel 0: Multi-Ledger Switcher & Family/Friend Sharing (NEW in v18) -->
+        <div class="more-panel" id="more-panel-ledgers" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🤝 分享給家人朋友使用</h2>
+              <span class="badge green">零費用</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              想讓親友自己記帳請複製「<strong>純淨獨立網址</strong>」（資料完全存在對方手機，彼此獨立）；想跟伴侶或家人記同一本公費帳請複製「<strong>共享邀請連結</strong>」。
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="copyCleanAppUrl()">🔗 複製純淨網址</button>
+              <button type="button" class="btn btn-green" onclick="copySharedLedgerInviteLink()">🤝 共享邀請連結</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📚 我的帳本清單</h2>
+              <span class="badge blue" id="ledgerCountBadge">1 本</span>
+            </div>
+            <div id="ledgerProfilesList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">＋ 新增獨立／共享帳本</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>帳本圖示</label><input type="text" id="newLedgerEmoji" value="💑" placeholder="📒 💑 🏠 ✈️" /></div>
+              <div class="field"><label>帳本名稱 *</label><input type="text" id="newLedgerName" placeholder="例：情侶公費、日本旅遊" /></div>
+            </div>
+            <div class="field">
+              <label>雲端同步碼（選填；已連線 Firebase 時自動建立獨立同步帳本）</label>
+              <input type="text" id="newLedgerSyncKey" placeholder="留空將自動產生安全隨機同步碼" />
+            </div>
+            <button type="button" class="btn btn-soft" onclick="createAndSwitchLedger()">建立並切換至新帳本</button>
+          </div>
+        </div>
+
+        <!-- Panel 0B: Saving Goals / Piggy Bank (NEW in v18) -->
+        <div class="more-panel" id="more-panel-goals" style="display:none;">
+          <div class="hero-card" style="background:linear-gradient(135deg,#059669 0%,#0D9488 100%);margin-bottom:12px;">
+            <div class="hero-top">
+              <span class="hero-label">存錢罐目標總進度</span>
+              <span class="badge blue" style="background:rgba(255,255,255,0.2);color:#fff;" id="goalsSummaryPctBadge">0%</span>
+            </div>
+            <div class="hero-amount" id="goalsTotalSavedVal">$0</div>
+            <div class="hero-stats">
+              <div>
+                <div class="hero-stat-label">目標總金額</div>
+                <div class="hero-stat-val" id="goalsTotalTargetVal">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">距離達成還差</div>
+                <div class="hero-stat-val" id="goalsTotalRemainVal">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">＋ 新增存錢罐目標</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>圖示</label><input type="text" id="goalEmojiInput" value="✈️" placeholder="✈️ 💻 🏍️ 🏠" /></div>
+              <div class="field"><label>目標名稱 *</label><input type="text" id="goalNameInput" placeholder="例：日本旅遊、緊急預備金" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>目標金額 *</label><input type="number" id="goalTargetInput" inputmode="numeric" placeholder="50000" /></div>
+              <div class="field"><label>目前已存</label><input type="number" id="goalSavedInput" inputmode="numeric" placeholder="0" /></div>
+            </div>
+            <div class="field"><label>預計達成日期（選填，系統自動算每月建議存款）</label><input type="date" id="goalDeadlineInput" /></div>
+            <button type="button" class="btn btn-primary" onclick="addSavingGoal()">建立存錢目標</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">🐷 進行中的存錢罐</h2></div>
+            <div id="savingGoalsList"></div>
+          </div>
+        </div>
+
+        <!-- Panel 0C: Loan Amortization Calculator & Tracker (NEW in v18) -->
+        <div class="more-panel" id="more-panel-loans" style="display:none;">
+          <div class="hero-card asset" style="margin-bottom:12px;">
+            <div class="hero-top">
+              <span class="hero-label">貸款分期本息追蹤</span>
+              <span class="badge amber" id="loansCountBadge">0 筆進行中</span>
+            </div>
+            <div class="hero-stats three" style="margin-top:4px;">
+              <div>
+                <div class="hero-stat-label">總剩餘本金</div>
+                <div class="hero-stat-val" id="loansTotalRemainVal" style="color:#FDA4AF">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">每月總還款</div>
+                <div class="hero-stat-val" id="loansMonthlySumVal">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">預估總利息</div>
+                <div class="hero-stat-val" id="loansTotalInterestVal" style="color:#FBBF24">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">＋ 新增貸款 / 分期試算</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>貸款名稱 *</label><input type="text" id="loanNameInput" placeholder="例：機車分期、學貸" /></div>
+              <div class="field"><label>貸款本金 (TWD) *</label><input type="number" id="loanPrincipalInput" inputmode="numeric" placeholder="80000" oninput="previewLoanCalc()" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>年利率 %（無息填 0）</label><input type="number" id="loanRateInput" inputmode="decimal" step="0.01" value="0" oninput="previewLoanCalc()" /></div>
+              <div class="field"><label>總期數（月）*</label><input type="number" id="loanMonthsInput" inputmode="numeric" placeholder="24" oninput="previewLoanCalc()" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>目前已繳期數</label><input type="number" id="loanPaidInput" inputmode="numeric" value="0" oninput="previewLoanCalc()" /></div>
+              <div class="field"><label>每月扣款帳戶</label><select id="loanAccountSelect"></select></div>
+            </div>
+            <label class="mig-chk-row" style="margin-bottom:8px;">
+              <input type="checkbox" id="loanIncludeNetWorth" checked />
+              <span>將剩餘本金計入「資產/ETF」總負債計算</span>
+            </label>
+            <div id="loanPreviewBox" class="sync-status-card" style="display:none;margin-bottom:9px;font-size:12px;"></div>
+            <button type="button" class="btn btn-primary" onclick="addLoanItem()">新增並追蹤此貸款</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">📋 我的貸款清單</h2></div>
+            <div id="loansListContainer"></div>
+          </div>
+        </div>
+
         <!-- Panel 1: App Version & OTA Update -->
         <div class="more-panel" id="more-panel-ota" style="display:none;">
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v16</span>
+              <span class="badge blue" id="appVersionBadge">v18</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v16</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v18</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1438,16 +1853,16 @@
               </div>
             </div>
             <div class="btn-row" style="margin-bottom:8px;">
-              <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並啟動同步</button>
-              <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.5;display:none" onclick="disconnectFirebase()">中斷</button>
+              <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並同步</button>
+              <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.45;display:none" onclick="disconnectFirebase()">中斷</button>
             </div>
             <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
               <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
               <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
             </div>
             <div class="btn-row">
-              <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製跨裝置配對碼</button>
-              <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼連線</button>
+              <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製配對碼</button>
+              <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼</button>
             </div>
           </div>
         </div>
@@ -1478,8 +1893,8 @@
           <div class="card">
             <div class="card-header"><h2 class="card-title">＋ 新增借還款 / 代墊紀錄</h2></div>
             <div class="seg" style="margin-bottom:10px;">
-              <button type="button" class="seg-btn active" id="debtDirLend" onclick="setDebtFormDir('lend')">💰 別人欠我（代墊）</button>
-              <button type="button" class="seg-btn" id="debtDirBorrow" onclick="setDebtFormDir('borrow')">💸 我欠別人（借入）</button>
+              <button type="button" class="seg-btn active" id="debtDirLend" onclick="setDebtFormDir('lend')">💰 別人欠我</button>
+              <button type="button" class="seg-btn" id="debtDirBorrow" onclick="setDebtFormDir('borrow')">💸 我欠別人</button>
             </div>
             <div class="form-grid">
               <div class="field"><label>對象姓名 *</label><input type="text" id="debtPersonInput" placeholder="例：阿明、家人" /></div>
@@ -1527,8 +1942,8 @@
         <!-- Panel 5: Smart Compare & Group Split -->
         <div class="more-panel" id="more-panel-compare" style="display:none;">
           <div id="fxStatusBanner" class="api-status warn">
-            <span id="fxStatusText">匯率狀態：初始化中...</span>
-            <button style="border:none;background:rgba(255,255,255,0.16);color:inherit;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer" onclick="fetchExchangeRates(true)">刷新</button>
+            <span id="fxStatusText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">匯率狀態：初始化中...</span>
+            <button type="button" class="mini-btn" style="background:rgba(255,255,255,0.16);color:inherit;" onclick="fetchExchangeRates(true)">刷新</button>
           </div>
 
           <div class="card">
@@ -1627,7 +2042,7 @@
             </p>
             <div class="btn-row">
               <button type="button" class="btn btn-soft" style="font-size:13px;" onclick="scanDuplicateTransactions()">🔍 掃描重複明細</button>
-              <button type="button" class="btn btn-danger" style="font-size:13px;" onclick="scanImportedStatementTxs()">↩️ 撤銷匯入的帳單明細</button>
+              <button type="button" class="btn btn-danger" style="font-size:13px;" onclick="scanImportedStatementTxs()">↩️ 撤銷匯入明細</button>
             </div>
             <div id="dupScanResultArea" style="margin-top:10px;"></div>
           </div>
@@ -1689,19 +2104,75 @@
           </div>
         </div>
 
+        <!-- Panel 11: Painless Multi-Brand Bookkeeping App Importer (NEW in v17) -->
+        <div class="more-panel" id="more-panel-migrate" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🚚 一鍵無痛搬家（多品牌匯入）</h2>
+              <span class="badge green">🔒 本機解析</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              支援直接匯入各大記帳 App 匯出的 <strong>CSV / TSV / .xls</strong> 檔案，自動辨識欄位與 Big5／UTF-8 編碼，還能幫你<strong>自動建立原本的帳戶與分類</strong>，零資料遺失快速轉移。
+            </p>
+            <div style="font-size:11px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">點選你原本使用的 App 查看匯出路徑：</div>
+            <div class="mig-brand-grid" id="migBrandGrid"></div>
+            <div id="migBrandGuide" class="sync-status-card" style="margin-bottom:10px;font-size:11.5px;line-height:1.55;"></div>
+
+            <div class="field">
+              <label>選擇從原 App 匯出的明細檔（.csv / .tsv / .xls）</label>
+              <input type="file" id="migFileInput" accept=".csv,.tsv,.txt,.xls,text/csv,text/tab-separated-values,application/vnd.ms-excel" onchange="handleMigrateFileSelect(event)" />
+            </div>
+          </div>
+
+          <div class="card" id="migMapperCard" style="display:none;">
+            <div class="card-header">
+              <h2 class="card-title">⚙️ 欄位自動對應（可手動微調）</h2>
+              <span class="badge blue" id="migDetectedBrandBadge">自動偵測</span>
+            </div>
+            <div class="mig-map-grid">
+              <div class="field"><label>日期欄位 *</label><select id="migColDate" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>金額欄位 *</label><select id="migColAmount" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>收支類型（支出/收入/轉帳）</label><select id="migColType" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>收入欄位（若分兩欄填此）</label><select id="migColIncome" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>主分類欄位</label><select id="migColCategory" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>子分類欄位</label><select id="migColSubcat" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>帳戶 / 轉出帳戶</label><select id="migColAccount" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>轉入帳戶（轉帳專用）</label><select id="migColToAccount" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>品項 / 店家 / 備註</label><select id="migColTitle" onchange="refreshMigratePreview()"></select></div>
+              <div class="field"><label>標籤（選填）</label><select id="migColTags" onchange="refreshMigratePreview()"></select></div>
+            </div>
+            <div style="border-top:0.5px solid var(--sep);padding-top:8px;">
+              <label class="mig-chk-row"><input type="checkbox" id="migOptCreateAcc" checked onchange="refreshMigratePreview()" /><span>自動補建目前還沒有的<strong>帳戶</strong>（不用手動一個個建）</span></label>
+              <label class="mig-chk-row"><input type="checkbox" id="migOptCreateCat" checked onchange="refreshMigratePreview()" /><span>自動補建目前還沒有的<strong>自訂分類／子分類</strong></span></label>
+              <label class="mig-chk-row"><input type="checkbox" id="migOptDedup" checked onchange="refreshMigratePreview()" /><span>自動略過已存在的重複明細（防止重複匯入 ×2）</span></label>
+            </div>
+          </div>
+
+          <div class="card" id="migPreviewCard" style="display:none;">
+            <div class="card-header">
+              <h2 class="card-title">👀 搬家預覽與確認</h2>
+              <span class="badge green" id="migPreviewCountBadge">0 筆</span>
+            </div>
+            <div id="migPreviewStats" class="mig-preview-stat"></div>
+            <div id="migNewAssetsHint" class="sync-status-card" style="display:none;margin-bottom:9px;font-size:11.5px;line-height:1.5;"></div>
+            <div id="migPreviewRows" style="max-height:240px;overflow-y:auto;margin-bottom:10px;"></div>
+            <button type="button" class="btn btn-primary" id="migExecuteBtn" onclick="executeMigrationImport()">🚀 確認一鍵無痛匯入</button>
+          </div>
+        </div>
+
         <!-- Panel 11: Backup, CSV Export & Universal Account Presets -->
         <div class="more-panel" id="more-panel-backup" style="display:none;">
           <div class="card">
             <div class="card-header"><h2 class="card-title">📊 匯出報表與 JSON 備份還原</h2></div>
-            <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="exportTransactionsCSV()">📊 匯出 CSV 明細報表（Excel UTF-8 不亂碼）</button>
+            <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="exportTransactionsCSV()">📊 匯出 CSV 明細報表（Excel）</button>
             <div class="btn-row" style="margin-bottom:12px;">
               <button class="btn btn-primary" onclick="exportBackupJSON()">💾 匯出完整 JSON 備份</button>
               <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">📥 匯入還原</button>
               <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
             </div>
             <div style="font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速套用帳戶範本（適合新使用者或家人朋友）</div>
-            <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="applyUniversalBankPreset()">🏦 套用「大眾通用帳戶組」（主力銀行＋信用卡＋現金＋行動支付）</button>
-            <button type="button" class="btn btn-gray" style="margin-bottom:12px;" onclick="applyPersonalBankPreset()">⚡ 套用「雙銀行中轉帳戶組」（中信＋台新＋信用卡）</button>
+            <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="applyUniversalBankPreset()">🏦 套用大眾通用帳戶組</button>
+            <button type="button" class="btn btn-gray" style="margin-bottom:12px;" onclick="applyPersonalBankPreset()">⚡ 套用雙銀行中轉帳戶組</button>
             <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ 清空本機明細</button>
           </div>
         </div>
@@ -2069,6 +2540,59 @@
     </div>
   </div>
 
+  <!-- ==================== CREDIT CARD BILLING CYCLE STATEMENT MODAL (v18) ==================== -->
+  <div class="modal-backdrop" id="ccStatementModal" onclick="if(event.target===this) closeCcStatementModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="ccStmtTitle">💳 信用卡結帳週期對帳</h2>
+        <button type="button" class="sheet-close" onclick="closeCcStatementModal()">×</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div class="month-pill" style="background:var(--bg-sub);color:var(--text);">
+          <button type="button" style="color:var(--text)" onclick="shiftCcStmtCycle(-1)">‹</button>
+          <span id="ccStmtRangeLabel">結帳週期</span>
+          <button type="button" style="color:var(--text)" onclick="shiftCcStmtCycle(1)">›</button>
+        </div>
+        <span class="badge blue" id="ccStmtStatusBadge">本期已出帳</span>
+      </div>
+      <div class="mig-preview-stat" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
+        <div class="mig-stat-box"><div class="lbl">本期消費總額</div><div class="val" id="ccStmtTotalVal" style="color:var(--expense)">$0</div></div>
+        <div class="mig-stat-box"><div class="lbl">已核對進度</div><div class="val" id="ccStmtCheckVal" style="color:var(--income)">0 / 0</div></div>
+        <div class="mig-stat-box"><div class="lbl">每月結帳日</div><div class="val" id="ccStmtBillDayVal">15 日</div></div>
+      </div>
+      <div id="ccStmtList" style="max-height:46vh;overflow-y:auto;margin-bottom:12px;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft" onclick="checkAllCcStmtItems()">✓ 全部標記已核對</button>
+        <button type="button" class="btn btn-primary" onclick="closeCcStatementModal();openPayCardModal()">💳 前往繳卡費</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN 4-DIGIT PIN LOCK OVERLAY (v18) ==================== -->
+  <div id="pinLockOverlay">
+    <div class="pin-logo">🔒</div>
+    <div class="pin-title" id="pinOverlayTitle">輸入 4 碼解鎖密碼</div>
+    <div class="pin-sub" id="pinOverlaySub">保護你的資產與記帳隱私</div>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" onclick="pinKeyPress('1')">1</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('2')">2</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('3')">3</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('4')">4</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('5')">5</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('6')">6</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('7')">7</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('8')">8</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('9')">9</button>
+      <button type="button" class="pin-key ghost" id="pinCancelBtn" onclick="cancelPinOverlay()">取消</button>
+      <button type="button" class="pin-key" onclick="pinKeyPress('0')">0</button>
+      <button type="button" class="pin-key ghost" onclick="pinKeyPress('⌫')">⌫</button>
+    </div>
+  </div>
+
   <!-- ==================== MOBILE CARRIER BARCODE MODAL ==================== -->
   <div class="modal-backdrop" id="carrierModal" onclick="if(event.target===this) closeCarrierModal()">
     <div class="sheet">
@@ -2140,7 +2664,7 @@
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 快速對齊網銀餘額（目前帳面：<span id="accCurrentBalHint">$0</span>）</div>
         <input type="number" id="accActualBal" inputmode="decimal" placeholder="輸入目前網銀看到的可用金額" style="background:var(--bg-elev);margin-bottom:8px;" />
         <div class="btn-row">
-          <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12px;" onclick="alignAccountInitialBalance()">🎯 改初始餘額對齊（不影響報表）</button>
+          <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12px;" onclick="alignAccountInitialBalance()">🎯 改初始餘額對齊</button>
           <button type="button" class="btn btn-gray" style="min-height:38px;font-size:12px;" onclick="reconcileAccount()">📝 補差額明細</button>
         </div>
       </div>
@@ -2182,6 +2706,10 @@
     const STORE_COMPARE   = 'smartexpense_ios_compare_v1';
     const STORE_SPLIT     = 'smartexpense_ios_split_v1';
     const STORE_DEBTS     = 'smartexpense_v16_debts';
+    const STORE_GOALS     = 'smartexpense_v18_goals';
+    const STORE_LOANS     = 'smartexpense_v18_loans';
+    const STORE_LEDGERS   = 'smartexpense_v18_ledgers';
+    const STORE_PIN       = 'smartexpense_v18_pin_hash';
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -2226,7 +2754,7 @@
     let recurringRules = [];
     let categoryBudgets = {}; // { '飲食': 8000, ... }
     let customCats = { expense: [], income: [] };
-    let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false };
+    let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
     let debts = [];
@@ -2237,6 +2765,14 @@
     let reportScope = 'month';
     let reportYear = new Date().getFullYear();
     let reportSelectedTag = '';
+    let savingGoals = [];
+    let loans = [];
+    let ledgerProfiles = [];
+    let ccStmtAccId = '';
+    let ccStmtOffset = 0;
+    let pinMode = 'unlock';
+    let pinInputBuf = '';
+    let pinTempFirst = '';
 
     // Cloud Sync State
     let cloudCfg = null;
@@ -2354,6 +2890,40 @@
         }
       });
       return Array.from(map.values());
+    }
+
+    function formatDateYMD(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCycleDateRange(year, month) {
+      const startDay = Math.min(28, Math.max(1, parseInt(settings.cycleStartDay || 1, 10) || 1));
+      if (startDay === 1) {
+        const s = new Date(year, month, 1);
+        const e = new Date(year, month + 1, 0);
+        return { start: s, end: e, startStr: formatDateYMD(s), endStr: formatDateYMD(e), label: `${year} 年 ${month + 1} 月`, isCustomCycle: false };
+      }
+      const s = new Date(year, month, startDay);
+      const e = new Date(year, month + 1, startDay - 1);
+      const sLbl = `${s.getMonth() + 1}/${String(s.getDate()).padStart(2, '0')}`;
+      const eLbl = `${e.getMonth() + 1}/${String(e.getDate()).padStart(2, '0')}`;
+      return { start: s, end: e, startStr: formatDateYMD(s), endStr: formatDateYMD(e), label: `${sLbl} ~ ${eLbl}`, isCustomCycle: true };
+    }
+
+    function isTxInCycle(tx, cycleRange) {
+      return !!(tx && tx.date && tx.date >= cycleRange.startStr && tx.date <= cycleRange.endStr);
+    }
+
+    function promptCycleStartDay() {
+      const cur = Math.min(28, Math.max(1, parseInt(settings.cycleStartDay || 1, 10) || 1));
+      const val = prompt('設定每月帳務與預算結算起始日（輸入 1 ~ 28，例如 5 號領薪就填 5，預設為 1）：', String(cur));
+      if (val === null) return;
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n < 1 || n > 28) { showToast('請輸入 1 ~ 28 之間的日期'); return; }
+      settings.cycleStartDay = n;
+      saveAllData(true);
+      renderAll();
+      showToast(n === 1 ? '✅ 已重設為每月 1 日（標準自然月）' : `✅ 已設定每月 ${n} 日起算結算週期！`);
     }
 
     function todayStr(offset = 0) {
@@ -2569,6 +3139,8 @@
           if (Array.isArray(d.compareItems)) { compareItems = d.compareItems; localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems)); }
           if (d.splitState?.members) { splitState = d.splitState; localStorage.setItem(STORE_SPLIT, JSON.stringify(splitState)); }
           if (Array.isArray(d.debts)) debts = d.debts;
+          if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
+          if (Array.isArray(d.loans)) loans = d.loans;
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
@@ -2622,7 +3194,7 @@
       try {
         await getLedgerDocRef().set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, updatedAt: Date.now()
         }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
@@ -2648,7 +3220,7 @@
         const ref = getLedgerDocRef();
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const batch = fbDb.batch();
@@ -2701,6 +3273,8 @@
         localStorage.setItem(STORE_CAT_BUDG, JSON.stringify(categoryBudgets));
         localStorage.setItem(STORE_CUST_CATS, JSON.stringify(customCats));
         localStorage.setItem(STORE_DEBTS, JSON.stringify(debts));
+        localStorage.setItem(STORE_GOALS, JSON.stringify(savingGoals));
+        localStorage.setItem(STORE_LOANS, JSON.stringify(loans));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
@@ -2719,6 +3293,9 @@
       try { compareItems = JSON.parse(localStorage.getItem(STORE_COMPARE) || '[]'); } catch { compareItems = []; }
       try { const sp = JSON.parse(localStorage.getItem(STORE_SPLIT) || 'null'); if (sp?.members) splitState = sp; } catch {}
       try { const db = JSON.parse(localStorage.getItem(STORE_DEBTS) || 'null'); debts = Array.isArray(db) ? db : []; } catch { debts = []; }
+      try { const sg = JSON.parse(localStorage.getItem(STORE_GOALS) || 'null'); savingGoals = Array.isArray(sg) ? sg : []; } catch { savingGoals = []; }
+      try { const ln = JSON.parse(localStorage.getItem(STORE_LOANS) || 'null'); loans = Array.isArray(ln) ? ln : []; } catch { loans = []; }
+      try { const lp = JSON.parse(localStorage.getItem(STORE_LEDGERS) || 'null'); ledgerProfiles = Array.isArray(lp) ? lp : []; } catch { ledgerProfiles = []; }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
       saveLocalOnly();
     }
@@ -2773,6 +3350,9 @@
       renderReports(); renderCategoryBudgets(); renderExpiry();
     }
     const MORE_PANEL_TITLES = {
+      ledgers:    '📚 多帳本切換與共享',
+      goals:      '🐷 存錢罐目標追蹤',
+      loans:      '🏦 貸款分期本息追蹤',
       cloud:      '☁️ 雲端即時同步',
       ota:        '📲 App 版本與一鍵更新',
       debts:      '🤝 借還款 / 代墊追蹤',
@@ -2783,6 +3363,7 @@
       invoice:    '🧾 台灣電子發票 QR',
       categories: '🎨 自訂分類與圖示管理',
       receipts:   '📷 收據相簿',
+      migrate:    '🚚 無痛搬家（多品牌匯入）',
       backup:     '📦 備份還原與帳戶範本'
     };
 
@@ -2869,6 +3450,28 @@
       const txEl = document.getElementById('moreRowTxCountStatus');
       if (txEl) txEl.textContent = `${transactions.length} 筆明細`;
 
+      const ledEl = document.getElementById('moreRowLedgerStatus');
+      if (ledEl) {
+        const curL = getCurrentLedgerProfile();
+        ledEl.textContent = curL ? `${curL.emoji || '📒'} ${curL.name}` : '我的個人帳本';
+      }
+      const cycEl = document.getElementById('moreRowCycleDayStatus');
+      if (cycEl) cycEl.textContent = `每月 ${Math.min(28, Math.max(1, parseInt(settings.cycleStartDay || 1, 10) || 1))} 日`;
+
+      const goalEl = document.getElementById('moreRowGoalStatus');
+      if (goalEl) {
+        const sumSaved = savingGoals.reduce((s, g) => s + Number(g.saved || 0), 0);
+        goalEl.textContent = savingGoals.length ? `${savingGoals.length} 目標 · ${fmtMoney(sumSaved)}` : '0 個目標';
+      }
+      const loanEl = document.getElementById('moreRowLoanStatus');
+      if (loanEl) {
+        const remSum = loans.reduce((s, l) => s + calcLoanMetrics(l).remainingPrincipal, 0);
+        if (remSum > 0) { loanEl.textContent = `剩 ${fmtMoney(remSum)}`; loanEl.className = 'more-row-val red'; }
+        else { loanEl.textContent = loans.length ? '已全數結清' : '尚無貸款'; loanEl.className = 'more-row-val'; }
+      }
+
+      const swPin = document.getElementById('morePinSwitch');
+      if (swPin) swPin.classList.toggle('on', !!localStorage.getItem(STORE_PIN));
       const swP = document.getElementById('morePrivacySwitch');
       if (swP) swP.classList.toggle('on', !!settings.privacyMode);
       const swT = document.getElementById('moreThemeSwitch');
@@ -3092,12 +3695,10 @@
 
     function renderLedger() {
       renderPendingInbox();
-      document.getElementById('monthLabel').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
+      const curCycle = getCycleDateRange(viewYear, viewMonth);
+      document.getElementById('monthLabel').textContent = curCycle.label;
 
-      const monthTx = transactions.filter(t => {
-        const d = parseLocalDate(t.date);
-        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
-      });
+      const monthTx = transactions.filter(t => isTxInCycle(t, curCycle));
       const expSum = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const incSum = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
 
@@ -3383,6 +3984,10 @@
         else bankTotal += bal;
         return { ...a, bal };
       });
+      const loanRemainDebt = loans
+        .filter(l => l.includeInNetWorth !== false)
+        .reduce((s, l) => s + calcLoanMetrics(l).remainingPrincipal, 0);
+      debtTotal += loanRemainDebt;
       const etfStats = calcTotalEtfStats();
       const totalCashBank = bankTotal + cashTotal;
       const netWorth = totalCashBank + etfStats.totalNetVal - debtTotal;
@@ -3434,7 +4039,10 @@
                 <span style="color:var(--text-sec)">
                   ${a.billingDay ? `📅 每月 ${a.billingDay} 日結帳（剩 ${remBill} 天）` : '點擊可設定結帳日與繳款日'}
                 </span>
-                ${cc.currentDue > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">繳本期 ${fmtMoney(cc.currentDue)}</button>` : (cc.futureUnbilled > 0 ? `<span class="badge amber">本期已清 · 尚有分期</span>` : `<span class="badge green">已繳清</span>`)}
+                <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+                  <button type="button" class="mini-btn" style="background:var(--bg-sub);color:var(--text);" onclick="openCcStatementModal('${a.id}')">📄 對帳單</button>
+                  ${cc.currentDue > 0 ? `<button class="mini-btn edit" onclick="openPayCardModal()">繳 ${fmtMoney(cc.currentDue)}</button>` : (cc.futureUnbilled > 0 ? `<span class="badge amber">尚有分期</span>` : `<span class="badge green">已繳清</span>`)}
+                </div>
               </div>`;
             const rw = calcCardMonthlyReward(a);
             if (rw.rate > 0 || rw.cap > 0) {
@@ -3572,9 +4180,7 @@
       const includeFee = settings.etfIncludeFee !== false;
       const heroLbl = document.getElementById('etfHeroTitleLabel');
       if (heroLbl) {
-        heroLbl.textContent = includeFee
-          ? `台股 / ETF · 預估庫存總淨值（市值 ${fmtMoney(stats.totalMkt)}）`
-          : '台股 / ETF · 庫存總市值';
+        heroLbl.textContent = includeFee ? '台股 / ETF · 預估總淨值' : '台股 / ETF · 庫存總市值';
       }
       document.getElementById('etfTotalMarketVal').textContent = fmtMoney(stats.totalNetVal);
       document.getElementById('etfTotalCostVal').textContent = fmtMoney(stats.totalCost);
@@ -3584,10 +4190,13 @@
       roiEl.textContent = `${stats.totalRoi >= 0 ? '+' : ''}${stats.totalRoi.toFixed(2)}%${stats.totalDiv > 0 ? ' · 息' + fmtMoney(stats.totalDiv) : ''}`;
       const pnlColor = stats.totalPnl >= 0 ? '#FDA4AF' : '#6EE7B7';
       pnlEl.style.color = pnlColor; roiEl.style.color = pnlColor;
-      document.getElementById('etfFeeToggleBtn').textContent = `含稅費估算：${includeFee ? '開' : '關'}`;
+      document.getElementById('etfFeeToggleBtn').textContent = `含稅費：${includeFee ? '開' : '關'}`;
 
       const times = Object.values(etfPrices).map(p => p.updatedAt).filter(Boolean).sort().reverse();
-      document.getElementById('etfLastUpdateText').textContent = times.length ? `報價更新：${times[0]}` : '尚未刷新報價';
+      const timeStr = times.length ? `更新：${times[0]}` : '尚未刷新報價';
+      document.getElementById('etfLastUpdateText').textContent = includeFee
+        ? `市值 ${fmtMoney(stats.totalMkt)} · ${timeStr}`
+        : timeStr;
 
       const container = document.getElementById('etfListContainer');
       if (!stats.items.length) {
@@ -3603,13 +4212,13 @@
           <div class="etf-card">
             <div class="etf-top" onclick="openEtfModal('${it.id}')">
               <div>
-                <div class="etf-sym">${escapeHtml(it.symbol)} <span style="font-size:13px;font-weight:700;color:var(--text-sec)">${escapeHtml(it.displayName)}</span></div>
+                <div class="etf-sym">${escapeHtml(it.symbol)} <span style="font-size:12.5px;font-weight:700;color:var(--text-sec)">${escapeHtml(it.displayName)}</span></div>
                 <div style="margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--text-sec);">
                   ${dayBadge}
                   <span>今日 ${fmtMoney(it.dayPnl, true)}</span>
                   ${it.divReceived > 0 ? `<span class="badge green">已領息 ${fmtMoney(it.divReceived)}</span>` : ''}
                 </div>
-                <div style="margin-top:4px;font-size:10.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;">${costMeta}</div>
+                <div style="margin-top:4px;font-size:10.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${costMeta}</div>
               </div>
               <div class="etf-pnl" style="color:${pnlColorCss}">
                 ${fmtMoney(it.pnl, true)}
@@ -3623,7 +4232,7 @@
               <div><div class="etf-grid-lbl">${includeFee ? '預估淨值' : '目前市值'}</div><div class="etf-grid-val">${fmtMoney(it.netVal)}</div></div>
             </div>
             <div class="etf-actions">
-              <button class="btn btn-soft" style="min-height:34px;font-size:12px;" onclick="openEtfBuyModal('${it.id}')">＋ 加碼 / 定期定額</button>
+              <button class="btn btn-soft" style="min-height:34px;font-size:12px;" onclick="openEtfBuyModal('${it.id}')">＋ 加碼 / 定投</button>
               <button class="btn btn-gray" style="min-height:34px;font-size:12px;" onclick="openEtfDivModal('${it.id}')">💰 記配息</button>
             </div>
           </div>`;
@@ -3959,13 +4568,19 @@
       let titlePrefix = '';
       let daysSpan = 30;
 
+      let prevExpForMom = null, prevIncForMom = null;
       if (reportScope === 'month') {
-        scopedAll = transactions.filter(t => {
-          const d = parseLocalDate(t.date);
-          return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
-        });
-        titlePrefix = `${viewYear} 年 ${viewMonth + 1} 月`;
-        daysSpan = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? now.getDate() : new Date(viewYear, viewMonth + 1, 0).getDate();
+        const curCyc = getCycleDateRange(viewYear, viewMonth);
+        const prevDt = new Date(viewYear, viewMonth - 1, 1);
+        const prevCyc = getCycleDateRange(prevDt.getFullYear(), prevDt.getMonth());
+        scopedAll = transactions.filter(t => isTxInCycle(t, curCyc));
+        const prevAll = transactions.filter(t => isTxInCycle(t, prevCyc));
+        prevExpForMom = prevAll.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        prevIncForMom = prevAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        titlePrefix = curCyc.label;
+        const todayS = todayStr();
+        const effEnd = todayS < curCyc.endStr && todayS >= curCyc.startStr ? parseLocalDate(todayS) : curCyc.end;
+        daysSpan = Math.max(1, Math.round((effEnd - curCyc.start) / 86400000) + 1);
       } else if (reportScope === 'year') {
         scopedAll = transactions.filter(t => {
           const d = parseLocalDate(t.date);
@@ -4010,16 +4625,26 @@
       const scopeInc = scopedAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
       const scopeNet = scopeInc - scopeExp;
 
+      const buildMomBadge = (curV, prevV, higherIsGood) => {
+        if (prevV === null || !(prevV > 0)) return '';
+        const diffPct = Math.round(((curV - prevV) / prevV) * 100);
+        if (diffPct === 0) return '<div class="mom-badge flat">持平上期</div>';
+        const isUp = diffPct > 0;
+        const cls = (isUp === higherIsGood) ? 'dn-good' : 'up-bad';
+        return `<div class="mom-badge ${cls}">較上期 ${isUp ? '▲' : '▼'}${Math.abs(diffPct)}%</div>`;
+      };
       const sumEl = document.getElementById('repScopeSummary');
       if (sumEl) {
         sumEl.innerHTML = `
           <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
             <div style="font-size:10.5px;color:var(--text-sec)">期間收入</div>
             <div style="font-size:14.5px;font-weight:800;color:var(--income);margin-top:2px;">${fmtMoney(scopeInc)}</div>
+            ${buildMomBadge(scopeInc, prevIncForMom, true)}
           </div>
           <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
             <div style="font-size:10.5px;color:var(--text-sec)">期間支出</div>
             <div style="font-size:14.5px;font-weight:800;color:var(--expense);margin-top:2px;">${fmtMoney(scopeExp)}</div>
+            ${buildMomBadge(scopeExp, prevExpForMom, false)}
           </div>
           <div style="background:var(--bg-sub);padding:9px;border-radius:11px;">
             <div style="font-size:10.5px;color:var(--text-sec)">期間結餘</div>
@@ -4079,6 +4704,38 @@
         tagDetailCard.style.display = 'none';
       }
 
+      // Top 10 Single-Expense Ranking (MOZE 3.0 style)
+      const top10ListEl = document.getElementById('repTop10List');
+      const top10BadgeEl = document.getElementById('repTop10Badge');
+      if (top10ListEl) {
+        const expTop = scopedAll
+          .filter(t => t.type === 'expense')
+          .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
+          .slice(0, 10);
+        if (top10BadgeEl) top10BadgeEl.textContent = expTop.length ? `前 ${expTop.length} 大` : '尚無支出';
+        if (!expTop.length) {
+          top10ListEl.innerHTML = '<div class="empty-state" style="padding:14px 0;">此期間尚無支出紀錄</div>';
+        } else {
+          const medals = ['🥇', '🥈', '🥉'];
+          top10ListEl.innerHTML = expTop.map((tx, idx) => {
+            const meta = getCatMeta('expense', tx.category);
+            const accName = getAccountById(tx.accountId).name;
+            const rankCls = idx < 3 ? `r${idx + 1}` : '';
+            const rankTxt = idx < 3 ? medals[idx] : String(idx + 1);
+            return `
+              <div class="top10-row" onclick="openQuickAdd('${tx.id}')">
+                <div class="top10-rank ${rankCls}">${rankTxt}</div>
+                <div class="cat-circle" style="width:32px;height:32px;font-size:15px;background:${meta.color}22;color:${meta.color}">${meta.emoji}</div>
+                <div class="tx-body">
+                  <div class="tx-title">${escapeHtml(tx.title || tx.subcat || tx.category)}</div>
+                  <div class="tx-sub"><span>${tx.date}</span> · <span>${escapeHtml(accName)}</span></div>
+                </div>
+                <div class="tx-right"><div class="tx-amt expense">-${fmtMoney(tx.amount)}</div></div>
+              </div>`;
+          }).join('');
+        }
+      }
+
       // Trend Chart: 12-Month Full Year Bar Chart in 'year' mode, 6-Month Cashflow Trend otherwise
       const trendCard = document.getElementById('repTrendCard');
       const trendTitle = document.getElementById('repTrendTitle');
@@ -4130,10 +4787,8 @@
     }
 
     function renderCategoryBudgets() {
-      const monthExpTx = transactions.filter(t => {
-        const d = parseLocalDate(t.date);
-        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth && t.type === 'expense';
-      });
+      const curCycle = getCycleDateRange(viewYear, viewMonth);
+      const monthExpTx = transactions.filter(t => t.type === 'expense' && isTxInCycle(t, curCycle));
       const totalExp = monthExpTx.reduce((s, t) => s + Number(t.amount || 0), 0);
       const totalB = Number(settings.monthlyBudget || 15000);
       const totalRemain = totalB - totalExp;
@@ -5693,12 +6348,12 @@
     function scanImportedStatementTxs() {
       const area = document.getElementById('dupScanResultArea');
       const badge = document.getElementById('dupCountBadge');
-      const imported = transactions.filter(t => t.source === 'csv_diff' || /^diff_/.test(t.id || ''));
+      const imported = transactions.filter(t => t.source === 'csv_diff' || t.source === 'app_migrate' || /^diff_|^mig_/.test(t.id || ''));
       detectedDupItems = imported.map(tx => ({
         id: tx.id,
         tx,
-        reason: '帳單抓漏匯入',
-        badgeClass: 'amber',
+        reason: (tx.source === 'app_migrate' || /^mig_/.test(tx.id || '')) ? '無痛搬家匯入' : '帳單抓漏匯入',
+        badgeClass: (tx.source === 'app_migrate' || /^mig_/.test(tx.id || '')) ? 'blue' : 'amber',
         checked: true
       }));
 
@@ -6247,6 +6902,452 @@
       showToast('已清除載具設定');
     }
 
+    // ==================== v17 MULTI-BRAND PAINLESS MIGRATION ENGINE ====================
+    const MIGRATE_BRANDS = [
+      { id: 'moze',       name: 'MOZE 3.0',      hint: 'iOS 主力',   guide: '<strong>MOZE 3.0 匯出方式</strong>：開啟帳戶／專案／統計報表 → 右上角選單 → <strong>匯出 CSV</strong>（官方說明指出匯出不含分期關聯、發票號碼與圖片，純文字明細皆可搬家；搬完若有未到期分期可再補建）。' },
+      { id: 'andromoney', name: 'AndroMoney',    hint: '跨平台經典', guide: '<strong>AndroMoney 匯出方式</strong>：左上角三條線選單 → <strong>匯出 / 備份 → 匯出 CSV 檔</strong>（可先存到 iCloud／Google 雲端硬碟再選檔，系統自動處理 Big5／UTF-8 編碼）。' },
+      { id: 'cwmoney',    name: 'CWMoney',       hint: '台灣老牌',   guide: '<strong>CWMoney 匯出方式</strong>：功能選單 → <strong>資料匯出 → 匯出 CSV / Excel</strong>（VIP / Pro 可匯出 CSV；匯出的 .csv 或 .xls 表格都能直接丟進來）。' },
+      { id: 'tiantian',   name: '天天記帳',      hint: '免費高人氣', guide: '<strong>天天記帳匯出方式</strong>：設定 → <strong>備份 → 傳出資料（Excel / CSV）</strong>，寄至信箱存檔到手機後直接選取上傳。' },
+      { id: 'moneybook',  name: '麻布記帳',      hint: '網銀同步',   guide: '<strong>麻布記帳（Moneybook）匯出方式</strong>：進階版匯出交易明細 CSV 檔後直接選取，系統會自動對齊帳戶名稱、金額與收支類型。' },
+      { id: 'generic',    name: '簡單/其他Excel', hint: '萬用通用',   guide: '<strong>通用搬家模式</strong>：任何 App（如簡單記帳、Ahorro、Money Manager、Google 試算表／Excel）匯出的 CSV 或 TSV 檔都支援，匯入後可直接微調欄位對應。' }
+    ];
+
+    let migSelectedBrand = 'moze';
+    let migRawHeaders = [];
+    let migRawRows = [];
+    let migParsedPlan = { txs: [], newAccounts: [], newCategories: [], skippedDup: 0, expCnt: 0, incCnt: 0, trfCnt: 0 };
+    let isMigratingNow = false;
+
+    function renderMigrateBrandGrid() {
+      const grid = document.getElementById('migBrandGrid');
+      const guide = document.getElementById('migBrandGuide');
+      if (!grid || !guide) return;
+      grid.innerHTML = MIGRATE_BRANDS.map(b => `
+        <button type="button" class="mig-brand-card ${migSelectedBrand === b.id ? 'active' : ''}" onclick="selectMigrateBrand('${b.id}')">
+          <div class="mig-brand-name">${b.name}</div>
+          <div class="mig-brand-hint">${b.hint}</div>
+        </button>`).join('');
+      const cur = MIGRATE_BRANDS.find(b => b.id === migSelectedBrand) || MIGRATE_BRANDS[0];
+      guide.innerHTML = cur.guide;
+    }
+
+    function selectMigrateBrand(id) {
+      migSelectedBrand = id;
+      renderMigrateBrandGrid();
+    }
+
+    function detectMigrateBrand(headers) {
+      const h = headers.map(x => String(x || '').replace(/\s+/g, '').toLowerCase());
+      const has = re => h.some(col => re.test(col));
+      if (has(/主類別|recordtype/) && has(/子類別/) && (has(/記錄類型|紀錄類型|幣別|名稱/) || has(/帳戶|account/))) return 'MOZE 3.0';
+      if (has(/income\/expense/) || (has(/account/) && has(/subcategory/) && has(/note/))) return '天天記帳 / Money Manager';
+      if (has(/收款/) && has(/付款/)) return 'AndroMoney';
+      if (has(/i_money|i_date|帳本/)) return 'CWMoney';
+      if (has(/帳戶/) && has(/類別|分類/) && has(/專案|店家|商家|備註/)) return '麻布 / 通用中文格式';
+      if (has(/金額|money|amount/) && has(/日期|date/)) return '通用 CSV / Excel 格式';
+      return '自訂欄位格式';
+    }
+
+    function autoPickMigCol(headers, patterns, excludeIndices = []) {
+      for (const re of patterns) {
+        const idx = headers.findIndex((h, i) => !excludeIndices.includes(i) && re.test(String(h || '').replace(/\s+/g, '')));
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+
+    function populateMigSelect(id, headers, selectedIdx, allowEmpty = true) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      let opts = allowEmpty ? `<option value="-1">（不使用）</option>` : '';
+      opts += headers.map((h, i) => `<option value="${i}">[第${i + 1}欄] ${escapeHtml(String(h || '空白欄').slice(0, 22))}</option>`).join('');
+      sel.innerHTML = opts;
+      sel.value = String(selectedIdx);
+    }
+
+    async function handleMigrateFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const text = decodeBankCsvText(buf);
+        let tableLines = [];
+
+        if (/<table[\s>]|<tr[\s>]/i.test(text)) {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          doc.querySelectorAll('tr').forEach(tr => {
+            if (tr.querySelector('table')) return;
+            const cells = Array.from(tr.children)
+              .filter(el => el.tagName === 'TD' || el.tagName === 'TH')
+              .map(td => td.textContent.replace(/\s+/g, ' ').trim());
+            if (cells.some(Boolean)) tableLines.push(cells);
+          });
+        } else {
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          tableLines = lines.map(l => {
+            const tabCount = (l.match(/\t/g) || []).length;
+            const commaCount = (l.match(/,/g) || []).length;
+            return tabCount > commaCount ? l.split('\t').map(s => s.trim().replace(/^"|"$/g, '')) : parseCsvLine(l);
+          });
+        }
+
+        if (tableLines.length < 2) {
+          showToast('檔案資料列過少，請確認是明細匯出檔');
+          return;
+        }
+
+        let headerIdx = 0;
+        for (let i = 0; i < Math.min(20, tableLines.length); i++) {
+          const joined = tableLines[i].join(' ');
+          if (/日期|date|i_date|時間|time/i.test(joined) && /金額|支出|收入|amount|money|price|i_money/i.test(joined)) {
+            headerIdx = i;
+            break;
+          }
+        }
+
+        migRawHeaders = tableLines[headerIdx].map(h => String(h || '').trim());
+        migRawRows = tableLines.slice(headerIdx + 1).filter(r => r.some(c => String(c || '').trim() !== ''));
+
+        const brandLabel = detectMigrateBrand(migRawHeaders);
+        document.getElementById('migDetectedBrandBadge').textContent = `偵測：${brandLabel}`;
+
+        const idxDate   = autoPickMigCol(migRawHeaders, [/^日期$/i, /交易日|記帳日|消費日|日期|i_date|date/i]);
+        const idxType   = autoPickMigCol(migRawHeaders, [/記錄類型|紀錄類型|收支類型|收支別|類型|類別屬性|income\/expense|recordtype|^type$/i]);
+        const idxInc    = autoPickMigCol(migRawHeaders, [/^收入$|^存入$|^收入金額$|^credit$|^income$/i]);
+        const idxAmount = autoPickMigCol(migRawHeaders, [/^金額$|^金額\(.*?\)$|^支出金額$|^支出$|^提款$|^扣款$|i_money|amount|money|debit/i], [idxInc]);
+        const idxCat    = autoPickMigCol(migRawHeaders, [/^主類別$|^分類$|^類別$|^大分類$|^category$/i, /主分類|大類|分類|類別|category/i]);
+        const idxSub    = autoPickMigCol(migRawHeaders, [/^子類別$|^子分類$|^次分類$|^細項$|^subcategory$/i, /子類|子分|細項|sub/i]);
+        const idxAcc    = autoPickMigCol(migRawHeaders, [/^轉出帳戶$|^付款$|^付款方式$|^帳戶$|^帳號$|^account$/i, /帳戶|付款|錢包|account/i]);
+        const idxToAcc  = autoPickMigCol(migRawHeaders, [/^轉入帳戶$|^收款$|^收款帳戶$|^toaccount$/i, /轉入|收款/i], [idxAcc]);
+        const idxTitle  = autoPickMigCol(migRawHeaders, [/^名稱$|^品項$|^摘要$|^店家$|^商店$|^備註$|^說明$|^note$|^memo$|^title$|^desc/i, /名稱|品項|備註|說明|摘要|note|memo/i]);
+        const idxTags   = autoPickMigCol(migRawHeaders, [/標籤|專案|tag|project/i]);
+
+        populateMigSelect('migColDate', migRawHeaders, idxDate, false);
+        populateMigSelect('migColAmount', migRawHeaders, idxAmount, false);
+        populateMigSelect('migColType', migRawHeaders, idxType, true);
+        populateMigSelect('migColIncome', migRawHeaders, idxInc, true);
+        populateMigSelect('migColCategory', migRawHeaders, idxCat, true);
+        populateMigSelect('migColSubcat', migRawHeaders, idxSub, true);
+        populateMigSelect('migColAccount', migRawHeaders, idxAcc, true);
+        populateMigSelect('migColToAccount', migRawHeaders, idxToAcc, true);
+        populateMigSelect('migColTitle', migRawHeaders, idxTitle, true);
+        populateMigSelect('migColTags', migRawHeaders, idxTags, true);
+
+        document.getElementById('migMapperCard').style.display = 'block';
+        document.getElementById('migPreviewCard').style.display = 'block';
+        refreshMigratePreview();
+        showToast(`✅ 已讀取 ${migRawRows.length} 列（${brandLabel}）`);
+      } catch (err) {
+        showToast('讀取檔案失敗：' + (err.message || err));
+      }
+    }
+
+    function normalizeMigrateDate(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m = s.match(/(\d{3,4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+      if (m) {
+        let y = parseInt(m[1], 10); if (y < 200) y += 1911;
+        return `${y}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      }
+      const d8 = s.match(/^(\d{4})(\d{2})(\d{2})/);
+      if (d8) return `${d8[1]}-${d8[2]}-${d8[3]}`;
+      const d7 = s.match(/^(\d{3})(\d{2})(\d{2})/);
+      if (d7) return `${parseInt(d7[1], 10) + 1911}-${d7[2]}-${d7[3]}`;
+      return '';
+    }
+
+    function inferMigrateType(typeRaw, rawExp, rawInc, titleRaw, hasToAcc) {
+      const t = String(typeRaw || '').trim().toLowerCase();
+      if (hasToAcc || /轉帳|transfer|繳費|儲值|還款/i.test(t)) return 'transfer';
+      if (/收入|存入|進帳|income|in\b|refund|退|利息/i.test(t)) return 'income';
+      if (/支出|消費|扣款|expense|out\b|spend/i.test(t)) return 'expense';
+      if (rawInc > 0 && rawExp === 0) return 'income';
+      if (rawExp > 0 && /薪資|獎金|配息|現金回饋|退款|入帳/.test(titleRaw) && !t) return 'income';
+      return 'expense';
+    }
+
+    function guessMigrateEmoji(catName, type) {
+      const n = String(catName || '');
+      if (type === 'income') {
+        if (/薪|工資/.test(n)) return '💼';
+        if (/獎|零用|紅包/.test(n)) return '🧧';
+        if (/股|息|投|利|回饋/.test(n)) return '📈';
+        if (/代墊|分攤|還/.test(n)) return '🤝';
+        return '💰';
+      }
+      if (/食|餐|喝|飲|咖啡|吃|早餐|午餐|晚餐/.test(n)) return '🍔';
+      if (/交|油|車|機|捷運|公車|高鐵|停車/.test(n)) return '🛵';
+      if (/日用|超市|全聯|生活|採買/.test(n)) return '🛒';
+      if (/貓|狗|寵/.test(n)) return '🐱';
+      if (/娛|遊戲|電影|旅|玩|串流/.test(n)) return '🎮';
+      if (/3c|電子|手機|電腦|軟體/i.test(n)) return '💻';
+      if (/購|衣|服|鞋|網購|美妝|禮/.test(n)) return '🛍️';
+      if (/居|房|租|電|水|網|通訊/.test(n)) return '🏠';
+      if (/醫|藥|保|健|看診|牙/.test(n)) return '💊';
+      if (/學|書|課|教/.test(n)) return '📚';
+      return '📦';
+    }
+
+    function refreshMigratePreview() {
+      if (!migRawRows.length) return;
+      const gCol = id => parseInt(document.getElementById(id).value, 10);
+      const cDate = gCol('migColDate');
+      const cAmt  = gCol('migColAmount');
+      const cType = gCol('migColType');
+      const cInc  = gCol('migColIncome');
+      const cCat  = gCol('migColCategory');
+      const cSub  = gCol('migColSubcat');
+      const cAcc  = gCol('migColAccount');
+      const cTo   = gCol('migColToAccount');
+      const cTit  = gCol('migColTitle');
+      const cTag  = gCol('migColTags');
+
+      const optCreateAcc = document.getElementById('migOptCreateAcc').checked;
+      const optCreateCat = document.getElementById('migOptCreateCat').checked;
+      const optDedup     = document.getElementById('migOptDedup').checked;
+
+      const fallbackAcc = accounts[0] || { id: 'acc_bank1', name: '主力銀行帳戶' };
+      const existingAccByName = new Map(accounts.map(a => [String(a.name || '').trim().toLowerCase(), a]));
+      const existingExpCats = new Map(getAllCats('expense').map(c => [c.id, new Set(c.subs || [])]));
+      const existingIncCats = new Map(getAllCats('income').map(c => [c.id, new Set(c.subs || [])]));
+
+      const existingIds = new Set(transactions.map(t => t.id));
+      const existingSigs = new Set(transactions.map(t => `${t.date}|${t.type}|${Math.round(Number(t.amount || 0))}|${String(t.title || '').trim().toLowerCase()}`));
+
+      const newAccNames = new Map();
+      const newCatMap = new Map();
+      const occCounter = {};
+      const parsedTxs = [];
+      let skippedDup = 0, expCnt = 0, incCnt = 0, trfCnt = 0;
+
+      const registerAcc = nameRaw => {
+        const clean = String(nameRaw || '').trim();
+        if (!clean) return fallbackAcc.name;
+        const low = clean.toLowerCase();
+        if (existingAccByName.has(low)) return existingAccByName.get(low).name;
+        if (optCreateAcc) {
+          if (!newAccNames.has(low)) newAccNames.set(low, clean);
+          return clean;
+        }
+        return fallbackAcc.name;
+      };
+
+      const registerCat = (type, catRaw, subRaw) => {
+        if (type === 'transfer') return;
+        const catClean = String(catRaw || '').trim();
+        if (!catClean) return;
+        const subClean = String(subRaw || '').trim();
+        const catMap = type === 'income' ? existingIncCats : existingExpCats;
+        const existsCat = catMap.has(catClean);
+        const existsSub = existsCat && (!subClean || catMap.get(catClean).has(subClean));
+        if (optCreateCat && (!existsCat || !existsSub)) {
+          const key = `${type}:${catClean}`;
+          if (!newCatMap.has(key)) newCatMap.set(key, { type, name: catClean, subs: new Set() });
+          if (subClean) newCatMap.get(key).subs.add(subClean);
+        }
+      };
+
+      migRawRows.forEach(cols => {
+        if (cDate < 0) return;
+        const date = normalizeMigrateDate(cols[cDate]);
+        if (!date) return;
+
+        const rawAmtNum = cAmt >= 0 ? parseMoneyValue(cols[cAmt]) : 0;
+        const rawIncNum = cInc >= 0 ? parseMoneyValue(cols[cInc]) : 0;
+        const amount = Math.abs(rawIncNum > 0 && rawAmtNum === 0 ? rawIncNum : rawAmtNum);
+        if (!(amount > 0)) return;
+
+        const typeRaw = cType >= 0 ? cols[cType] : '';
+        const titleRaw = cTit >= 0 ? String(cols[cTit] || '').trim() : '';
+        const accNameRaw = cAcc >= 0 ? String(cols[cAcc] || '').trim() : '';
+        const toAccRaw = cTo >= 0 ? String(cols[cTo] || '').trim() : '';
+        const hasDistinctTo = !!(toAccRaw && toAccRaw !== accNameRaw);
+
+        let type = inferMigrateType(typeRaw, Math.abs(rawAmtNum), Math.abs(rawIncNum), titleRaw, hasDistinctTo);
+        if (cType < 0 && cInc < 0 && rawAmtNum < 0) type = 'expense';
+
+        const catRaw = (cCat >= 0 ? String(cols[cCat] || '').trim() : '') || (type === 'income' ? '其他收入' : (type === 'transfer' ? '轉帳' : '其他'));
+        const subRaw = cSub >= 0 ? String(cols[cSub] || '').trim() : '';
+        const title = titleRaw || subRaw || catRaw || '搬家匯入明細';
+        const tagsRaw = cTag >= 0 ? String(cols[cTag] || '').trim() : '';
+        const tags = tagsRaw ? tagsRaw.split(/[,，、;\s#]+/).filter(Boolean).slice(0, 6) : [];
+
+        const fromAccName = registerAcc(accNameRaw);
+        const toAccName = type === 'transfer' ? registerAcc(toAccRaw || fallbackAcc.name) : '';
+        if (type !== 'transfer') registerCat(type, catRaw, subRaw);
+
+        const sigBase = `${date}|${type}|${Math.round(amount)}|${title.toLowerCase()}`;
+        occCounter[sigBase] = (occCounter[sigBase] || 0) + 1;
+        const detId = 'mig_' + stableStatementHash(`${sigBase}|${fromAccName}#${occCounter[sigBase]}`);
+
+        if (optDedup && (existingIds.has(detId) || existingSigs.has(sigBase))) {
+          skippedDup++;
+          return;
+        }
+
+        if (type === 'income') incCnt++;
+        else if (type === 'transfer') trfCnt++;
+        else expCnt++;
+
+        parsedTxs.push({
+          id: detId,
+          type,
+          amount: Math.round(amount * 100) / 100,
+          date,
+          category: type === 'transfer' ? '轉帳' : catRaw,
+          subcat: type === 'transfer' ? '' : subRaw,
+          title: title.slice(0, 60),
+          fromAccName,
+          toAccName,
+          tags,
+          note: '從其他記帳 App 無痛搬家匯入'
+        });
+      });
+
+      migParsedPlan = {
+        txs: parsedTxs,
+        newAccounts: Array.from(newAccNames.values()),
+        newCategories: Array.from(newCatMap.values()).map(x => ({ ...x, subs: Array.from(x.subs) })),
+        skippedDup, expCnt, incCnt, trfCnt
+      };
+
+      document.getElementById('migPreviewCountBadge').textContent = `將匯入 ${parsedTxs.length} 筆`;
+      document.getElementById('migPreviewStats').innerHTML = `
+        <div class="mig-stat-box"><div class="lbl">支出筆數</div><div class="val" style="color:var(--expense)">${expCnt}</div></div>
+        <div class="mig-stat-box"><div class="lbl">收入筆數</div><div class="val" style="color:var(--income)">${incCnt}</div></div>
+        <div class="mig-stat-box"><div class="lbl">轉帳筆數</div><div class="val" style="color:var(--transfer)">${trfCnt}</div></div>
+        <div class="mig-stat-box"><div class="lbl">略過重複</div><div class="val" style="color:var(--amber)">${skippedDup}</div></div>`;
+
+      const hintBox = document.getElementById('migNewAssetsHint');
+      const parts = [];
+      if (migParsedPlan.newAccounts.length) parts.push(`🏦 將自動建立 <strong>${migParsedPlan.newAccounts.length}</strong> 個帳戶：${migParsedPlan.newAccounts.map(escapeHtml).join('、')}`);
+      if (migParsedPlan.newCategories.length) parts.push(`🏷️ 將自動補建 <strong>${migParsedPlan.newCategories.length}</strong> 個分類/子分類：${migParsedPlan.newCategories.slice(0, 6).map(c => escapeHtml(c.name)).join('、')}${migParsedPlan.newCategories.length > 6 ? ' 等' : ''}`);
+      if (parts.length) {
+        hintBox.style.display = 'block';
+        hintBox.innerHTML = parts.join('<br>');
+      } else {
+        hintBox.style.display = 'none';
+      }
+
+      const prevEl = document.getElementById('migPreviewRows');
+      if (!parsedTxs.length) {
+        prevEl.innerHTML = '<div class="empty-state">目前條件下無新增明細（請確認欄位對應或取消勾選「略過重複」）</div>';
+      } else {
+        prevEl.innerHTML = parsedTxs.slice(0, 12).map(tx => `
+          <div class="diff-row">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tx.title)}</div>
+              <div style="font-size:10.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.date} · ${escapeHtml(tx.category)}${tx.subcat ? '/' + escapeHtml(tx.subcat) : ''} · ${escapeHtml(tx.fromAccName)}${tx.toAccName ? '➜' + escapeHtml(tx.toAccName) : ''}</div>
+            </div>
+            <strong style="white-space:nowrap;color:${tx.type === 'income' ? 'var(--income)' : (tx.type === 'transfer' ? 'var(--transfer)' : 'var(--expense)')}">${tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '')}${fmtMoneyRaw(tx.amount)}</strong>
+          </div>`).join('') + (parsedTxs.length > 12 ? `<div style="text-align:center;font-size:11px;color:var(--text-sec);padding-top:6px;">… 還有 ${parsedTxs.length - 12} 筆待匯入</div>` : '');
+      }
+
+      const execBtn = document.getElementById('migExecuteBtn');
+      if (execBtn) {
+        execBtn.disabled = !parsedTxs.length;
+        execBtn.textContent = parsedTxs.length ? `🚀 確認匯入 ${parsedTxs.length} 筆明細` : '無可匯入的明細';
+      }
+    }
+
+    async function executeMigrationImport() {
+      if (isMigratingNow || !migParsedPlan.txs.length) return;
+      isMigratingNow = true;
+      const btn = document.getElementById('migExecuteBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在搬家匯入中...'; }
+
+      try {
+        const accColorPool = ['#0D9488', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#0EA5E9', '#E11D48'];
+        migParsedPlan.newAccounts.forEach((accName, idx) => {
+          const isCredit = /信用卡|credit|卡$/i.test(accName) && !/簽帳|金融|debit/i.test(accName);
+          const isCash = /現金|錢包|cash/i.test(accName);
+          const isEwallet = /line|街口|悠遊|全支付|icash|支付/i.test(accName);
+          accounts.push({
+            id: 'acc_mig_' + stableStatementHash(accName),
+            name: accName,
+            group: isCredit ? 'credit' : (isCash ? 'cash' : (isEwallet ? 'ewallet' : 'bank')),
+            initialBalance: 0,
+            creditLimit: isCredit ? 50000 : 0,
+            color: accColorPool[idx % accColorPool.length]
+          });
+        });
+
+        migParsedPlan.newCategories.forEach((c, idx) => {
+          upsertCustomCategory_(c.type, guessMigrateEmoji(c.name, c.type), c.name, CATEGORY_COLOR_PALETTE[(idx * 3) % CATEGORY_COLOR_PALETTE.length], c.subs);
+        });
+
+        const accLookup = new Map(accounts.map(a => [String(a.name || '').trim().toLowerCase(), a.id]));
+        const fallbackId = accounts[0].id;
+        const now = Date.now();
+        const existingIdSet = new Set(transactions.map(t => t.id));
+        const finalTxs = [];
+
+        migParsedPlan.txs.forEach((pt, idx) => {
+          if (existingIdSet.has(pt.id)) return;
+          existingIdSet.add(pt.id);
+          const fId = accLookup.get(String(pt.fromAccName || '').trim().toLowerCase()) || fallbackId;
+          const tId = pt.toAccName ? (accLookup.get(String(pt.toAccName || '').trim().toLowerCase()) || fallbackId) : '';
+          const obj = {
+            id: pt.id,
+            type: pt.type,
+            amount: pt.amount,
+            date: pt.date,
+            category: pt.category,
+            subcat: pt.subcat,
+            title: pt.title,
+            tags: pt.tags,
+            status: 'confirmed',
+            source: 'app_migrate',
+            note: pt.note,
+            photo: '',
+            updatedAt: now + idx
+          };
+          if (pt.type === 'transfer') {
+            obj.fromAccountId = fId;
+            obj.toAccountId = (tId && tId !== fId) ? tId : (accounts.find(a => a.id !== fId)?.id || fId);
+            obj.fee = 0;
+          } else {
+            obj.accountId = fId;
+          }
+          finalTxs.push(obj);
+        });
+
+        transactions = [...finalTxs, ...transactions];
+        transactions.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (Number(b.updatedAt || 0) - Number(a.updatedAt || 0)));
+        saveAllData(true);
+
+        if (!suppressRemoteWrite && fbDb && cloudCfg && finalTxs.length) {
+          const ref = getLedgerDocRef();
+          for (let i = 0; i < finalTxs.length; i += 400) {
+            const batch = fbDb.batch();
+            finalTxs.slice(i, i + 400).forEach(tx => {
+              batch.set(ref.collection('transactions').doc(tx.id), tx, { merge: true });
+            });
+            await batch.commit();
+          }
+          cloudLastSync = nowTimeStr();
+          setCloudUI('connected');
+        }
+
+        const totalImported = finalTxs.length;
+        const addedAccCnt = migParsedPlan.newAccounts.length;
+        migRawRows = [];
+        migParsedPlan = { txs: [], newAccounts: [], newCategories: [], skippedDup: 0, expCnt: 0, incCnt: 0, trfCnt: 0 };
+        document.getElementById('migFileInput').value = '';
+        document.getElementById('migMapperCard').style.display = 'none';
+        document.getElementById('migPreviewCard').style.display = 'none';
+
+        renderAll();
+        showToast(`🎉 搬家完成！共匯入 ${totalImported} 筆${addedAccCnt ? '（含 ' + addedAccCnt + ' 個新帳戶）' : ''}`);
+      } catch (err) {
+        showToast('搬家匯入異常：' + (err.message || err));
+      } finally {
+        isMigratingNow = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
     // ==================== UTF-8 BOM CSV EXPORT (EXCEL READY) ====================
     function exportTransactionsCSV() {
       if (!transactions.length) { showToast('目前尚無明細可匯出'); return; }
@@ -6284,10 +7385,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v16', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v18', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v16_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v18_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -6305,6 +7406,8 @@
           if (d.categoryBudgets) categoryBudgets = d.categoryBudgets;
           if (d.customCats) customCats = d.customCats;
           if (Array.isArray(d.debts)) debts = d.debts;
+          if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
+          if (Array.isArray(d.loans)) loans = d.loans;
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
           renderAll(); showToast('備份還原成功');
@@ -6317,10 +7420,641 @@
       transactions = []; saveLocalOnly(); renderAll(); showToast('已清空本機明細');
     }
 
+    // ==================== v18 CREDIT CARD BILLING CYCLE STATEMENT ====================
+    function getCcBillingCycleRange(billingDay, offsetCycles = 0) {
+      const bDay = Math.min(28, Math.max(1, parseInt(billingDay || 15, 10) || 15));
+      const now = new Date();
+      let baseYear = now.getFullYear();
+      let baseMonth = now.getMonth() + (now.getDate() > bDay ? 1 : 0) + offsetCycles;
+      const endDt = new Date(baseYear, baseMonth, bDay);
+      const startDt = new Date(baseYear, baseMonth - 1, bDay + 1);
+      const todayS = todayStr();
+      const endS = formatDateYMD(endDt);
+      const startS = formatDateYMD(startDt);
+      let status = '本期消費中';
+      if (endS < todayS) status = '已結帳帳單';
+      else if (startS > todayS) status = '下期未出帳';
+      return {
+        bDay, startStr: startS, endStr: endS,
+        label: `${startS.slice(5).replace('-', '/')} ~ ${endS.slice(5).replace('-', '/')}`,
+        status
+      };
+    }
+
+    function openCcStatementModal(accId) {
+      ccStmtAccId = accId;
+      ccStmtOffset = 0;
+      renderCcStatementModal();
+      document.getElementById('ccStatementModal').classList.add('open');
+    }
+
+    function closeCcStatementModal() {
+      document.getElementById('ccStatementModal').classList.remove('open');
+    }
+
+    function shiftCcStmtCycle(delta) {
+      ccStmtOffset += delta;
+      renderCcStatementModal();
+    }
+
+    function renderCcStatementModal() {
+      const acc = accounts.find(a => a.id === ccStmtAccId);
+      if (!acc) return;
+      const cyc = getCcBillingCycleRange(acc.billingDay || 15, ccStmtOffset);
+      document.getElementById('ccStmtTitle').textContent = `💳 ${acc.name} 對帳單`;
+      document.getElementById('ccStmtRangeLabel').textContent = cyc.label;
+      document.getElementById('ccStmtBillDayVal').textContent = `每月 ${cyc.bDay} 日`;
+      const bdg = document.getElementById('ccStmtStatusBadge');
+      bdg.textContent = cyc.status;
+      bdg.className = 'badge ' + (cyc.status === '已結帳帳單' ? 'amber' : (cyc.status === '下期未出帳' ? 'purple' : 'blue'));
+
+      const items = transactions
+        .filter(t => t.type === 'expense' && t.accountId === acc.id && t.date >= cyc.startStr && t.date <= cyc.endStr)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const total = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const checkedCnt = items.filter(t => t.reconciled).length;
+      document.getElementById('ccStmtTotalVal').textContent = fmtMoney(total);
+      document.getElementById('ccStmtCheckVal').textContent = `${checkedCnt} / ${items.length}`;
+
+      const listEl = document.getElementById('ccStmtList');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty-state" style="padding:18px 0;">此結帳週期尚無刷卡消費紀錄</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(tx => {
+        const meta = getCatMeta('expense', tx.category);
+        return `
+          <div class="cc-stmt-row ${tx.reconciled ? 'checked' : ''}">
+            <input type="checkbox" class="cc-stmt-chk" ${tx.reconciled ? 'checked' : ''} onchange="toggleCcTxReconciled('${tx.id}', this.checked)" />
+            <div style="flex:1;min-width:0;cursor:pointer;" onclick="closeCcStatementModal();openQuickAdd('${tx.id}')">
+              <div class="cc-stmt-title" style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.emoji} ${escapeHtml(tx.title || tx.subcat || tx.category)}</div>
+              <div style="font-size:11px;color:var(--text-sec);">${tx.date} · ${escapeHtml(tx.category)}</div>
+            </div>
+            <strong style="white-space:nowrap;color:var(--expense);font-variant-numeric:tabular-nums;">-${fmtMoney(tx.amount)}</strong>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleCcTxReconciled(txId, checked) {
+      const tx = transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.reconciled = !!checked;
+      tx.updatedAt = Date.now();
+      saveLocalOnly();
+      syncTxUpsertToCloud(tx);
+      renderCcStatementModal();
+    }
+
+    function checkAllCcStmtItems() {
+      const acc = accounts.find(a => a.id === ccStmtAccId);
+      if (!acc) return;
+      const cyc = getCcBillingCycleRange(acc.billingDay || 15, ccStmtOffset);
+      const items = transactions.filter(t => t.type === 'expense' && t.accountId === acc.id && t.date >= cyc.startStr && t.date <= cyc.endStr);
+      if (!items.length) { showToast('此週期沒有可核對項目'); return; }
+      items.forEach(tx => { tx.reconciled = true; tx.updatedAt = Date.now(); syncTxUpsertToCloud(tx); });
+      saveLocalOnly();
+      renderCcStatementModal();
+      showToast(`✅ 已標記本期 ${items.length} 筆帳單全數核對完成！`);
+    }
+
+    // ==================== v18 MULTI-LEDGER SWITCHER & SHARING ====================
+    function ensureLedgerProfilesInitialized() {
+      if (!Array.isArray(ledgerProfiles)) ledgerProfiles = [];
+      const curKey = cloudCfg?.syncKey || 'local_default';
+      if (!ledgerProfiles.some(p => p.syncKey === curKey)) {
+        ledgerProfiles.unshift({
+          id: 'led_' + Date.now(),
+          name: cloudCfg ? '我的雲端主帳本' : '我的個人帳本',
+          emoji: '📒',
+          syncKey: curKey,
+          config: cloudCfg?.config || null
+        });
+        localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      }
+    }
+
+    function getCurrentLedgerProfile() {
+      ensureLedgerProfilesInitialized();
+      const curKey = cloudCfg?.syncKey || 'local_default';
+      return ledgerProfiles.find(p => p.syncKey === curKey) || ledgerProfiles[0];
+    }
+
+    function renderLedgerProfiles() {
+      ensureLedgerProfilesInitialized();
+      const listEl = document.getElementById('ledgerProfilesList');
+      const bdg = document.getElementById('ledgerCountBadge');
+      if (bdg) bdg.textContent = `${ledgerProfiles.length} 本`;
+      if (!listEl) return;
+      const curKey = cloudCfg?.syncKey || 'local_default';
+      listEl.innerHTML = ledgerProfiles.map(p => {
+        const isAct = p.syncKey === curKey;
+        const isCloud = !!(p.config && p.syncKey && p.syncKey !== 'local_default');
+        return `
+          <div class="ledger-card ${isAct ? 'active' : ''}">
+            <div class="ledger-head">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.emoji || '📒')} ${escapeHtml(p.name)}</div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">${isCloud ? `☁️ 雲端同步碼：${escapeHtml(p.syncKey)}` : '📱 純本機帳本（未連線雲端）'}</div>
+              </div>
+              ${isAct ? '<span class="badge green">使用中</span>' : `<button type="button" class="mini-btn edit" onclick="switchToLedgerProfile('${p.id}')">切換</button>`}
+            </div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text);" onclick="renameLedgerProfile('${p.id}')">改名</button>
+              ${ledgerProfiles.length > 1 && !isAct ? `<button type="button" class="mini-btn del" onclick="deleteLedgerProfile('${p.id}')">移除</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function createAndSwitchLedger() {
+      ensureLedgerProfilesInitialized();
+      const emoji = (document.getElementById('newLedgerEmoji').value || '').trim() || '📒';
+      const name = (document.getElementById('newLedgerName').value || '').trim();
+      let syncKey = (document.getElementById('newLedgerSyncKey').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!name) { showToast('請輸入帳本名稱'); return; }
+      if (!cloudCfg?.config) {
+        showToast('請先至「☁️ 雲端同步」綁定 Firebase，即可無限建立並切換雲端獨立／共享帳本！');
+        return;
+      }
+      if (!syncKey) syncKey = 'se_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      if (ledgerProfiles.some(p => p.syncKey === syncKey)) {
+        showToast('此同步碼已在帳本清單中，直接點「切換」即可');
+        return;
+      }
+      const prof = { id: 'led_' + Date.now(), name, emoji, syncKey, config: cloudCfg.config };
+      ledgerProfiles.push(prof);
+      localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      document.getElementById('newLedgerName').value = '';
+      document.getElementById('newLedgerSyncKey').value = '';
+      await switchToLedgerProfile(prof.id, true);
+    }
+
+    async function switchToLedgerProfile(id, isBrandNew = false) {
+      const prof = ledgerProfiles.find(p => p.id === id);
+      if (!prof) return;
+      if (!prof.config || prof.syncKey === 'local_default') {
+        showToast('此項為本機預設帳本');
+        return;
+      }
+      if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
+      if (isBrandNew) {
+        transactions = [];
+        accounts = buildUniversalDefaultAccounts();
+        etfHoldings = [];
+        debts = [];
+        savingGoals = [];
+        loans = [];
+        recurringRules = [];
+        categoryBudgets = {};
+        saveLocalOnly();
+      }
+      cloudCfg = { config: prof.config, syncKey: prof.syncKey };
+      localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+      populateCloudInputs();
+      await initCloudConnection(false);
+      renderAll();
+      showToast(`📚 已切換至「${prof.emoji} ${prof.name}」`);
+    }
+
+    function renameLedgerProfile(id) {
+      const prof = ledgerProfiles.find(p => p.id === id);
+      if (!prof) return;
+      const nv = prompt('輸入新的帳本名稱：', prof.name);
+      if (!nv || !nv.trim()) return;
+      prof.name = nv.trim();
+      localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      renderLedgerProfiles();
+      renderMoreMenuStatuses();
+      showToast('已更新帳本名稱');
+    }
+
+    function deleteLedgerProfile(id) {
+      if (!confirm('只會從此裝置的切換清單移除（不會刪除 Firebase 雲端資料），確定移除嗎？')) return;
+      ledgerProfiles = ledgerProfiles.filter(p => p.id !== id);
+      localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      renderLedgerProfiles();
+    }
+
+    async function copyCleanAppUrl() {
+      const url = location.origin + location.pathname;
+      try { await navigator.clipboard.writeText(url); showToast('✅ 已複製純淨網址！傳給親友開啟就能免費獨立記帳'); }
+      catch { prompt('請手動複製純淨網址：', url); }
+    }
+
+    async function copySharedLedgerInviteLink() {
+      if (!cloudCfg?.config || !cloudCfg?.syncKey) {
+        showToast('請先開啟「☁️ 雲端同步」才能產生共享帳本邀請連結');
+        return;
+      }
+      const curProf = getCurrentLedgerProfile();
+      const payload = { config: cloudCfg.config, syncKey: cloudCfg.syncKey, ledgerName: curProf?.name || '共享帳本', ledgerEmoji: curProf?.emoji || '💑' };
+      const code = 'SE3:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const inviteUrl = `${location.origin}${location.pathname}?pair=${encodeURIComponent(code)}`;
+      try { await navigator.clipboard.writeText(inviteUrl); showToast(`🤝 已複製「${payload.ledgerName}」邀請連結！對方打開即可共同記帳`); }
+      catch { prompt('請手動複製共享邀請連結：', inviteUrl); }
+    }
+
+    async function handleIncomingShareLink() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const rawPair = params.get('pair');
+        if (!rawPair) return;
+        history.replaceState({}, '', location.pathname);
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(rawPair.trim().replace(/^SE3:/, '')))));
+        if (!parsed.config?.apiKey || !parsed.syncKey) return;
+        const lName = parsed.ledgerName || '共享帳本';
+        const lEmoji = parsed.ledgerEmoji || '🤝';
+        if (!confirm(`收到共享帳本邀請：「${lEmoji} ${lName}」\n\n要立刻連線加入並同步此帳本嗎？（原本帳本可在「多帳本切換」切回）`)) return;
+        ensureLedgerProfilesInitialized();
+        if (!ledgerProfiles.some(p => p.syncKey === parsed.syncKey)) {
+          ledgerProfiles.push({ id: 'led_' + Date.now(), name: lName, emoji: lEmoji, syncKey: parsed.syncKey, config: parsed.config });
+          localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+        }
+        cloudCfg = { config: parsed.config, syncKey: parsed.syncKey };
+        localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        populateCloudInputs();
+        await initCloudConnection(false);
+        renderAll();
+        showToast(`🎉 已成功加入共享帳本「${lEmoji} ${lName}」！`);
+      } catch {}
+    }
+
+    // ==================== v18 SAVING GOALS (PIGGY BANK) ====================
+    function addSavingGoal() {
+      const emoji = (document.getElementById('goalEmojiInput').value || '').trim() || '🐷';
+      const name = (document.getElementById('goalNameInput').value || '').trim();
+      const target = parseFloat(document.getElementById('goalTargetInput').value);
+      const saved = parseFloat(document.getElementById('goalSavedInput').value) || 0;
+      const deadline = document.getElementById('goalDeadlineInput').value || '';
+      if (!name || !(target > 0)) { showToast('請輸入目標名稱與大於 0 的目標金額'); return; }
+      savingGoals.unshift({
+        id: 'goal_' + Date.now(),
+        emoji, name, target: Math.round(target), saved: Math.max(0, Math.round(saved)), deadline, createdAt: Date.now()
+      });
+      document.getElementById('goalNameInput').value = '';
+      document.getElementById('goalTargetInput').value = '';
+      document.getElementById('goalSavedInput').value = '';
+      document.getElementById('goalDeadlineInput').value = '';
+      saveAllData(true);
+      renderAll();
+      showToast(`🐷 已建立存錢目標「${name}」！`);
+    }
+
+    function depositToSavingGoal(id) {
+      const g = savingGoals.find(x => x.id === id);
+      if (!g) return;
+      const raw = prompt(`要存入多少金額到「${g.emoji} ${g.name}」？（輸入負數可取出）`, '1000');
+      if (raw === null) return;
+      const amt = Math.round(parseFloat(raw) || 0);
+      if (amt === 0) return;
+      g.saved = Math.max(0, Number(g.saved || 0) + amt);
+      saveAllData(true);
+      renderAll();
+      showToast(amt > 0 ? `🎉 已存入 ${fmtMoneyRaw(amt)} 到「${g.name}」！` : `已從「${g.name}」調整 ${fmtMoneyRaw(amt)}`);
+    }
+
+    function deleteSavingGoal(id) {
+      if (!confirm('確定刪除此存錢目標？')) return;
+      savingGoals = savingGoals.filter(g => g.id !== id);
+      saveAllData(true);
+      renderAll();
+      showToast('已刪除存錢目標');
+    }
+
+    function renderSavingGoals() {
+      const listEl = document.getElementById('savingGoalsList');
+      if (!listEl) return;
+      const totalTarget = savingGoals.reduce((s, g) => s + Number(g.target || 0), 0);
+      const totalSaved = savingGoals.reduce((s, g) => s + Number(g.saved || 0), 0);
+      const totalRemain = Math.max(0, totalTarget - totalSaved);
+      const totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+      const elSaved = document.getElementById('goalsTotalSavedVal'); if (elSaved) elSaved.textContent = fmtMoney(totalSaved);
+      const elTgt = document.getElementById('goalsTotalTargetVal'); if (elTgt) elTgt.textContent = fmtMoney(totalTarget);
+      const elRem = document.getElementById('goalsTotalRemainVal'); if (elRem) elRem.textContent = fmtMoney(totalRemain);
+      const elPct = document.getElementById('goalsSummaryPctBadge'); if (elPct) elPct.textContent = `${totalPct}%`;
+
+      if (!savingGoals.length) {
+        listEl.innerHTML = '<div class="empty-state">尚未建立存錢目標，幫自己設一個旅遊基金或願望清單吧！</div>';
+        return;
+      }
+      const now = new Date();
+      listEl.innerHTML = savingGoals.map(g => {
+        const pct = Math.min(100, Math.round((Number(g.saved || 0) / Math.max(1, Number(g.target || 1))) * 100));
+        const remain = Math.max(0, Number(g.target || 0) - Number(g.saved || 0));
+        let paceHint = remain === 0 ? '🎉 目標已達成！' : `還差 ${fmtMoney(remain)}`;
+        if (remain > 0 && g.deadline) {
+          const dl = parseLocalDate(g.deadline);
+          if (dl && dl > now) {
+            const monthsLeft = Math.max(1, Math.ceil((dl - now) / (86400000 * 30)));
+            paceHint = `距 ${g.deadline} 建議月存 ${fmtMoney(Math.ceil(remain / monthsLeft))}`;
+          }
+        }
+        return `
+          <div class="goal-card">
+            <div class="goal-head">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.emoji || '🐷')} ${escapeHtml(g.name)}</div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">${paceHint}</div>
+              </div>
+              <span class="badge ${pct >= 100 ? 'green' : 'blue'}">${pct}%</span>
+            </div>
+            <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${pct}%;background:${pct >= 100 ? '#10B981' : '#3B82F6'}"></div></div>
+            <div class="mb-budget-foot" style="margin-bottom:8px;">
+              <span>已存 ${fmtMoney(g.saved)}</span>
+              <span>目標 ${fmtMoney(g.target)}</span>
+            </div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" class="mini-btn ok" onclick="depositToSavingGoal('${g.id}')">＋ 存入</button>
+              <button type="button" class="mini-btn del" onclick="deleteSavingGoal('${g.id}')">刪</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== v18 LOAN AMORTIZATION ENGINE ====================
+    function calcLoanMetrics(loan) {
+      const P = Math.max(0, Number(loan.principal || 0));
+      const n = Math.max(1, parseInt(loan.totalMonths || 1, 10));
+      const k = Math.min(n, Math.max(0, parseInt(loan.paidMonths || 0, 10)));
+      const annualRate = Math.max(0, Number(loan.annualRate || 0));
+      const r = annualRate / 100 / 12;
+
+      let monthlyPayment = 0, remainingPrincipal = 0, totalInterest = 0;
+      if (r === 0) {
+        monthlyPayment = P / n;
+        remainingPrincipal = Math.max(0, P * ((n - k) / n));
+        totalInterest = 0;
+      } else {
+        const powN = Math.pow(1 + r, n);
+        const powK = Math.pow(1 + r, k);
+        monthlyPayment = P * (r * powN) / (powN - 1);
+        remainingPrincipal = k >= n ? 0 : Math.max(0, P * (powN - powK) / (powN - 1));
+        totalInterest = Math.max(0, monthlyPayment * n - P);
+      }
+      return {
+        monthlyPayment: Math.round(monthlyPayment),
+        remainingPrincipal: Math.round(remainingPrincipal),
+        totalInterest: Math.round(totalInterest),
+        remainingMonths: Math.max(0, n - k),
+        progressPct: Math.min(100, Math.round((k / n) * 100))
+      };
+    }
+
+    function previewLoanCalc() {
+      const P = parseFloat(document.getElementById('loanPrincipalInput').value) || 0;
+      const n = parseInt(document.getElementById('loanMonthsInput').value, 10) || 0;
+      const rate = parseFloat(document.getElementById('loanRateInput').value) || 0;
+      const paid = parseInt(document.getElementById('loanPaidInput').value, 10) || 0;
+      const box = document.getElementById('loanPreviewBox');
+      if (!box) return;
+      if (!(P > 0) || !(n > 0)) { box.style.display = 'none'; return; }
+      const m = calcLoanMetrics({ principal: P, totalMonths: n, paidMonths: paid, annualRate: rate });
+      box.style.display = 'block';
+      box.innerHTML = `💡 試算結果：每月應繳 <strong>${fmtMoneyRaw(m.monthlyPayment)}</strong> · 總利息 <strong>${fmtMoneyRaw(m.totalInterest)}</strong> · 剩餘本金 <strong>${fmtMoneyRaw(m.remainingPrincipal)}</strong>`;
+    }
+
+    function addLoanItem() {
+      const name = (document.getElementById('loanNameInput').value || '').trim();
+      const principal = parseFloat(document.getElementById('loanPrincipalInput').value);
+      const annualRate = parseFloat(document.getElementById('loanRateInput').value) || 0;
+      const totalMonths = parseInt(document.getElementById('loanMonthsInput').value, 10);
+      const paidMonths = Math.max(0, parseInt(document.getElementById('loanPaidInput').value, 10) || 0);
+      const accountId = document.getElementById('loanAccountSelect').value || '';
+      const includeInNetWorth = document.getElementById('loanIncludeNetWorth').checked;
+      if (!name || !(principal > 0) || !(totalMonths > 0)) {
+        showToast('請輸入貸款名稱、本金與總期數');
+        return;
+      }
+      loans.unshift({
+        id: 'loan_' + Date.now(),
+        name, principal: Math.round(principal), annualRate, totalMonths,
+        paidMonths: Math.min(totalMonths, paidMonths), accountId, includeInNetWorth, createdAt: Date.now()
+      });
+      document.getElementById('loanNameInput').value = '';
+      document.getElementById('loanPrincipalInput').value = '';
+      document.getElementById('loanMonthsInput').value = '';
+      document.getElementById('loanPaidInput').value = '0';
+      document.getElementById('loanPreviewBox').style.display = 'none';
+      saveAllData(true);
+      renderAll();
+      showToast(`🏦 已建立貸款追蹤「${name}」`);
+    }
+
+    function payOneLoanTerm(id) {
+      const l = loans.find(x => x.id === id);
+      if (!l) return;
+      if (l.paidMonths >= l.totalMonths) { showToast('此貸款已全數繳清！'); return; }
+      const m = calcLoanMetrics(l);
+      const acc = accounts.find(a => a.id === l.accountId);
+      const msg = acc
+        ? `確認繳納「${l.name}」第 ${l.paidMonths + 1}/${l.totalMonths} 期（${fmtMoneyRaw(m.monthlyPayment)}）並同步從【${acc.name}】記帳扣款？`
+        : `確認標記「${l.name}」已繳第 ${l.paidMonths + 1}/${l.totalMonths} 期（僅更新期數不扣帳）？`;
+      if (!confirm(msg)) return;
+
+      l.paidMonths += 1;
+      if (acc) {
+        const tx = {
+          id: 'lpay_' + Date.now(),
+          type: 'expense',
+          amount: m.monthlyPayment,
+          category: '居家',
+          subcat: '固定扣款',
+          title: `${l.name} (${l.paidMonths}/${l.totalMonths}期)`,
+          accountId: acc.id,
+          date: todayStr(),
+          status: 'confirmed',
+          tags: ['貸款'],
+          note: `年利率 ${l.annualRate}% · 繳後剩餘本金約 ${fmtMoneyRaw(calcLoanMetrics(l).remainingPrincipal)}`,
+          photo: '',
+          updatedAt: Date.now()
+        };
+        transactions.unshift(tx);
+        syncTxUpsertToCloud(tx);
+      }
+      saveAllData(true);
+      renderAll();
+      showToast(`✅ 已記錄繳納「${l.name}」第 ${l.paidMonths} 期！`);
+    }
+
+    function deleteLoanItem(id) {
+      if (!confirm('確定刪除此筆貸款追蹤？（已記過的明細會保留）')) return;
+      loans = loans.filter(x => x.id !== id);
+      saveAllData(true);
+      renderAll();
+      showToast('已刪除貸款項目');
+    }
+
+    function renderLoans() {
+      const sel = document.getElementById('loanAccountSelect');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">僅追蹤進度（不自動扣款記帳）</option>` +
+          accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} 從 ${escapeHtml(a.name)} 扣款</option>`).join('');
+        if (prev) sel.value = prev;
+      }
+      const activeLoans = loans.filter(l => l.paidMonths < l.totalMonths);
+      let sumRemain = 0, sumMonthly = 0, sumInt = 0;
+      loans.forEach(l => {
+        const m = calcLoanMetrics(l);
+        sumRemain += m.remainingPrincipal;
+        if (l.paidMonths < l.totalMonths) sumMonthly += m.monthlyPayment;
+        sumInt += m.totalInterest;
+      });
+      const bdg = document.getElementById('loansCountBadge'); if (bdg) bdg.textContent = `${activeLoans.length} 筆進行中`;
+      const elR = document.getElementById('loansTotalRemainVal'); if (elR) elR.textContent = fmtMoney(sumRemain);
+      const elM = document.getElementById('loansMonthlySumVal'); if (elM) elM.textContent = fmtMoney(sumMonthly);
+      const elI = document.getElementById('loansTotalInterestVal'); if (elI) elI.textContent = fmtMoney(sumInt);
+
+      const box = document.getElementById('loansListContainer');
+      if (!box) return;
+      if (!loans.length) {
+        box.innerHTML = '<div class="empty-state">尚未新增貸款或分期項目</div>';
+        return;
+      }
+      box.innerHTML = loans.map(l => {
+        const m = calcLoanMetrics(l);
+        const done = l.paidMonths >= l.totalMonths;
+        return `
+          <div class="loan-card">
+            <div class="loan-head">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏦 ${escapeHtml(l.name)}</div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">本金 ${fmtMoney(l.principal)} · 年利率 ${l.annualRate}% ${l.includeInNetWorth !== false ? '· 計入負債' : ''}</div>
+              </div>
+              <span class="badge ${done ? 'green' : 'amber'}">${done ? '已結清' : `已繳 ${l.paidMonths}/${l.totalMonths} 期`}</span>
+            </div>
+            <div class="loan-grid">
+              <div><div class="lbl">每月應繳</div><div class="val">${fmtMoney(m.monthlyPayment)}</div></div>
+              <div><div class="lbl">剩餘本金</div><div class="val" style="color:var(--expense)">${fmtMoney(m.remainingPrincipal)}</div></div>
+              <div><div class="lbl">總利息</div><div class="val" style="color:var(--amber)">${fmtMoney(m.totalInterest)}</div></div>
+            </div>
+            <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${m.progressPct}%;background:${done ? '#10B981' : '#3B82F6'}"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+              <span style="font-size:11px;color:var(--text-sec);">${done ? '🎉 全數還清' : `剩餘 ${m.remainingMonths} 期`}</span>
+              <div style="display:flex;gap:6px;">
+                ${!done ? `<button type="button" class="mini-btn ok" onclick="payOneLoanTerm('${l.id}')">✓ 繳納 1 期</button>` : ''}
+                <button type="button" class="mini-btn del" onclick="deleteLoanItem('${l.id}')">刪</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== v18 4-DIGIT APP PIN LOCK (PER-DEVICE) ====================
+    function hashPinCode(pin4) {
+      return 'pin_' + stableStatementHash('SE_PIN_SALT_2026::' + String(pin4));
+    }
+
+    function openPinOverlay(mode) {
+      pinMode = mode;
+      pinInputBuf = '';
+      if (mode !== 'set2') pinTempFirst = '';
+      const ov = document.getElementById('pinLockOverlay');
+      const t = document.getElementById('pinOverlayTitle');
+      const s = document.getElementById('pinOverlaySub');
+      const cBtn = document.getElementById('pinCancelBtn');
+      if (mode === 'unlock') {
+        t.textContent = '輸入 4 碼密碼解鎖';
+        s.textContent = 'SmartExpense 隱私保護';
+        cBtn.style.visibility = 'hidden';
+      } else if (mode === 'set1') {
+        t.textContent = '設定 4 碼啟動密碼';
+        s.textContent = '開啟 App 時需輸入此 4 碼（僅鎖定本裝置）';
+        cBtn.style.visibility = 'visible';
+      } else if (mode === 'set2') {
+        t.textContent = '請再輸入一次確認';
+        s.textContent = '確認兩次輸入的 4 碼密碼一致';
+        cBtn.style.visibility = 'visible';
+      } else if (mode === 'disable') {
+        t.textContent = '輸入原密碼以關閉鎖定';
+        s.textContent = '驗證通過後將停用啟動密碼鎖';
+        cBtn.style.visibility = 'visible';
+      }
+      renderPinDots();
+      ov.classList.add('open');
+    }
+
+    function cancelPinOverlay() {
+      if (pinMode === 'unlock') return;
+      document.getElementById('pinLockOverlay').classList.remove('open');
+      pinInputBuf = '';
+      pinTempFirst = '';
+    }
+
+    function togglePinLockFromMenu() {
+      if (localStorage.getItem(STORE_PIN)) openPinOverlay('disable');
+      else openPinOverlay('set1');
+    }
+
+    function renderPinDots(isErr = false) {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, i) => {
+        d.classList.toggle('filled', !isErr && i < pinInputBuf.length);
+        d.classList.toggle('err', isErr);
+      });
+    }
+
+    function pinKeyPress(k) {
+      if (k === '⌫') {
+        pinInputBuf = pinInputBuf.slice(0, -1);
+        renderPinDots();
+        return;
+      }
+      if (pinInputBuf.length >= 4) return;
+      pinInputBuf += k;
+      renderPinDots();
+      if (pinInputBuf.length === 4) {
+        setTimeout(handlePinComplete, 120);
+      }
+    }
+
+    function handlePinComplete() {
+      const savedHash = localStorage.getItem(STORE_PIN);
+      if (pinMode === 'unlock') {
+        if (hashPinCode(pinInputBuf) === savedHash) {
+          document.getElementById('pinLockOverlay').classList.remove('open');
+          pinInputBuf = '';
+        } else {
+          renderPinDots(true);
+          document.getElementById('pinOverlaySub').textContent = '密碼錯誤，請再試一次';
+          setTimeout(() => { pinInputBuf = ''; renderPinDots(); }, 380);
+        }
+      } else if (pinMode === 'set1') {
+        pinTempFirst = pinInputBuf;
+        openPinOverlay('set2');
+      } else if (pinMode === 'set2') {
+        if (pinInputBuf === pinTempFirst) {
+          localStorage.setItem(STORE_PIN, hashPinCode(pinInputBuf));
+          document.getElementById('pinLockOverlay').classList.remove('open');
+          pinInputBuf = ''; pinTempFirst = '';
+          renderMoreMenuStatuses();
+          showToast('🔒 已啟用 App 啟動 4 碼密碼鎖！');
+        } else {
+          renderPinDots(true);
+          document.getElementById('pinOverlaySub').textContent = '兩次密碼不一致，請重新設定';
+          setTimeout(() => openPinOverlay('set1'), 480);
+        }
+      } else if (pinMode === 'disable') {
+        if (hashPinCode(pinInputBuf) === savedHash) {
+          localStorage.removeItem(STORE_PIN);
+          document.getElementById('pinLockOverlay').classList.remove('open');
+          pinInputBuf = '';
+          renderMoreMenuStatuses();
+          showToast('🔓 已停用啟動密碼鎖');
+        } else {
+          renderPinDots(true);
+          document.getElementById('pinOverlaySub').textContent = '原密碼錯誤，請再試一次';
+          setTimeout(() => { pinInputBuf = ''; renderPinDots(); }, 380);
+        }
+      }
+    }
+
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderMoreMenuStatuses(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
@@ -6328,7 +8062,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v16';
+    const APP_VERSION = 'v18';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -6475,9 +8209,11 @@ ${result.info.notes || ''}
 
     // ==================== INIT ====================
     loadAll();
+    if (localStorage.getItem(STORE_PIN)) openPinOverlay('unlock');
     renderAll();
     fetchExchangeRates(false);
     handlePostOtaCleanup();
+    handleIncomingShareLink();
     window.addEventListener('load', () => {
       if (cloudCfg) initCloudConnection(false);
       else setCloudUI('local');
