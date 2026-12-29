@@ -550,6 +550,68 @@
       cursor: pointer; border: none; backdrop-filter: blur(6px);
     }
     .hero-net-pill:active { opacity: 0.8; }
+    .hero-acc-strip {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      margin: 0 0 11px; padding-bottom: 2px;
+    }
+    .hero-acc-strip::-webkit-scrollbar { display: none; }
+    .hero-acc-chip {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff; border-radius: 10px; padding: 5px 9px; font-size: 11px;
+      cursor: pointer; backdrop-filter: blur(6px); transition: all 0.15s ease;
+    }
+    .hero-acc-chip:active { transform: scale(0.96); }
+    .hero-acc-chip.active {
+      background: rgba(255, 255, 255, 0.28); border-color: #fff; font-weight: 800;
+    }
+    .hero-acc-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .hero-acc-chip .bal { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .tx-avail {
+      font-size: 10.5px; color: var(--text-sec); margin-top: 2px;
+      font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600;
+    }
+
+    .emoji-picker-wrap {
+      background: var(--bg-elev); border: 1px solid var(--sep);
+      border-radius: 12px; padding: 8px; margin-bottom: 8px;
+    }
+    .emoji-cat-tabs {
+      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 6px; padding-bottom: 2px;
+    }
+    .emoji-cat-tabs::-webkit-scrollbar { display: none; }
+    .emoji-cat-tab {
+      flex: 0 0 auto; border: none; background: var(--bg-sub); color: var(--text-sec);
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .emoji-cat-tab.active { background: var(--accent); color: #fff; }
+    .emoji-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+      max-height: 116px; overflow-y: auto;
+    }
+    .emoji-opt {
+      border: 1.5px solid transparent; background: var(--bg-sub);
+      border-radius: 9px; height: 32px; font-size: 17px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.12s ease;
+    }
+    .emoji-opt.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.06); }
+
+    .color-palette-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px;
+      padding: 6px 0 4px;
+    }
+    .color-swatch {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; margin: 0 auto; transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .color-swatch.active {
+      border-color: #fff; box-shadow: 0 0 0 2px var(--accent); transform: scale(1.14);
+    }
+    .subcat-pill.add-sub-pill {
+      border: 1px dashed var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700;
+    }
 
     .subcat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .subcat-strip::-webkit-scrollbar { display: none; }
@@ -752,11 +814,12 @@
             <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
           </div>
         </div>
-        <div class="hero-label">總餘額（銀行＋現金可用）· <span id="heroCountBadge">0 筆</span></div>
+        <div class="hero-label">總可用餘額（銀行＋現金）· <span id="heroCountBadge">0 筆</span></div>
         <div class="hero-bal-row">
           <div class="hero-amount" id="heroTotalBalance" style="margin:0;">$0</div>
           <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
         </div>
+        <div id="heroAccStrip" class="hero-acc-strip"></div>
         <div class="hero-stats three">
           <div>
             <div class="hero-stat-label">本月收入</div>
@@ -983,10 +1046,10 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-            <span class="badge blue" id="appVersionBadge">v14</span>
+            <span class="badge blue" id="appVersionBadge">v15.1</span>
           </div>
           <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-            目前版本：<strong>v14</strong> · 遠端狀態：尚未檢查<br>
+            目前版本：<strong>v15.1</strong> · 遠端狀態：尚未檢查<br>
             <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
           </div>
           <div class="btn-row">
@@ -1155,17 +1218,29 @@
       <!-- Tool Sub 4: Custom Categories, Receipts & Backup -->
       <div id="tool-manage" style="display:none;">
         <div class="card">
-          <div class="card-header"><h2 class="card-title">🏷️ 新增自訂記帳分類</h2></div>
+          <div class="card-header"><h2 class="card-title">🏷️ 新增自訂分類／擴充子分類</h2></div>
           <div class="form-grid">
             <div class="field"><label>類型</label><select id="newCatType"><option value="expense">支出分類</option><option value="income">收入分類</option></select></div>
-            <div class="field"><label>圖示 Emoji</label><input type="text" id="newCatEmoji" value="🐱" placeholder="例：🐱 🏍️ ☕" /></div>
+            <div class="field"><label>圖示 Emoji</label><input type="text" id="newCatEmoji" value="🐱" placeholder="點下方選或自訂" oninput="renderEmojiAndColorPickers('mgr')" /></div>
           </div>
-          <div class="form-grid">
-            <div class="field"><label>分類名稱 *</label><input type="text" id="newCatName" placeholder="例：愛貓、重機改裝" /></div>
-            <div class="field"><label>代表色</label><select id="newCatColor"><option value="#F43F5E">玫瑰紅</option><option value="#3B82F6">寶石藍</option><option value="#10B981">翡翠綠</option><option value="#F59E0B">琥珀橘</option><option value="#8B5CF6">薰衣草紫</option><option value="#EC4899">桃粉</option></select></div>
+          <div class="field"><label>分類名稱 *（填既有分類名會自動合併新增子分類）</label><input type="text" id="newCatName" placeholder="例：飲食、愛貓、重機改裝" /></div>
+          <div class="field"><label>子分類（用逗號隔開，選填）</label><input type="text" id="newCatSubs" placeholder="例：飼料, 貓砂, 看醫生" /></div>
+          <div class="emoji-picker-wrap">
+            <div style="font-size:11px;color:var(--text-sec);margin-bottom:5px;font-weight:700;">🎨 常用圖示庫（120+ 精選）</div>
+            <div id="mgrEmojiTabs" class="emoji-cat-tabs"></div>
+            <div id="mgrEmojiGrid" class="emoji-grid"></div>
           </div>
-          <div class="field"><label>子分類（用逗號隔開，選填）</label><input type="text" id="newCatSubs" placeholder="例：飼料,貓砂,看醫生" /></div>
-          <button class="btn btn-primary" onclick="addCustomCategory()">新增分類</button>
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="margin:0;">代表色（24 色精選＋自訂色碼）</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);margin:0;cursor:pointer;">
+                <span>自訂</span>
+                <input type="color" id="newCatColor" value="#F43F5E" oninput="syncColorSwatches('mgr', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" />
+              </label>
+            </div>
+            <div id="mgrColorPalette" class="color-palette-grid"></div>
+          </div>
+          <button class="btn btn-primary" onclick="addCustomCategory()">新增 / 合併分類</button>
           <div id="customCatList" style="margin-top:10px;"></div>
         </div>
 
@@ -1262,38 +1337,44 @@
           </div>
           <div class="cat-grid" id="qaCatGrid"></div>
           <div id="qaNewCatBox" class="qa-newcat-box" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <strong style="font-size:12.5px;" id="qaNewCatTitle">＋ 新增支出分類</strong>
-              <button type="button" class="mini-btn del" onclick="toggleQaNewCatBox(false)">取消</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;" id="qaNewCatTitle">＋ 新增分類／子分類</strong>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="mini-btn" id="qaNewCatResetBtn" style="background:var(--accent-soft);color:var(--accent);display:none;" onclick="resetQaNewCatToFresh()">✨ 改建全新分類</button>
+                <button type="button" class="mini-btn del" onclick="toggleQaNewCatBox(false)">取消</button>
+              </div>
             </div>
+            <div id="qaNewCatHint" style="font-size:11px;color:var(--text-sec);margin-bottom:7px;line-height:1.45;display:none;"></div>
             <div class="form-grid" style="gap:7px;">
               <div class="field" style="margin-bottom:7px;">
                 <label>圖示 Emoji</label>
-                <input type="text" id="qaNewCatEmoji" value="🐱" placeholder="🐱 🏍️ ☕" style="background:var(--bg-elev);padding:7px 9px;font-size:14px;" onfocus="collapseQaKeypadForTyping()" />
+                <input type="text" id="qaNewCatEmoji" value="🍔" placeholder="點下方選或自訂" style="background:var(--bg-elev);padding:7px 9px;font-size:15px;" oninput="renderEmojiAndColorPickers('qa')" onfocus="collapseQaKeypadForTyping()" />
               </div>
               <div class="field" style="margin-bottom:7px;">
                 <label>分類名稱 *</label>
-                <input type="text" id="qaNewCatName" placeholder="例：愛貓、重機改裝" style="background:var(--bg-elev);padding:7px 9px;font-size:14px;" onfocus="collapseQaKeypadForTyping()" />
+                <input type="text" id="qaNewCatName" placeholder="例：飲食、愛貓、重機" style="background:var(--bg-elev);padding:7px 9px;font-size:14px;" onfocus="collapseQaKeypadForTyping()" />
               </div>
             </div>
-            <div class="form-grid" style="gap:7px;">
-              <div class="field" style="margin-bottom:8px;">
-                <label>代表色</label>
-                <select id="qaNewCatColor" style="background:var(--bg-elev);padding:7px 9px;font-size:13px;">
-                  <option value="#F43F5E">玫瑰紅</option>
-                  <option value="#3B82F6">寶石藍</option>
-                  <option value="#10B981">翡翠綠</option>
-                  <option value="#F59E0B">琥珀橘</option>
-                  <option value="#8B5CF6">薰衣草紫</option>
-                  <option value="#EC4899">桃粉</option>
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:8px;">
-                <label>子分類（逗號隔開）</label>
-                <input type="text" id="qaNewCatSubs" placeholder="例：飼料,貓砂" style="background:var(--bg-elev);padding:7px 9px;font-size:13px;" onfocus="collapseQaKeypadForTyping()" />
-              </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>子分類（用逗號隔開，輸入既有分類會直接擴充子分類）</label>
+              <input type="text" id="qaNewCatSubs" placeholder="例：咖啡, 火鍋, 宵夜" style="background:var(--bg-elev);padding:7px 9px;font-size:13.5px;" onfocus="collapseQaKeypadForTyping()" />
             </div>
-            <button type="button" class="btn btn-primary" style="min-height:36px;font-size:13px;" onclick="saveInlineQaCategory()">建立並立即選用</button>
+            <div class="emoji-picker-wrap">
+              <div style="font-size:11px;color:var(--text-sec);margin-bottom:5px;font-weight:700;">🎨 常用圖示庫（120+ 精選，點一下直接帶入）</div>
+              <div id="qaEmojiTabs" class="emoji-cat-tabs"></div>
+              <div id="qaEmojiGrid" class="emoji-grid"></div>
+            </div>
+            <div class="field" style="margin-bottom:9px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label style="margin:0;">代表色（24 色精選＋自訂色碼）</label>
+                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);margin:0;cursor:pointer;">
+                  <span>自訂</span>
+                  <input type="color" id="qaNewCatColor" value="#F43F5E" oninput="syncColorSwatches('qa', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" />
+                </label>
+              </div>
+              <div id="qaColorPalette" class="color-palette-grid"></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="qaNewCatSaveBtn" style="min-height:38px;font-size:13px;" onclick="saveInlineQaCategory()">儲存並立即選用</button>
           </div>
           <div class="subcat-strip" id="qaSubcatStrip"></div>
         </div>
@@ -1705,10 +1786,93 @@
     let pendingCsvDiff = [];
 
     // ==================== HELPERS ====================
+    const CATEGORY_EMOJI_LIBRARY = [
+      { group: '飲食', items: ['🍔','🍱','🍜','🍣','🍕','🥐','🧋','☕','🍰','🍺','🍲','🥗','🍎','🥩','🍦','🥪','🍙','🥟','🍛','🍗'] },
+      { group: '交通', items: ['🛵','🚗','⛽','🚇','🚌','🚄','🚕','✈️','🅿️','🚲','🚢','🛣️','🔧','🚨'] },
+      { group: '購物', items: ['🛍️','👕','👟','💄','👜','📦','🎁','🕶️','💍','🧴','🛒','🧢','👗','⌚'] },
+      { group: '居家', items: ['🏠','💡','💧','📱','🌐','🛋️','🧹','🛏️','🔑','📺','🪴','🧺','🔥','🧻'] },
+      { group: '娛樂', items: ['🎮','🎬','🎵','🎤','🏋️','🏕️','🎟️','🎳','🍻','🎲','🎨','🎢','🏖️','🕹️'] },
+      { group: '醫療', items: ['🏥','💊','🦷','🩺','🧘','💉','👓','🩹','🧪','🫀'] },
+      { group: '寵物', items: ['🐱','🐶','🐾','🦴','🐠','🐹','🦜','🐇'] },
+      { group: '學習工作', items: ['📚','🎓','💻','✏️','📖','🧠','🖨️','📎','💼','🗂️'] },
+      { group: '人情社交', items: ['🧧','💐','🎂','🥂','🤝','💌','👶','💒','🎉','❤️'] },
+      { group: '金融投資', items: ['💰','💳','🏦','📈','📉','💵','🪙','🧾','💸','📊','🏆','💎'] }
+    ];
+    const CATEGORY_COLOR_PALETTE = [
+      '#F43F5E','#EF4444','#DC2626','#F97316','#F59E0B','#EAB308','#84CC16','#22C55E',
+      '#10B981','#14B8A6','#06B6D4','#0EA5E9','#3B82F6','#2563EB','#6366F1','#8B5CF6',
+      '#A855F7','#D946EF','#EC4899','#FB7185','#F472B6','#78716C','#64748B','#334155'
+    ];
+    let activeEmojiGroup = { qa: '飲食', mgr: '飲食' };
+    let qaNewCatMode = 'prefill'; // 'prefill' | 'fresh'
+
+    function renderEmojiAndColorPickers(scope) {
+      const tabsEl = document.getElementById(scope + 'EmojiTabs');
+      const gridEl = document.getElementById(scope + 'EmojiGrid');
+      const palEl  = document.getElementById(scope + 'ColorPalette');
+      const emojiInput = document.getElementById(scope === 'qa' ? 'qaNewCatEmoji' : 'newCatEmoji');
+      const colorInput = document.getElementById(scope === 'qa' ? 'qaNewCatColor' : 'newCatColor');
+      if (!tabsEl || !gridEl || !palEl) return;
+
+      const curGroup = activeEmojiGroup[scope] || CATEGORY_EMOJI_LIBRARY[0].group;
+      const curEmoji = emojiInput ? emojiInput.value.trim() : '';
+      const curColor = (colorInput ? colorInput.value : '#F43F5E').toUpperCase();
+
+      tabsEl.innerHTML = CATEGORY_EMOJI_LIBRARY.map(g =>
+        `<button type="button" class="emoji-cat-tab ${g.group === curGroup ? 'active' : ''}" onclick="setEmojiPickerGroup('${scope}','${g.group}')">${g.group}</button>`
+      ).join('');
+
+      const grpObj = CATEGORY_EMOJI_LIBRARY.find(g => g.group === curGroup) || CATEGORY_EMOJI_LIBRARY[0];
+      gridEl.innerHTML = grpObj.items.map(em =>
+        `<button type="button" class="emoji-opt ${em === curEmoji ? 'active' : ''}" onclick="pickCategoryEmoji('${scope}','${em}')">${em}</button>`
+      ).join('');
+
+      palEl.innerHTML = CATEGORY_COLOR_PALETTE.map(hex =>
+        `<button type="button" class="color-swatch ${hex.toUpperCase() === curColor ? 'active' : ''}" style="background:${hex};" title="${hex}" onclick="pickCategoryColor('${scope}','${hex}')"></button>`
+      ).join('');
+    }
+
+    function setEmojiPickerGroup(scope, grp) {
+      activeEmojiGroup[scope] = grp;
+      renderEmojiAndColorPickers(scope);
+    }
+
+    function pickCategoryEmoji(scope, em) {
+      const el = document.getElementById(scope === 'qa' ? 'qaNewCatEmoji' : 'newCatEmoji');
+      if (el) el.value = em;
+      renderEmojiAndColorPickers(scope);
+    }
+
+    function pickCategoryColor(scope, hex) {
+      const el = document.getElementById(scope === 'qa' ? 'qaNewCatColor' : 'newCatColor');
+      if (el) el.value = hex;
+      syncColorSwatches(scope, hex);
+    }
+
+    function syncColorSwatches(scope, hex) {
+      const palEl = document.getElementById(scope + 'ColorPalette');
+      if (!palEl) return;
+      const target = String(hex || '').toUpperCase();
+      palEl.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.classList.toggle('active', (btn.getAttribute('title') || '').toUpperCase() === target);
+      });
+    }
+
     function getAllCats(type) {
-      return type === 'income'
-        ? [...BASE_INCOME_CATS, ...(customCats.income || [])]
-        : [...BASE_EXPENSE_CATS, ...(customCats.expense || [])];
+      const base = type === 'income' ? BASE_INCOME_CATS : BASE_EXPENSE_CATS;
+      const custom = (type === 'income' ? customCats.income : customCats.expense) || [];
+      const map = new Map();
+      base.forEach(c => map.set(c.id, { ...c, subs: [...(c.subs || [])] }));
+      custom.forEach(c => {
+        if (map.has(c.id)) {
+          const prev = map.get(c.id);
+          const mergedSubs = Array.from(new Set([...(prev.subs || []), ...(c.subs || [])]));
+          map.set(c.id, { ...prev, emoji: c.emoji || prev.emoji, color: c.color || prev.color, subs: mergedSubs });
+        } else {
+          map.set(c.id, { ...c, subs: [...(c.subs || [])] });
+        }
+      });
+      return Array.from(map.values());
     }
 
     function todayStr(offset = 0) {
@@ -2322,6 +2486,11 @@
       syncQaDateVisuals();
     }
 
+    function toggleLedgerAccountFilter(fKey) {
+      ledgerFilter = (ledgerFilter === fKey) ? '全部' : fKey;
+      renderLedger();
+    }
+
     function renderLedger() {
       renderPendingInbox();
       document.getElementById('monthLabel').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
@@ -2346,6 +2515,24 @@
       document.getElementById('heroTotalBalance').textContent = fmtMoney(homeCashBank);
       const nwPill = document.getElementById('heroNetWorthPill');
       if (nwPill) nwPill.textContent = `含ETF淨值 ${fmtMoney(homeNetWorth)} ›`;
+      const accStrip = document.getElementById('heroAccStrip');
+      if (accStrip) {
+        accStrip.innerHTML = accounts.map(a => {
+          const b = calcAccountBalance(a.id);
+          const isCC = a.group === 'credit';
+          const shortName = a.name.replace(/（.*?）|\(.*?\)/g, '').trim();
+          const fKey = 'acc:' + a.id;
+          const isAct = ledgerFilter === fKey;
+          const valTxt = isCC && Number(a.creditLimit || 0) > 0
+            ? `剩餘額度 ${fmtMoney(Math.max(0, Number(a.creditLimit) + b))}`
+            : `可用 ${fmtMoney(b)}`;
+          return `<button type="button" class="hero-acc-chip ${isAct ? 'active' : ''}" onclick="toggleLedgerAccountFilter('${escapeHtml(fKey)}')">
+            <span class="dot" style="background:${a.color || '#38BDF8'}"></span>
+            <span>${escapeHtml(shortName)}</span>
+            <span class="bal">${valTxt}</span>
+          </button>`;
+        }).join('');
+      }
       document.getElementById('heroBalance').textContent = fmtMoney(incSum - expSum, true);
       document.getElementById('heroExpense').textContent = fmtMoney(expSum);
       document.getElementById('heroIncome').textContent = fmtMoney(incSum);
@@ -2404,6 +2591,34 @@
         return;
       }
 
+      // 依真實時間順序逐筆累算「該筆交易後的帳戶可用餘額」（與 calcAccountBalance 完全一致）
+      const runningBal = {};
+      accounts.forEach(a => { runningBal[a.id] = Number(a.initialBalance || 0); });
+      const balAfterMap = {};
+      const indexedTx = transactions.map((tx, idx) => ({ tx, idx }));
+      indexedTx.sort((a, b) => {
+        const dc = String(a.tx.date || '').localeCompare(String(b.tx.date || ''));
+        if (dc !== 0) return dc;
+        const ua = Number(a.tx.updatedAt || 0), ub = Number(b.tx.updatedAt || 0);
+        if (ua !== ub) return ua - ub;
+        return b.idx - a.idx;
+      });
+      indexedTx.forEach(({ tx }) => {
+        const amt = Number(tx.amount || 0), fee = Number(tx.fee || 0);
+        if (tx.type === 'expense' && tx.accountId) {
+          runningBal[tx.accountId] = (runningBal[tx.accountId] || 0) - amt;
+          balAfterMap[tx.id] = { accId: tx.accountId, bal: runningBal[tx.accountId] };
+        } else if (tx.type === 'income' && tx.accountId) {
+          runningBal[tx.accountId] = (runningBal[tx.accountId] || 0) + amt;
+          balAfterMap[tx.id] = { accId: tx.accountId, bal: runningBal[tx.accountId] };
+        } else if (tx.type === 'transfer') {
+          if (tx.fromAccountId) runningBal[tx.fromAccountId] = (runningBal[tx.fromAccountId] || 0) - (amt + fee);
+          if (tx.toAccountId) runningBal[tx.toAccountId] = (runningBal[tx.toAccountId] || 0) + amt;
+          const focusAcc = (ledgerFilter.startsWith('acc:') && ledgerFilter.slice(4) === tx.toAccountId) ? tx.toAccountId : tx.fromAccountId;
+          if (focusAcc) balAfterMap[tx.id] = { accId: focusAcc, bal: runningBal[focusAcc] };
+        }
+      });
+
       const byDate = {};
       list.forEach(t => { const k = t.date || todayStr(); (byDate[k] = byDate[k] || []).push(t); });
       const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
@@ -2445,6 +2660,16 @@
               </div>
               <div class="tx-right">
                 <div class="tx-amt ${tx.type}">${signPrefix}${fmtMoney(tx.amount)}</div>
+                ${(() => {
+                  const snap = balAfterMap[tx.id];
+                  if (!snap) return '';
+                  const aObj = accounts.find(a => a.id === snap.accId);
+                  if (aObj && aObj.group === 'credit' && Number(aObj.creditLimit || 0) > 0) {
+                    const remLim = Math.max(0, Number(aObj.creditLimit) + snap.bal);
+                    return `<div class="tx-avail">剩餘額度 ${fmtMoney(remLim)}</div>`;
+                  }
+                  return `<div class="tx-avail">可用餘額 ${fmtMoney(snap.bal)}</div>`;
+                })()}
                 ${dep !== null ? `<div class="tx-dep">${settings.privacyMode ? '••/天' : '$' + dep.toFixed(1) + '/天'}</div>` : (tx.fee > 0 ? `<div class="tx-dep">手續費 $${tx.fee}</div>` : '')}
               </div>
             </div>`;
@@ -3468,18 +3693,82 @@
       else updateCalcDisplay();
     }
 
-    function toggleQaNewCatBox(forceState) {
+    function resetQaNewCatToFresh() {
+      qaNewCatMode = 'fresh';
+      const t = document.getElementById('qaNewCatTitle');
+      const hint = document.getElementById('qaNewCatHint');
+      const resetBtn = document.getElementById('qaNewCatResetBtn');
+      const saveBtn = document.getElementById('qaNewCatSaveBtn');
+      if (t) t.textContent = qaType === 'income' ? '＋ 建立全新收入分類' : '＋ 建立全新支出分類';
+      if (hint) hint.style.display = 'none';
+      if (resetBtn) resetBtn.style.display = 'none';
+      if (saveBtn) saveBtn.textContent = '建立新分類並立即選用';
+      document.getElementById('qaNewCatEmoji').value = '⭐';
+      document.getElementById('qaNewCatName').value = '';
+      document.getElementById('qaNewCatSubs').value = '';
+      document.getElementById('qaNewCatColor').value = '#3B82F6';
+      renderEmojiAndColorPickers('qa');
+      setTimeout(() => document.getElementById('qaNewCatName').focus(), 60);
+    }
+
+    function prefillQaNewCatFromActive() {
+      const list = getAllCats(qaType);
+      const active = list.find(c => c.id === qaCategory);
+      if (!active) { resetQaNewCatToFresh(); return; }
+      qaNewCatMode = 'prefill';
+      document.getElementById('qaNewCatEmoji').value = active.emoji || '⭐';
+      document.getElementById('qaNewCatName').value = active.id || '';
+      document.getElementById('qaNewCatColor').value = active.color || '#3B82F6';
+      const t = document.getElementById('qaNewCatTitle');
+      const hint = document.getElementById('qaNewCatHint');
+      const resetBtn = document.getElementById('qaNewCatResetBtn');
+      const saveBtn = document.getElementById('qaNewCatSaveBtn');
+      if (t) t.textContent = `＋ 為「${active.emoji} ${active.id}」新增子分類`;
+      if (hint) {
+        hint.style.display = 'block';
+        hint.textContent = `已順勢帶入「${active.emoji} ${active.id}」圖示與代表色，輸入新子分類即可合併加入（想建全新大分類請點右上角）。`;
+      }
+      if (resetBtn) resetBtn.style.display = 'inline-flex';
+      if (saveBtn) saveBtn.textContent = `加入「${active.id}」子分類並選用`;
+      // Auto-select matching emoji group tab if possible
+      const matchedGrp = CATEGORY_EMOJI_LIBRARY.find(g => g.items.includes(active.emoji));
+      if (matchedGrp) activeEmojiGroup.qa = matchedGrp.group;
+      renderEmojiAndColorPickers('qa');
+    }
+
+    function toggleQaNewCatBox(forceState, prefillActive = true) {
       const box = document.getElementById('qaNewCatBox');
       if (!box) return;
       const open = typeof forceState === 'boolean' ? forceState : (box.style.display === 'none');
       box.style.display = open ? 'block' : 'none';
       if (open) {
-        const t = document.getElementById('qaNewCatTitle');
-        if (t) t.textContent = qaType === 'income' ? '＋ 新增收入分類' : '＋ 新增支出分類';
-        document.getElementById('qaNewCatName').value = '';
         document.getElementById('qaNewCatSubs').value = '';
-        collapseQaKeypadForTyping();
-        setTimeout(() => document.getElementById('qaNewCatName').focus(), 80);
+        if (prefillActive) {
+          prefillQaNewCatFromActive();
+          collapseQaKeypadForTyping();
+          setTimeout(() => document.getElementById('qaNewCatSubs').focus(), 80);
+        } else {
+          resetQaNewCatToFresh();
+          collapseQaKeypadForTyping();
+        }
+      }
+    }
+
+    function upsertCustomCategory_(type, emoji, name, color, subs) {
+      customCats[type] = customCats[type] || [];
+      const existingAll = getAllCats(type).find(c => c.id === name);
+      const customIdx = customCats[type].findIndex(c => c.id === name);
+      if (existingAll) {
+        const mergedSubs = Array.from(new Set([...(existingAll.subs || []), ...subs]));
+        const updatedObj = { id: name, emoji: emoji || existingAll.emoji, color: color || existingAll.color, subs: mergedSubs };
+        if (customIdx >= 0) customCats[type][customIdx] = updatedObj;
+        else customCats[type].push(updatedObj);
+        return { merged: true, cat: updatedObj };
+      } else {
+        const finalSubs = subs.length ? subs : ['一般'];
+        const createdObj = { id: name, emoji, color, subs: finalSubs };
+        customCats[type].push(createdObj);
+        return { merged: false, cat: createdObj };
       }
     }
 
@@ -3489,20 +3778,26 @@
       const name = (document.getElementById('qaNewCatName').value || '').trim();
       const color = document.getElementById('qaNewCatColor').value || '#3B82F6';
       const subsRaw = (document.getElementById('qaNewCatSubs').value || '').trim();
-      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : ['一般'];
+      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : [];
       if (!name) { showToast('請輸入分類名稱'); return; }
-      if (getAllCats(type).some(c => c.id === name)) { showToast('此分類名稱已存在'); return; }
-      customCats[type] = customCats[type] || [];
-      customCats[type].push({ id: name, emoji, color, subs });
+      const existing = getAllCats(type).find(c => c.id === name);
+      if (existing && !subs.length && existing.emoji === emoji && existing.color.toUpperCase() === color.toUpperCase()) {
+        showToast('請輸入要新增的子分類名稱（例如：咖啡、宵夜）');
+        document.getElementById('qaNewCatSubs').focus();
+        return;
+      }
+      const res = upsertCustomCategory_(type, emoji, name, color, subs);
       saveAllData(true);
       qaCategory = name;
-      qaSubcat = subs[0] || '';
+      qaSubcat = subs[0] || res.cat.subs[0] || '';
       toggleQaNewCatBox(false);
       setQaKeypadState(false);
       renderQaCategories();
       updateCalcDisplay();
       renderCustomCatList();
-      showToast(`✅ 已新增並選用「${emoji} ${name}」`);
+      showToast(res.merged
+        ? `✅ 已為「${emoji} ${name}」新增子分類${subs.length ? '：' + subs.join('、') : ''}`
+        : `✅ 已新增並選用「${emoji} ${name}」`);
     }
 
     function renderQaCategories() {
@@ -3530,7 +3825,7 @@
         const isSubActive = qaSubcat === s;
         const pillStyle = isSubActive ? `background:${active.color};color:#fff;border-color:${active.color};` : '';
         return `<button type="button" class="subcat-pill ${isSubActive ? 'active' : ''}" style="${pillStyle}" onclick="selectQaSubcat('${escapeHtml(s)}')">${escapeHtml(s)}</button>`;
-      }).join('');
+      }).join('') + `<button type="button" class="subcat-pill add-sub-pill" onclick="toggleQaNewCatBox(true, true)">＋ 新增「${escapeHtml(active.id)}」子分類</button>`;
     }
 
     function renderQaTags() {
@@ -3555,7 +3850,17 @@
       renderQaTags();
     }
 
-    function selectQaCat(id) { qaCategory = id; const m = getCatMeta(qaType, id); qaSubcat = (m.subs && m.subs[0]) || ''; renderQaCategories(); updateCalcDisplay(); }
+    function selectQaCat(id) {
+      qaCategory = id;
+      const m = getCatMeta(qaType, id);
+      qaSubcat = (m.subs && m.subs[0]) || '';
+      renderQaCategories();
+      updateCalcDisplay();
+      const box = document.getElementById('qaNewCatBox');
+      if (box && box.style.display !== 'none' && qaNewCatMode === 'prefill') {
+        prefillQaNewCatFromActive();
+      }
+    }
     function selectQaSubcat(sub) { qaSubcat = sub; renderQaCategories(); updateCalcDisplay(); }
 
     function kpPress(key) {
@@ -3730,21 +4035,21 @@
       const type = document.getElementById('newCatType').value;
       const emoji = document.getElementById('newCatEmoji').value.trim() || '⭐';
       const name = document.getElementById('newCatName').value.trim();
-      const color = document.getElementById('newCatColor').value;
+      const color = document.getElementById('newCatColor').value || '#3B82F6';
       const subsRaw = document.getElementById('newCatSubs').value.trim();
-      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : ['一般'];
+      const subs = subsRaw ? subsRaw.split(/[,，、\s]+/).filter(Boolean) : [];
       if (!name) { showToast('請輸入分類名稱'); return; }
-      if (getAllCats(type).some(c => c.id === name)) { showToast('分類名稱已存在'); return; }
-      customCats[type] = customCats[type] || [];
-      customCats[type].push({ id: name, emoji, color, subs });
+      const res = upsertCustomCategory_(type, emoji, name, color, subs);
       document.getElementById('newCatName').value = ''; document.getElementById('newCatSubs').value = '';
-      saveAllData(true); renderCustomCatList(); showToast(`已新增自訂分類：${emoji} ${name}`);
+      saveAllData(true); renderCustomCatList();
+      showToast(res.merged ? `✅ 已合併更新「${emoji} ${name}」` : `✅ 已新增自訂分類：${emoji} ${name}`);
     }
     function deleteCustomCategory(type, name) {
       customCats[type] = (customCats[type] || []).filter(c => c.id !== name);
       saveAllData(true); renderCustomCatList();
     }
     function renderCustomCatList() {
+      renderEmojiAndColorPickers('mgr');
       const all = [
         ...(customCats.expense || []).map(c => ({ ...c, _t: 'expense' })),
         ...(customCats.income || []).map(c => ({ ...c, _t: 'income' }))
@@ -4846,7 +5151,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v14';
+    const APP_VERSION = 'v15.1';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
