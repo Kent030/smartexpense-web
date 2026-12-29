@@ -1,7 +1,7 @@
 {
-  "name": "SmartExpense · MOZE 記帳",
+  "name": "SmartExpense · 網銀抓漏與ETF",
   "short_name": "SmartExpense",
-  "description": "MOZE 風格多帳戶記帳、計算機鍵盤、資產淨值、Apple Pay 捷徑、網銀 CSV 匯入、效期折舊與比價",
+  "description": "MOZE 風格記帳、中信/台新網銀通知信自動抓漏、統一證券台股ETF每日損益",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0F1117",
