@@ -1,0 +1,21 @@
+{
+  "name": "SmartExpense 省錢管家",
+  "short_name": "SmartExpense",
+  "description": "記帳、智慧比價、效期折舊燈號、合購分攤與收據留存",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

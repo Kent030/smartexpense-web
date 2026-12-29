@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SmartExpense" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>SmartExpense 省錢管家 iOS Web</title>
+  
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --card-sub: #F9F9FB;
+      --text: #1C1C1E;
+      --text-sec: #6E6E73;
+      --text-muted: #8E8E93;
+      --sep: rgba(60, 60, 67, 0.12);
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --amber: #FF9500;
+      --amber-soft: rgba(255, 149, 0, 0.15);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.14);
+      --purple: #AF52DE;
+      --radius: 16px;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    /* Top Nav Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(var(--safe-top) + 10px) 16px 12px;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin: 0;
+    }
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+    .topbar-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+    .topbar-btn:active { opacity: 0.8; transform: scale(0.97); }
+
+    /* Container */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* Month Switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .month-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: var(--bg);
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .month-label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-sec); margin-bottom: 4px; }
+    .kpi-val { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .kpi-val.blue { color: var(--blue); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.red { color: var(--red); }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--sep);
+      background: var(--card);
+      color: var(--text-sec);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Category Bars */
+    .cat-row {
+      margin-bottom: 10px;
+    }
+    .cat-row:last-child { margin-bottom: 0; }
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    /* Expense List */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 0.5px solid var(--sep);
+      cursor: pointer;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .list-item:first-child { padding-top: 2px; }
+    .item-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .item-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .item-body { flex: 1; min-width: 0; }
+    .item-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .item-price {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .item-dep {
+      font-size: 11px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+    .badge.amber { background: var(--amber-soft); color: #C97200; }
+    .badge.green { background: var(--green-soft); color: #1F8A3B; }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--sep);
+      background: var(--card-sub);
+      color: var(--text);
+      font-size: 15px; /* >=16px prevents iOS zoom, 15-16px clean */
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input, select, textarea { font-size: 16px; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.82; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-soft { background: var(--blue-soft); color: var(--blue); }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); }
+    .btn-gray { background: var(--bg); color: var(--text); }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > * { flex: 1; }
+
+    /* Compare Table */
+    .compare-item {
+      background: var(--card-sub);
+      border: 1px solid var(--sep);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .compare-item.best {
+      border: 1.5px solid var(--green);
+      background: rgba(52, 199, 89, 0.05);
+    }
+    .best-pill {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* API Banner */
+    .api-status {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .api-status.ok { background: var(--green-soft); color: #1F8A3B; }
+    .api-status.warn { background: var(--amber-soft); color: #9E5900; }
+
+    /* Split Tags */
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .member-tag {
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .member-tag button {
+      border: none;
+      background: none;
+      color: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .line-box {
+      background: #06C75514;
+      border: 1px solid #06C75544;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    /* Receipt Gallery */
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .receipt-card {
+      background: var(--card-sub);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--sep);
+    }
+    .receipt-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+    .receipt-card-info {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    /* Bottom iOS Tab Bar */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--sep);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .tab-btn svg { width: 23px; height: 23px; }
+    .tab-btn.active { color: var(--blue); }
+
+    /* Modal Sheet (iOS Bottom Sheet) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(22px + var(--safe-bottom));
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: #D1D1D6;
+      margin: 0 auto 12px;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .sheet-close {
+      border: none;
+      background: var(--bg);
+      color: var(--text-sec);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-sec);
+      font-size: 14px;
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="topbar-title" id="headerTitle">SmartExpense</h1>
+      <div class="topbar-sub" id="headerSub">記帳 · 比價 · 效期折舊 · 合購分攤</div>
+    </div>
+    <button class="topbar-btn" id="quickAddBtn" onclick="openExpenseModal()">＋ 記一筆</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: HOME / EXPENSES -->
+    <section id="tab-home" class="tab-pane active">
+      <div class="month-bar">
+        <button class="month-btn" onclick="shiftMonth(-1)" aria-label="上個月">‹</button>
+        <div class="month-label" id="currentMonthLabel">2026 年 12 月</div>
+        <button class="month-btn" onclick="shiftMonth(1)" aria-label="下個月">›</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">本月總支出</div>
+          <div class="kpi-val blue" id="kpiTotal">$0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">日均折舊合計</div>
+          <div class="kpi-val amber" id="kpiDaily">$0/日</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">即將到期(≤7天)</div>
+          <div class="kpi-val red" id="kpiAlert">0 項</div>
+        </div>
+      </div>
+
+      <div class="card" id="catStatsCard">
+        <div class="card-header">
+          <h2 class="card-title">本月分類統計</h2>
+          <span style="font-size:12px;color:var(--text-sec)" id="recordCountLabel">0 筆</span>
+        </div>
+        <div id="catStatsBody"></div>
+      </div>
+
+      <div class="chips" id="filterChips"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">消費明細</h2>
+          <button style="border:none;background:none;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer" onclick="openExpenseModal()">新增</button>
+        </div>
+        <div id="expenseList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPIRY & DEPRECIATION -->
+    <section id="tab-expiry" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">效期與保固燈號規則</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span class="badge red">🔴 紅燈：已過期或 ≤ 3 天</span>
+          <span class="badge amber">🟡 黃燈：剩餘 4 ~ 7 天</span>
+          <span class="badge green">🟢 綠燈：大於 7 天安全</span>
+        </div>
+      </div>
+
+      <div class="chips" id="expiryFilterChips">
+        <button class="chip active" onclick="setExpiryFilter('all', this)">全部追蹤</button>
+        <button class="chip" onclick="setExpiryFilter('urgent', this)">🔴 緊急(≤3天)</button>
+        <button class="chip" onclick="setExpiryFilter('soon', this)">🟡 注意(4-7天)</button>
+        <button class="chip" onclick="setExpiryFilter('safe', this)">🟢 安全(>7天)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">效期倒數與日均折舊清單</h2>
+        </div>
+        <div id="expiryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE & API -->
+    <section id="tab-compare" class="tab-pane">
+      <div id="fxStatusBanner" class="api-status warn">
+        <span id="fxStatusText">匯率狀態：初始化中...</span>
+        <button style="border:none;background:rgba(0,0,0,0.08);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer" onclick="fetchExchangeRates(true)">重新查詢</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">條碼查詢（Open Food Facts API）</h2>
+        </div>
+        <div class="btn-row" style="align-items:stretch">
+          <input type="text" id="barcodeInput" placeholder="輸入條碼（例：4710088412133）" style="flex:2" />
+          <button class="btn btn-soft" style="flex:1;width:auto" onclick="lookupBarcode()">查詢商品</button>
+        </div>
+        <div id="barcodeResult" style="font-size:12px;color:var(--text-sec);margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">加入比價品項（自動換算台幣與每 100 基準單價）</h2>
+        </div>
+        <div class="field">
+          <label>商品名稱</label>
+          <input type="text" id="cmpName" placeholder="例如：全聯特價鮮奶 936ml" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>售價</label>
+            <input type="number" id="cmpPrice" inputmode="decimal" placeholder="89" />
+          </div>
+          <div class="field">
+            <label>幣別</label>
+            <select id="cmpCurrency">
+              <option value="TWD">TWD 台幣</option>
+              <option value="JPY">JPY 日圓</option>
+              <option value="USD">USD 美元</option>
+              <option value="KRW">KRW 韓元</option>
+              <option value="EUR">EUR 歐元</option>
+              <option value="HKD">HKD 港幣</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>容量 / 數量</label>
+            <input type="number" id="cmpQty" inputmode="decimal" placeholder="936" />
+          </div>
+          <div class="field">
+            <label>單位</label>
+            <select id="cmpUnit">
+              <option value="ml">ml（以每 100ml 比）</option>
+              <option value="g">g（以每 100g 比）</option>
+              <option value="入">入/顆/抽（以每 1 單位比）</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addCompareItem()">加入比較清單</button>
+          <button class="btn btn-gray" onclick="clearCompareItems()">清空</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">比價結果與價差分析</h2>
+        </div>
+        <div id="compareResultList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GROUP SPLIT -->
+    <section id="tab-split" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. 合購活動與成員</h2>
+        </div>
+        <div class="field">
+          <label>活動 / 合購名稱</label>
+          <input type="text" id="splitTitle" value="好市多合購 / 聚餐分攤" oninput="saveSplitState()" />
+        </div>
+        <div class="member-chips" id="memberChips"></div>
+        <div class="btn-row">
+          <input type="text" id="newMemberInput" placeholder="輸入成員名字" style="flex:2" />
+          <button class="btn btn-soft" style="flex:1" onclick="addSplitMember()">＋ 成員</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. 新增代墊消費項目</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>品項</label>
+            <input type="text" id="splitItemName" placeholder="例如：烤雞、衛生紙" />
+          </div>
+          <div class="field">
+            <label>金額 (TWD)</label>
+            <input type="number" id="splitItemAmount" inputmode="decimal" placeholder="500" />
+          </div>
+        </div>
+        <div class="field">
+          <label>先墊錢的人</label>
+          <select id="splitPayer"></select>
+        </div>
+        <div class="field">
+          <label>參與平分的成員</label>
+          <div id="splitParticipants" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addSplitExpense()">加入分攤項目</button>
+        <div id="splitExpenseList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. 結算與 LINE 收款文案</h2>
+        </div>
+        <div class="field">
+          <label>收款帳號備註（選填，會自動附在文案底部）</label>
+          <input type="text" id="splitBankNote" placeholder="例如：LINE Pay / 台新 812-xxxx" oninput="renderSplit()" />
+        </div>
+        <div class="line-box" id="lineSummaryText"></div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="copyLineSummary()">📋 複製 LINE 文案</button>
+          <button class="btn btn-soft" onclick="recordMySplitShare()">存入我的記帳</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RECEIPTS & BACKUP -->
+    <section id="tab-more" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">快速拍收據 / 掃描台灣電子發票</h2>
+        </div>
+        <p style="font-size:13px;color:var(--text-sec);margin:0 0 12px;">
+          在 iPhone Safari 可直接喚起相機拍收據並自動壓縮存檔，或貼上發票 QR 內容快速建檔。
+        </p>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="triggerQuickCamera()">📷 拍收據並記帳</button>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>台灣電子發票 QR 字串解析（貼上或掃描結果）</label>
+          <input type="text" id="invoiceQrInput" placeholder="例：AB12345678115122812340000010000000105..." />
+        </div>
+        <button class="btn btn-soft" onclick="parseTaiwanInvoice()">解析發票並帶入新增</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">已存收據相簿</h2>
+          <span style="font-size:12px;color:var(--text-sec)" id="receiptCount">0 張</span>
+        </div>
+        <div id="receiptGallery"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">資料備份與還原（離線 LocalStorage）</h2>
+        </div>
+        <p style="font-size:13px;color:var(--text-sec);margin:0 0 12px;">
+          所有資料皆保存在本機瀏覽器。換手機或晚點要接回 Android / Firebase 專案時，可先匯出 JSON 備份。
+        </p>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="exportBackupJSON()">匯出 JSON 備份</button>
+          <button class="btn btn-soft" onclick="document.getElementById('importFileInput').click()">匯入 JSON 還原</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gray" onclick="loadDemoData()">載入範例資料</button>
+          <button class="btn btn-danger-soft" onclick="clearAllData()">清空全部資料</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">iPhone 加入主畫面步驟</h2>
+        </div>
+        <ol style="font-size:13px;color:var(--text-sec);padding-left:18px;margin:0;line-height:1.7;">
+          <li>將此網頁上傳至 <strong>GitHub Pages</strong>（或本機區網 HTTPS）。</li>
+          <li>使用 iPhone <strong>Safari</strong> 開啟網址。</li>
+          <li>點擊底部「分享」圖示 → 選擇「<strong>加入主畫面</strong>」。</li>
+          <li>之後即可從桌面全螢幕開啟，並支援離線記帳。</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tabbar" aria-label="主導覽列">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      <span>記帳</span>
+    </button>
+    <button class="tab-btn" data-tab="expiry" onclick="switchTab('expiry')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>效期折舊</span>
+    </button>
+    <button class="tab-btn" data-tab="compare" onclick="switchTab('compare')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+      <span>比價API</span>
+    </button>
+    <button class="tab-btn" data-tab="split" onclick="switchTab('split')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>合購分攤</span>
+    </button>
+    <button class="tab-btn" data-tab="more" onclick="switchTab('more')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>收據/備份</span>
+    </button>
+  </nav>
+
+  <!-- ADD / EDIT EXPENSE MODAL -->
+  <div class="modal-backdrop" id="expenseModal" onclick="if(event.target===this) closeExpenseModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="modalTitle">新增消費紀錄</h2>
+        <button class="sheet-close" onclick="closeExpenseModal()">×</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label>品項名稱 *</label>
+        <input type="text" id="expTitle" placeholder="例如：林鳳營鮮奶、滑鼠、麥當勞" />
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>金額 (TWD) *</label>
+          <input type="number" id="expAmount" inputmode="decimal" placeholder="120" />
+        </div>
+        <div class="field">
+          <label>分類</label>
+          <select id="expCategory">
+            <option value="餐飲">🍔 餐飲</option>
+            <option value="日用品">🧻 日用品</option>
+            <option value="3C電子">💻 3C電子</option>
+            <option value="交通">🛵 交通</option>
+            <option value="娛樂">🎮 娛樂</option>
+            <option value="其他">📦 其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>消費日期</label>
+          <input type="date" id="expDate" />
+        </div>
+        <div class="field">
+          <label>到期 / 保固日（選填）</label>
+          <input type="date" id="expExpiry" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>預計使用天數（算日均折舊）</label>
+          <input type="number" id="expDays" inputmode="numeric" placeholder="自動依到期日或自填" />
+        </div>
+        <div class="field">
+          <label>數量 / 規格備註</label>
+          <input type="text" id="expSpec" placeholder="例：936ml / 保固1年" />
+        </div>
+      </div>
+      <div class="field">
+        <label>收據 / 商品照片（自動壓縮存本機）</label>
+        <input type="file" id="expPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" />
+        <img id="expPhotoPreview" class="photo-preview" alt="收據預覽" />
+        <button type="button" id="removePhotoBtn" class="btn btn-gray" style="margin-top:6px;display:none" onclick="removeModalPhoto()">移除照片</button>
+      </div>
+      <div class="field">
+        <label>備註</label>
+        <input type="text" id="expNote" placeholder="發票號碼、購買通路等" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveExpense()">儲存紀錄</button>
+        <button class="btn btn-danger-soft" id="deleteExpBtn" style="display:none" onclick="deleteCurrentExpense()">刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN QUICK CAMERA INPUT -->
+  <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== Storage Keys =====
+    const STORE_EXPENSES = 'smartexpense_ios_records_v1';
+    const STORE_COMPARE  = 'smartexpense_ios_compare_v1';
+    const STORE_SPLIT    = 'smartexpense_ios_split_v1';
+
+    const CAT_ICONS = {
+      '餐飲': '🍔', '日用品': '🧻', '3C電子': '💻', '交通': '🛵', '娛樂': '🎮', '其他': '📦'
+    };
+
+    // Fallback rates: 1 unit of foreign currency -> TWD
+    const FALLBACK_RATES_TO_TWD = {
+      TWD: 1, USD: 32.5, JPY: 0.212, KRW: 0.023, EUR: 34.8, HKD: 4.18
+    };
+    let liveRatesToTWD = { ...FALLBACK_RATES_TO_TWD };
+
+    // App State
+    let records = [];
+    let compareItems = [];
+    let splitState = {
+      title: '合購 / 聚餐分攤',
+      members: ['我', '小明', '小華'],
+      items: []
+    };
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth(); // 0-11
+    let currentFilter = '全部';
+    let currentExpiryFilter = 'all';
+    let modalPhotoDataUrl = '';
+
+    // ===== Helpers =====
+    function todayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function daysUntil(expiryStr) {
+      if (!expiryStr) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = parseLocalDate(expiryStr);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function calcDailyDepreciation(rec) {
+      let days = Number(rec.expectedDays) || 0;
+      if (!days && rec.date && rec.expiryDate) {
+        const diff = Math.round((parseLocalDate(rec.expiryDate) - parseLocalDate(rec.date)) / 86400000);
+        if (diff > 0) days = diff;
+      }
+      if (days <= 0) return null;
+      return rec.amount / days;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
+    }
+
+    // ===== Load / Save =====
+    function loadAll() {
+      try {
+        const raw = localStorage.getItem(STORE_EXPENSES);
+        if (raw) {
+          records = JSON.parse(raw);
+        } else {
+          records = buildDemoRecords();
+          saveRecords();
+        }
+      } catch { records = []; }
+
+      try {
+        compareItems = JSON.parse(localStorage.getItem(STORE_COMPARE) || '[]');
+      } catch { compareItems = []; }
+
+      try {
+        const sp = JSON.parse(localStorage.getItem(STORE_SPLIT) || 'null');
+        if (sp && Array.isArray(sp.members)) splitState = sp;
+      } catch {}
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORE_EXPENSES, JSON.stringify(records));
+      } catch (e) {
+        showToast('本機空間不足，請移除部分大圖或先匯出備份');
+      }
+    }
+
+    function saveCompare() {
+      localStorage.setItem(STORE_COMPARE, JSON.stringify(compareItems));
+    }
+
+    function saveSplitState() {
+      splitState.title = document.getElementById('splitTitle').value.trim() || '合購分攤';
+      localStorage.setItem(STORE_SPLIT, JSON.stringify(splitState));
+      renderSplit();
+    }
+
+    function buildDemoRecords() {
+      return [
+        {
+          id: 'demo1', title: '鮮乳 936ml', amount: 89, category: '餐飲',
+          date: todayStr(-4), expiryDate: todayStr(2), expectedDays: 6,
+          spec: '936ml', note: '全聯購入', photo: ''
+        },
+        {
+          id: 'demo2', title: '無糖優格家庭號', amount: 135, category: '餐飲',
+          date: todayStr(-2), expiryDate: todayStr(6), expectedDays: 8,
+          spec: '500g', note: '冰箱冷藏', photo: ''
+        },
+        {
+          id: 'demo3', title: '無線電競滑鼠（保固追蹤）', amount: 1890, category: '3C電子',
+          date: todayStr(-10), expiryDate: todayStr(355), expectedDays: 365,
+          spec: '保固1年', note: '網購發票已留存', photo: ''
+        },
+        {
+          id: 'demo4', title: '機車機油更換', amount: 450, category: '交通',
+          date: todayStr(-1), expiryDate: todayStr(90), expectedDays: 90,
+          spec: '1000km 保養', note: '', photo: ''
+        }
+      ];
+    }
+
+    // ===== Navigation =====
+    const TAB_META = {
+      home:    ['SmartExpense', '本月記帳 · 分類統計 · 折舊總覽'],
+      expiry:  ['效期與折舊', '紅黃綠燈號提醒 · 日均持有成本'],
+      compare: ['智慧比價', '單價換算 · 匯率/條碼 API 備援'],
+      split:   ['合購分攤', '多人代墊結算 · LINE 收款文案'],
+      more:    ['收據與備份', '拍收據 · 發票解析 · JSON 匯出']
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.getElementById('headerTitle').textContent = TAB_META[tab][0];
+      document.getElementById('headerSub').textContent = TAB_META[tab][1];
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    }
+
+    // ===== Tab 1: Home & Expenses =====
+    function shiftMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderHome();
+    }
+
+    function renderHome() {
+      document.getElementById('currentMonthLabel').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
+
+      const monthRecords = records.filter(r => {
+        const d = parseLocalDate(r.date);
+        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const total = monthRecords.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const dailySum = records.reduce((s, r) => {
+        const rem = daysUntil(r.expiryDate);
+        if (r.expiryDate && rem < 0) return s;
+        const dep = calcDailyDepreciation(r);
+        return s + (dep || 0);
+      }, 0);
+      const alertCount = records.filter(r => {
+        const rem = daysUntil(r.expiryDate);
+        return rem !== null && rem <= 7;
+      }).length;
+
+      document.getElementById('kpiTotal').textContent = fmtMoney(total);
+      document.getElementById('kpiDaily').textContent = `$${dailySum.toFixed(1)}/日`;
+      document.getElementById('kpiAlert').textContent = `${alertCount} 項`;
+      document.getElementById('recordCountLabel').textContent = `${monthRecords.length} 筆`;
+
+      // Category Stats
+      const catMap = {};
+      monthRecords.forEach(r => {
+        catMap[r.category] = (catMap[r.category] || 0) + Number(r.amount || 0);
+      });
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const catBody = document.getElementById('catStatsBody');
+      if (!catEntries.length) {
+        catBody.innerHTML = '<div style="font-size:13px;color:var(--text-sec);text-align:center;padding:8px 0;">這個月還沒有消費紀錄</div>';
+      } else {
+        catBody.innerHTML = catEntries.map(([cat, amt]) => {
+          const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
+          return `
+            <div class="cat-row">
+              <div class="cat-row-top">
+                <span>${CAT_ICONS[cat] || '📦'} ${escapeHtml(cat)}</span>
+                <strong>${fmtMoney(amt)} <span style="color:var(--text-sec);font-weight:400">(${pct}%)</span></strong>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join('');
+      }
+
+      // Filter Chips
+      const filters = ['全部', '即將到期', '餐飲', '日用品', '3C電子', '交通', '娛樂', '其他'];
+      document.getElementById('filterChips').innerHTML = filters.map(f => `
+        <button class="chip ${currentFilter === f ? 'active' : ''}" onclick="currentFilter='${f}';renderHome()">${f}</button>
+      `).join('');
+
+      let filtered = monthRecords;
+      if (currentFilter === '即將到期') {
+        filtered = records.filter(r => {
+          const rem = daysUntil(r.expiryDate);
+          return rem !== null && rem <= 7;
+        });
+      } else if (currentFilter !== '全部') {
+        filtered = monthRecords.filter(r => r.category === currentFilter);
+      }
+
+      const listEl = document.getElementById('expenseList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-state">目前篩選條件下沒有紀錄<br>點右上角「＋ 記一筆」開始</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const rem = daysUntil(r.expiryDate);
+        const dep = calcDailyDepreciation(r);
+        let badgeHtml = '';
+        if (rem !== null) {
+          if (rem < 0) badgeHtml = `<span class="badge red">已過期 ${Math.abs(rem)} 天</span>`;
+          else if (rem <= 3) badgeHtml = `<span class="badge red">剩 ${rem} 天</span>`;
+          else if (rem <= 7) badgeHtml = `<span class="badge amber">剩 ${rem} 天</span>`;
+          else badgeHtml = `<span class="badge green">剩 ${rem} 天</span>`;
+        }
+        const iconHtml = r.photo
+          ? `<img src="${r.photo}" alt="收據">`
+          : (CAT_ICONS[r.category] || '📦');
+
+        return `
+          <div class="list-item" onclick="openExpenseModal('${r.id}')">
+            <div class="item-icon">${iconHtml}</div>
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(r.title)}</div>
+              <div class="item-meta">
+                <span>${escapeHtml(r.date)}</span>
+                <span>${escapeHtml(r.category)}</span>
+                ${r.spec ? `<span>· ${escapeHtml(r.spec)}</span>` : ''}
+                ${badgeHtml}
+              </div>
+            </div>
+            <div class="item-right">
+              <div class="item-price">${fmtMoney(r.amount)}</div>
+              ${dep !== null ? `<div class="item-dep">$${dep.toFixed(1)}/天</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== Tab 2: Expiry & Depreciation =====
+    function setExpiryFilter(mode, btn) {
+      currentExpiryFilter = mode;
+      document.querySelectorAll('#expiryFilterChips .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderExpiry();
+    }
+
+    function renderExpiry() {
+      let tracked = records
+        .filter(r => r.expiryDate || Number(r.expectedDays) > 0)
+        .map(r => ({ ...r, rem: daysUntil(r.expiryDate), dep: calcDailyDepreciation(r) }))
+        .sort((a, b) => (a.rem ?? 99999) - (b.rem ?? 99999));
+
+      if (currentExpiryFilter === 'urgent') tracked = tracked.filter(r => r.rem !== null && r.rem <= 3);
+      else if (currentExpiryFilter === 'soon') tracked = tracked.filter(r => r.rem !== null && r.rem > 3 && r.rem <= 7);
+      else if (currentExpiryFilter === 'safe') tracked = tracked.filter(r => r.rem === null || r.rem > 7);
+
+      const el = document.getElementById('expiryList');
+      if (!tracked.length) {
+        el.innerHTML = '<div class="empty-state">尚無符合條件的效期或折舊追蹤品項</div>';
+        return;
+      }
+
+      el.innerHTML = tracked.map(r => {
+        let badge = '<span class="badge blue">僅折舊追蹤</span>';
+        if (r.rem !== null) {
+          if (r.rem < 0) badge = `<span class="badge red">🔴 已過期 ${Math.abs(r.rem)} 天</span>`;
+          else if (r.rem === 0) badge = `<span class="badge red">🔴 今天到期</span>`;
+          else if (r.rem <= 3) badge = `<span class="badge red">🔴 剩 ${r.rem} 天</span>`;
+          else if (r.rem <= 7) badge = `<span class="badge amber">🟡 剩 ${r.rem} 天</span>`;
+          else badge = `<span class="badge green">🟢 剩 ${r.rem} 天</span>`;
+        }
+        const remVal = (r.dep !== null && r.rem !== null && r.rem > 0)
+          ? `殘值約 ${fmtMoney(r.dep * r.rem)}`
+          : '';
+
+        return `
+          <div class="list-item" onclick="openExpenseModal('${r.id}')">
+            <div class="item-icon">${CAT_ICONS[r.category] || '📦'}</div>
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(r.title)}</div>
+              <div class="item-meta">
+                ${badge}
+                ${r.expiryDate ? `<span>到期：${r.expiryDate}</span>` : ''}
+                ${remVal ? `<span>· ${remVal}</span>` : ''}
+              </div>
+            </div>
+            <div class="item-right">
+              <div class="item-price" style="font-size:15px">${r.dep !== null ? `$${r.dep.toFixed(1)}/天` : fmtMoney(r.amount)}</div>
+              <div class="item-dep">原價 ${fmtMoney(r.amount)}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== Tab 3: Compare & APIs =====
+    async function fetchExchangeRates(manual = false) {
+      const banner = document.getElementById('fxStatusBanner');
+      const txt = document.getElementById('fxStatusText');
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/TWD');
+        if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.rates) throw new Error('資料為空');
+        ['USD', 'JPY', 'KRW', 'EUR', 'HKD'].forEach(cur => {
+          if (data.rates[cur]) liveRatesToTWD[cur] = 1 / data.rates[cur];
+        });
+        liveRatesToTWD.TWD = 1;
+        banner.className = 'api-status ok';
+        txt.textContent = `匯率 API 連線成功 (HTTP 200) · 1 USD ≈ ${liveRatesToTWD.USD.toFixed(2)} TWD · 1 JPY ≈ ${liveRatesToTWD.JPY.toFixed(3)} TWD`;
+        if (manual) showToast('已更新即時匯率');
+      } catch (err) {
+        liveRatesToTWD = { ...FALLBACK_RATES_TO_TWD };
+        banner.className = 'api-status warn';
+        txt.textContent = `離線備援匯率啟用 (${err.message}) · 1 USD ≈ 32.5 TWD`;
+        if (manual) showToast('連線失敗，已切換離線備援匯率');
+      }
+      renderCompare();
+    }
+
+    async function lookupBarcode() {
+      const code = document.getElementById('barcodeInput').value.trim();
+      const out = document.getElementById('barcodeResult');
+      if (!code) { showToast('請先輸入條碼'); return; }
+      out.textContent = '查詢 Open Food Facts API 中...';
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+        if (res.status !== 200) {
+          out.textContent = `查詢失敗（HTTP ${res.status}），請手動輸入品名與容量。`;
+          return;
+        }
+        const data = await res.json();
+        if (data.status !== 1 || !data.product) {
+          out.textContent = `查無此條碼商品資料（HTTP 200 但資料為空），請手動輸入。`;
+          return;
+        }
+        const p = data.product;
+        const name = p.product_name_zh || p.product_name || p.brands || '未知商品';
+        document.getElementById('cmpName').value = name;
+        if (p.product_quantity) {
+          document.getElementById('cmpQty').value = p.product_quantity;
+        }
+        out.textContent = `✅ 查詢成功：${name} ${p.quantity ? `(${p.quantity})` : ''}`;
+        showToast('已帶入商品資訊');
+      } catch (e) {
+        out.textContent = '離線或 API 無法連線，請直接手動填寫比價。';
+      }
+    }
+
+    function addCompareItem() {
+      const name = document.getElementById('cmpName').value.trim() || `品項 ${compareItems.length + 1}`;
+      const price = parseFloat(document.getElementById('cmpPrice').value);
+      const currency = document.getElementById('cmpCurrency').value;
+      const qty = parseFloat(document.getElementById('cmpQty').value);
+      const unit = document.getElementById('cmpUnit').value;
+
+      if (!(price > 0) || !(qty > 0)) {
+        showToast('請輸入大於 0 的售價與容量/數量');
+        return;
+      }
+      compareItems.push({ id: String(Date.now()), name, price, currency, qty, unit });
+      saveCompare();
+      document.getElementById('cmpName').value = '';
+      document.getElementById('cmpPrice').value = '';
+      document.getElementById('cmpQty').value = '';
+      renderCompare();
+      showToast('已加入比價清單');
+    }
+
+    function removeCompareItem(id) {
+      compareItems = compareItems.filter(i => i.id !== id);
+      saveCompare();
+      renderCompare();
+    }
+
+    function clearCompareItems() {
+      compareItems = [];
+      saveCompare();
+      renderCompare();
+    }
+
+    function adoptCompareToExpense(id) {
+      const item = compareItems.find(i => i.id === id);
+      if (!item) return;
+      const twd = Math.round(item.price * (liveRatesToTWD[item.currency] || 1));
+      openExpenseModal();
+      document.getElementById('expTitle').value = item.name;
+      document.getElementById('expAmount').value = twd;
+      document.getElementById('expSpec').value = `${item.qty}${item.unit}`;
+      document.getElementById('expNote').value = item.currency !== 'TWD'
+        ? `原幣 ${item.price} ${item.currency}`
+        : '由智慧比價帶入';
+    }
+
+    function renderCompare() {
+      const el = document.getElementById('compareResultList');
+      if (!compareItems.length) {
+        el.innerHTML = '<div class="empty-state">加入 2 個以上同單位商品，立即算出誰最划算與省下幾 %</div>';
+        return;
+      }
+
+      const enriched = compareItems.map(item => {
+        const rate = liveRatesToTWD[item.currency] || 1;
+        const twdPrice = item.price * rate;
+        const base = (item.unit === 'g' || item.unit === 'ml') ? 100 : 1;
+        const unitPrice = (twdPrice / item.qty) * base;
+        return { ...item, twdPrice, base, unitPrice };
+      }).sort((a, b) => a.unitPrice - b.unitPrice);
+
+      const bestUnitPrice = enriched[0].unitPrice;
+      const maxUnitPrice = enriched[enriched.length - 1].unitPrice;
+
+      el.innerHTML = enriched.map((item, idx) => {
+        const isBest = idx === 0 && enriched.length > 1;
+        const diffPct = bestUnitPrice > 0 ? Math.round(((item.unitPrice - bestUnitPrice) / bestUnitPrice) * 100) : 0;
+        const savePct = maxUnitPrice > 0 ? Math.round(((maxUnitPrice - item.unitPrice) / maxUnitPrice) * 100) : 0;
+        const unitLabel = item.base === 100 ? `每 100${item.unit}` : `每 1${item.unit}`;
+
+        return `
+          <div class="compare-item ${isBest ? 'best' : ''}">
+            ${isBest ? `<span class="best-pill">👑 最划算（比最貴省 ${savePct}%）</span>` : ''}
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-weight:700;font-size:15px;">${escapeHtml(item.name)}</div>
+                <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">
+                  ${item.price} ${item.currency} ≈ ${fmtMoney(item.twdPrice)} · ${item.qty}${item.unit}
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:17px;font-weight:700;color:${isBest ? 'var(--green)' : 'var(--text)'}">
+                  $${item.unitPrice.toFixed(2)}
+                </div>
+                <div style="font-size:11px;color:var(--text-sec)">${unitLabel} ${idx > 0 ? `(貴 +${diffPct}%)` : ''}</div>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn btn-soft" style="min-height:36px;font-size:13px" onclick="adoptCompareToExpense('${item.id}')">帶入記帳</button>
+              <button class="btn btn-gray" style="min-height:36px;font-size:13px;flex:0.45" onclick="removeCompareItem('${item.id}')">移除</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== Tab 4: Group Split =====
+    function addSplitMember() {
+      const inp = document.getElementById('newMemberInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (splitState.members.includes(name)) { showToast('成員已存在'); return; }
+      splitState.members.push(name);
+      inp.value = '';
+      saveSplitState();
+    }
+
+    function removeSplitMember(name) {
+      if (splitState.members.length <= 2) { showToast('至少保留 2 位成員'); return; }
+      splitState.members = splitState.members.filter(m => m !== name);
+      splitState.items = splitState.items.filter(it => it.payer !== name);
+      splitState.items.forEach(it => { it.sharedBy = it.sharedBy.filter(m => m !== name); });
+      saveSplitState();
+    }
+
+    function addSplitExpense() {
+      const title = document.getElementById('splitItemName').value.trim() || '合購品項';
+      const amount = parseFloat(document.getElementById('splitItemAmount').value);
+      const payer = document.getElementById('splitPayer').value;
+      const checked = Array.from(document.querySelectorAll('input[name="splitPart"]:checked')).map(c => c.value);
+
+      if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
+      if (!checked.length) { showToast('請至少勾選 1 位分攤成員'); return; }
+
+      splitState.items.push({ id: String(Date.now()), title, amount, payer, sharedBy: checked });
+      document.getElementById('splitItemName').value = '';
+      document.getElementById('splitItemAmount').value = '';
+      saveSplitState();
+      showToast('已加入分攤項目');
+    }
+
+    function removeSplitItem(id) {
+      splitState.items = splitState.items.filter(i => i.id !== id);
+      saveSplitState();
+    }
+
+    function computeSplitSettlement() {
+      const balances = {};
+      const myShare = { total: 0 };
+      splitState.members.forEach(m => balances[m] = 0);
+
+      let grandTotal = 0;
+      splitState.items.forEach(it => {
+        grandTotal += it.amount;
+        if (balances[it.payer] !== undefined) balances[it.payer] += it.amount;
+        const share = it.amount / (it.sharedBy.length || 1);
+        it.sharedBy.forEach(m => {
+          if (balances[m] !== undefined) balances[m] -= share;
+          if (m === '我') myShare.total += share;
+        });
+      });
+
+      const debtors = [];
+      const creditors = [];
+      Object.entries(balances).forEach(([name, bal]) => {
+        if (bal < -0.5) debtors.push({ name, amt: -bal });
+        else if (bal > 0.5) creditors.push({ name, amt: bal });
+      });
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        transfers.push({ from: debtors[i].name, to: creditors[j].name, amt: Math.round(pay) });
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 0.5) i++;
+        if (creditors[j].amt < 0.5) j++;
+      }
+
+      return { grandTotal, balances, transfers, myShare: Math.round(myShare.total) };
+    }
+
+    function renderSplit() {
+      document.getElementById('splitTitle').value = splitState.title;
+      document.getElementById('memberChips').innerHTML = splitState.members.map(m => `
+        <span class="member-tag">${escapeHtml(m)} <button onclick="removeSplitMember('${escapeHtml(m)}')">×</button></span>
+      `).join('');
+
+      const payerSel = document.getElementById('splitPayer');
+      const prevPayer = payerSel.value;
+      payerSel.innerHTML = splitState.members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      if (splitState.members.includes(prevPayer)) payerSel.value = prevPayer;
+
+      document.getElementById('splitParticipants').innerHTML = splitState.members.map(m => `
+        <label style="display:inline-flex;align-items:center;gap:5px;background:var(--bg);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:500;">
+          <input type="checkbox" name="splitPart" value="${escapeHtml(m)}" checked style="width:auto;margin:0;accent-color:var(--blue);" />
+          ${escapeHtml(m)}
+        </label>
+      `).join('');
+
+      const itemList = document.getElementById('splitExpenseList');
+      if (!splitState.items.length) {
+        itemList.innerHTML = '<div style="font-size:13px;color:var(--text-sec);text-align:center;padding:8px 0;">尚無分攤項目</div>';
+      } else {
+        itemList.innerHTML = splitState.items.map(it => `
+          <div class="list-item" style="cursor:default">
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(it.title)} · ${fmtMoney(it.amount)}</div>
+              <div class="item-meta"><span>${escapeHtml(it.payer)} 先付</span><span>· 分攤：${escapeHtml(it.sharedBy.join('、'))}</span></div>
+            </div>
+            <button style="border:none;background:var(--red-soft);color:var(--red);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer" onclick="removeSplitItem('${it.id}')">刪除</button>
+          </div>
+        `).join('');
+      }
+
+      const { grandTotal, transfers } = computeSplitSettlement();
+      const bankNote = document.getElementById('splitBankNote').value.trim();
+      const lines = [
+        `🧾 【${splitState.title}】分帳結算`,
+        `總金額：${fmtMoney(grandTotal)}（共 ${splitState.items.length} 筆）`,
+        ''
+      ];
+      if (splitState.items.length) {
+        lines.push('📌 消費明細：');
+        splitState.items.forEach(it => {
+          lines.push(`• ${it.title} ${fmtMoney(it.amount)}（${it.payer} 墊，${it.sharedBy.length} 人均分）`);
+        });
+        lines.push('');
+      }
+      lines.push('💸 轉帳結算：');
+      if (!transfers.length) {
+        lines.push('• 目前帳務已結清，無需轉帳');
+      } else {
+        transfers.forEach(t => lines.push(`• ${t.from} ➜ ${t.to}：${fmtMoney(t.amt)}`));
+      }
+      if (bankNote) {
+        lines.push('');
+        lines.push(`🏦 收款方式：${bankNote}`);
+      }
+      document.getElementById('lineSummaryText').textContent = lines.join('\n');
+    }
+
+    async function copyLineSummary() {
+      const txt = document.getElementById('lineSummaryText').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('已複製 LINE 收款文案！');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已複製 LINE 收款文案！');
+      }
+    }
+
+    function recordMySplitShare() {
+      const { myShare } = computeSplitSettlement();
+      if (myShare <= 0) { showToast('「我」目前沒有分攤金額'); return; }
+      openExpenseModal();
+      document.getElementById('expTitle').value = `${splitState.title}（我的分攤）`;
+      document.getElementById('expAmount').value = myShare;
+      document.getElementById('expCategory').value = '其他';
+      document.getElementById('expNote').value = '由合購分攤試算自動帶入';
+    }
+
+    // ===== Tab 5: Receipts, Camera & Backup =====
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, dataUrl => {
+        modalPhotoDataUrl = dataUrl;
+        const prev = document.getElementById('expPhotoPreview');
+        prev.src = dataUrl;
+        prev.style.display = 'block';
+        document.getElementById('removePhotoBtn').style.display = 'block';
+      });
+    }
+
+    function removeModalPhoto() {
+      modalPhotoDataUrl = '';
+      document.getElementById('expPhotoInput').value = '';
+      document.getElementById('expPhotoPreview').style.display = 'none';
+      document.getElementById('removePhotoBtn').style.display = 'none';
+    }
+
+    function triggerQuickCamera() {
+      document.getElementById('quickCameraInput').click();
+    }
+
+    function handleQuickCamera(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, dataUrl => {
+        openExpenseModal();
+        modalPhotoDataUrl = dataUrl;
+        const prev = document.getElementById('expPhotoPreview');
+        prev.src = dataUrl;
+        prev.style.display = 'block';
+        document.getElementById('removePhotoBtn').style.display = 'block';
+        showToast('收據已壓縮載入，請填寫金額與品項');
+      });
+      event.target.value = '';
+    }
+
+    function parseTaiwanInvoice() {
+      const raw = document.getElementById('invoiceQrInput').value.trim();
+      if (raw.length < 37) {
+        showToast('發票 QR 格式長度不足（至少需 37 碼）');
+        return;
+      }
+      const invNo = raw.slice(0, 10);
+      const rocY = parseInt(raw.slice(10, 13), 10);
+      const mm = raw.slice(13, 15);
+      const dd = raw.slice(15, 17);
+      const hexTotal = raw.slice(29, 37);
+      const amount = parseInt(hexTotal, 16);
+      const adYear = isNaN(rocY) ? new Date().getFullYear() : rocY + 1911;
+      const dateStr = (!isNaN(rocY) && mm && dd) ? `${adYear}-${mm}-${dd}` : todayStr();
+
+      openExpenseModal();
+      document.getElementById('expTitle').value = `電子發票 ${invNo}`;
+      if (!isNaN(amount) && amount > 0) document.getElementById('expAmount').value = amount;
+      document.getElementById('expDate').value = dateStr;
+      document.getElementById('expNote').value = `發票字軌：${invNo}`;
+      showToast(`已解析發票 ${invNo}`);
+    }
+
+    function renderReceipts() {
+      const withPhotos = records.filter(r => r.photo);
+      document.getElementById('receiptCount').textContent = `${withPhotos.length} 張`;
+      const el = document.getElementById('receiptGallery');
+      if (!withPhotos.length) {
+        el.innerHTML = '<div class="empty-state">目前還沒有附收據照片的紀錄</div>';
+        return;
+      }
+      el.innerHTML = `<div class="receipt-grid">` + withPhotos.map(r => `
+        <div class="receipt-card" onclick="openExpenseModal('${r.id}')">
+          <img src="${r.photo}" alt="${escapeHtml(r.title)}" />
+          <div class="receipt-card-info">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</div>
+            <div style="color:var(--text-sec)">${r.date} · ${fmtMoney(r.amount)}</div>
+          </div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'SmartExpense-iOS-Web',
+        exportedAt: new Date().toISOString(),
+        records,
+        compareItems,
+        splitState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SmartExpense_Backup_${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載 JSON 備份檔');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.records)) records = data.records;
+          if (Array.isArray(data.compareItems)) compareItems = data.compareItems;
+          if (data.splitState) splitState = data.splitState;
+          saveRecords(); saveCompare(); saveSplitState();
+          renderAll();
+          showToast('備份資料還原成功！');
+        } catch {
+          showToast('JSON 檔案格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadDemoData() {
+      records = buildDemoRecords();
+      saveRecords();
+      renderAll();
+      showToast('已載入範例資料');
+    }
+
+    function clearAllData() {
+      if (!confirm('確定要清空所有記帳、比價與分攤資料嗎？')) return;
+      records = [];
+      compareItems = [];
+      splitState = { title: '合購 / 聚餐分攤', members: ['我', '小明', '小華'], items: [] };
+      saveRecords(); saveCompare(); saveSplitState();
+      renderAll();
+      showToast('已清空全部資料');
+    }
+
+    // ===== Expense Modal =====
+    function openExpenseModal(id = '') {
+      const rec = id ? records.find(r => r.id === id) : null;
+      document.getElementById('editId').value = rec ? rec.id : '';
+      document.getElementById('modalTitle').textContent = rec ? '編輯消費紀錄' : '新增消費紀錄';
+      document.getElementById('expTitle').value = rec ? rec.title : '';
+      document.getElementById('expAmount').value = rec ? rec.amount : '';
+      document.getElementById('expCategory').value = rec ? rec.category : '餐飲';
+      document.getElementById('expDate').value = rec ? rec.date : todayStr();
+      document.getElementById('expExpiry').value = rec ? (rec.expiryDate || '') : '';
+      document.getElementById('expDays').value = rec ? (rec.expectedDays || '') : '';
+      document.getElementById('expSpec').value = rec ? (rec.spec || '') : '';
+      document.getElementById('expNote').value = rec ? (rec.note || '') : '';
+      document.getElementById('expPhotoInput').value = '';
+
+      modalPhotoDataUrl = rec ? (rec.photo || '') : '';
+      const prev = document.getElementById('expPhotoPreview');
+      if (modalPhotoDataUrl) {
+        prev.src = modalPhotoDataUrl;
+        prev.style.display = 'block';
+        document.getElementById('removePhotoBtn').style.display = 'block';
+      } else {
+        prev.style.display = 'none';
+        document.getElementById('removePhotoBtn').style.display = 'none';
+      }
+
+      document.getElementById('deleteExpBtn').style.display = rec ? 'inline-flex' : 'none';
+      document.getElementById('expenseModal').classList.add('open');
+    }
+
+    function closeExpenseModal() {
+      document.getElementById('expenseModal').classList.remove('open');
+    }
+
+    function saveExpense() {
+      const id = document.getElementById('editId').value;
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const category = document.getElementById('expCategory').value;
+      const date = document.getElementById('expDate').value || todayStr();
+      const expiryDate = document.getElementById('expExpiry').value;
+      const expectedDays = parseInt(document.getElementById('expDays').value, 10) || 0;
+      const spec = document.getElementById('expSpec').value.trim();
+      const note = document.getElementById('expNote').value.trim();
+
+      if (!title || !(amount > 0)) {
+        showToast('請輸入品項名稱與大於 0 的金額');
+        return;
+      }
+
+      const payload = {
+        id: id || ('rec_' + Date.now()),
+        title, amount, category, date, expiryDate, expectedDays, spec, note,
+        photo: modalPhotoDataUrl
+      };
+
+      if (id) {
+        const idx = records.findIndex(r => r.id === id);
+        if (idx >= 0) records[idx] = payload;
+      } else {
+        records.unshift(payload);
+      }
+
+      // Jump view month to saved date
+      const d = parseLocalDate(date);
+      if (d) { viewYear = d.getFullYear(); viewMonth = d.getMonth(); }
+
+      saveRecords();
+      closeExpenseModal();
+      renderAll();
+      showToast(id ? '已更新紀錄' : '已新增消費紀錄');
+    }
+
+    function deleteCurrentExpense() {
+      const id = document.getElementById('editId').value;
+      if (!id) return;
+      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      closeExpenseModal();
+      renderAll();
+      showToast('已刪除紀錄');
+    }
+
+    function renderAll() {
+      renderHome();
+      renderExpiry();
+      renderCompare();
+      renderSplit();
+      renderReceipts();
+    }
+
+    // ===== Init =====
+    loadAll();
+    renderAll();
+    fetchExchangeRates(false);
+    
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+  </script>
+</body>
+</html>
