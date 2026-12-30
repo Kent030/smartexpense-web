@@ -1250,6 +1250,64 @@
     }
     .mrule-row:last-child { border-bottom: none; }
   
+  
+    /* ==================== v19.6 BILLS CENTER, SAFE BALANCE, FX & TEMPLATES ==================== */
+    .upcoming-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(244, 63, 94, 0.08) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      border-radius: 18px; padding: 12px 13px; margin-bottom: 12px;
+    }
+    .upcoming-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-top: 0.5px solid var(--sep);
+    }
+    .upcoming-row:first-child { border-top: none; padding-top: 2px; }
+    .upcoming-row:last-child { padding-bottom: 0; }
+    .hero-safe-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin: 4px 0 9px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(110, 231, 183, 0.38);
+      color: #D1FAE5; font-size: 11px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .hero-safe-pill.warn {
+      background: rgba(244, 63, 94, 0.24); border-color: rgba(253, 164, 175, 0.45); color: #FFE4E6;
+    }
+    .cal-cell { position: relative; }
+    .cal-due-dot {
+      position: absolute; top: 4px; right: 5px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--amber);
+      box-shadow: 0 0 0 1.5px var(--bg-elev);
+    }
+    .cal-due-list {
+      width: 100%; margin-top: 6px; padding-top: 6px; border-top: 0.5px dashed var(--sep);
+      font-size: 11px; color: var(--amber); line-height: 1.5;
+    }
+    .qa-fx-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--bg-sub); border: 0.5px solid var(--sep);
+      border-radius: 12px; padding: 6px 9px; margin-bottom: 8px;
+    }
+    .qa-fx-detail {
+      background: var(--bg-sub); border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 9px; font-size: 12px;
+    }
+    .qa-fx-pills { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .qa-fx-pills::-webkit-scrollbar { display: none; }
+    .qa-fx-pill {
+      flex: 0 0 auto; border: 1px solid var(--sep); background: var(--bg-elev); color: var(--text-sec);
+      border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .qa-fx-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tpl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 0; border-bottom: 0.5px solid var(--sep);
+    }
+    .tpl-row:last-child { border-bottom: none; }
+    .wizard-step-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .wizard-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sep); transition: all 0.2s ease; }
+    .wizard-dot.active { width: 22px; border-radius: 999px; background: var(--accent); }
+  
   </style>
 </head>
 <body>
@@ -1293,6 +1351,15 @@
         <div id="pendingInboxList"></div>
       </div>
 
+      <!-- Upcoming 7-Day Bills Alert Card (Variable Phone/Utility + Loans + Credit Card Due) -->
+      <div id="upcomingBillsCard" class="upcoming-card" style="display:none;">
+        <div class="inbox-head" style="margin-bottom:6px;">
+          <div class="inbox-title" style="color:var(--amber);">🔔 近期／到期未繳帳單 <span class="badge amber" id="upcomingBillsBadge">0 筆</span></div>
+          <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text-sec);" onclick="switchTab('tools');openMorePanel('recurring')">管理週期</button>
+        </div>
+        <div id="upcomingBillsList"></div>
+      </div>
+
       <!-- MOZE Home Hero Card (總餘額 + 本月收支三欄整齊排版) -->
       <div class="hero-card">
         <div class="hero-top">
@@ -1310,6 +1377,9 @@
         <div class="hero-bal-row">
           <div class="hero-amount" id="heroTotalBalance" style="margin:0;">$0</div>
           <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
+        </div>
+        <div id="heroSafeBalWrap" style="display:none;">
+          <button type="button" class="hero-safe-pill" id="heroSafeBalPill" onclick="scrollToUpcomingBills()">🛡️ 扣完待繳安全餘額 $0</button>
         </div>
         <div id="heroAccStrip" class="hero-acc-strip"></div>
         <div class="hero-stats three">
@@ -1344,18 +1414,8 @@
         <div class="cal-selected-bar" id="calSelectedBar"></div>
       </div>
 
-      <!-- 1-Tap Visual Quick Actions -->
-      <div class="quick-strip">
-        <button class="quick-chip" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
-        <button class="quick-chip" onclick="openCarrierModal()">📱 載具條碼</button>
-        <button class="quick-chip" onclick="quickPreset('飲食','早餐')">🍳 記早餐</button>
-        <button class="quick-chip" onclick="quickPreset('飲食','午餐')">🍱 記午餐</button>
-        <button class="quick-chip" onclick="quickPreset('飲食','手搖飲料')">🧋 記飲料</button>
-        <button class="quick-chip" onclick="quickPreset('交通','加油')">⛽ 記加油</button>
-        <button class="quick-chip" onclick="openPayCardModal()">💳 信用卡繳費</button>
-        <button class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
-        <button class="quick-chip" onclick="openRecurringModal()">🔁 固定扣款</button>
-      </div>
+      <!-- 1-Tap Visual Quick Actions (Customizable Templates + Core Shortcuts) -->
+      <div class="quick-strip" id="homeQuickStrip"></div>
 
       <div class="search-bar">
         <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
@@ -1595,7 +1655,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.5</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.6</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1618,13 +1678,33 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
+            <button type="button" class="more-row" onclick="openQuickTemplateModal()">
+              <span class="more-row-left">
+                <span class="more-row-icon">⚡</span>
+                <span class="more-row-title">自訂首頁快捷記帳模板</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowTplStatus">4 個快捷</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openOnboardingWizard(true)">
+              <span class="more-row-left">
+                <span class="more-row-icon">👋</span>
+                <span class="more-row-title">新手 30 秒快速設定精靈</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">初始引導</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="openMorePanel('ota')">
               <span class="more-row-left">
                 <span class="more-row-icon">📲</span>
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.5 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.6 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -2030,10 +2110,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.5</span>
+              <span class="badge blue" id="appVersionBadge">v19.6</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.5</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.6</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2134,18 +2214,45 @@
           </div>
         </div>
 
-        <!-- Panel 4: Recurring Bills -->
+        <!-- Panel 4: Universal Bills & Subscriptions Center (v19.6) -->
         <div class="more-panel" id="more-panel-recurring" style="display:none;">
+          <div class="hero-card" style="background:linear-gradient(135deg,#4F46E5 0%,#0EA5E9 100%);margin-bottom:12px;">
+            <div class="hero-top">
+              <span class="hero-label">全能帳單與固定訂閱總覽</span>
+              <span class="badge blue" style="background:rgba(255,255,255,0.2);color:#fff;" id="recSummaryCountBadge">0 項規則</span>
+            </div>
+            <div class="hero-stats three" style="margin-top:4px;">
+              <div>
+                <div class="hero-stat-label">月均固定支出</div>
+                <div class="hero-stat-val" id="recMonthlyAvgExpVal">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">年度固定花費</div>
+                <div class="hero-stat-val" id="recYearlyExpVal" style="color:#FDE68A">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">本期尚待繳納</div>
+                <div class="hero-stat-val" id="recUnpaidMonthVal" style="color:#FDA4AF">$0</div>
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🔁 固定收支／訂閱自動入帳</h2>
-              <button class="mini-btn edit" onclick="openRecurringModal()">＋ 新增</button>
+              <h2 class="card-title">🔁 帳單與週期規則</h2>
+              <button type="button" class="mini-btn edit" onclick="openRecurringModal()">＋ 新增帳單</button>
             </div>
-            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;">
-              設定每月固定扣款（如電信費、串流訂閱、房租、定期定額），到期開啟 App 自動入帳不再忘記。
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              支援<strong>固定金額自動入帳</strong>（串流訂閱、房租、定期定額）與<strong>浮動金額到期填實繳</strong>（手機電話費、雙月台電／台水、燃料費與年繳保費）。
             </p>
+            <div class="chips" style="margin-bottom:10px;">
+              <button type="button" class="chip" onclick="openRecurringPreset('手機電話費','居家','monthly','variable',599)">📱 電話費(浮動)</button>
+              <button type="button" class="chip" onclick="openRecurringPreset('台電電費','居家','bimonthly','variable',1200)">⚡ 雙月電費</button>
+              <button type="button" class="chip" onclick="openRecurringPreset('台水水費','居家','bimonthly','variable',300)">💧 雙月水費</button>
+              <button type="button" class="chip" onclick="openRecurringPreset('機車燃料/保險','交通','yearly','variable',1200)">🛵 年繳車險</button>
+            </div>
             <div id="recurringList"></div>
-            <button class="btn btn-soft" style="margin-top:8px;min-height:38px;font-size:13px;" onclick="runDueRecurring(true)">立即檢查本月到期項目</button>
+            <button type="button" class="btn btn-soft" style="margin-top:8px;min-height:38px;font-size:13px;" onclick="runDueRecurring(true)">立即檢查到期自動入帳</button>
           </div>
         </div>
 
@@ -2629,6 +2736,28 @@
             <span>日期與備註</span>
             <span class="qa-sec-hint" id="qaDateWeekdayHint">今天</span>
           </div>
+          <!-- Foreign Currency Live Converter Bar (TWD default; expands only on foreign currency) -->
+          <div class="qa-fx-bar" id="qaFxBar">
+            <span style="font-size:11px;font-weight:800;color:var(--text-sec);white-space:nowrap;">💱 幣別</span>
+            <div class="qa-fx-pills" id="qaFxPills"></div>
+          </div>
+          <div class="qa-fx-detail" id="qaFxDetail" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <span id="qaFxSummaryTxt" style="font-weight:800;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">匯率換算中...</span>
+              <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text-sec);" onclick="refreshQaFxRates()">🔄 刷新匯率</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <label class="mig-chk-row" style="padding:0;font-size:11.5px;">
+                <input type="checkbox" id="qaFxOverseasFee" onchange="updateCalcDisplay()" />
+                <span>加計 1.5% 海外刷卡費</span>
+              </label>
+              <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+                <span style="font-size:11px;color:var(--text-sec);">匯率</span>
+                <input type="number" id="qaFxRateInput" inputmode="decimal" step="0.0001" oninput="updateCalcDisplay()" style="width:76px;padding:4px 6px;font-size:12px;border-radius:8px;background:var(--bg-elev);" />
+              </div>
+            </div>
+          </div>
+
           <div class="qa-date-row">
             <button type="button" class="qa-date-chip" id="qaDateChip0" onclick="setQaQuickDate(0)">今天</button>
             <button type="button" class="qa-date-chip" id="qaDateChip1" onclick="setQaQuickDate(-1)">昨天</button>
@@ -2793,25 +2922,81 @@
     </div>
   </div>
 
-  <!-- ==================== RECURRING BILL MODAL ==================== -->
+  <!-- ==================== RECURRING & VARIABLE BILL MODAL (v19.6) ==================== -->
   <div class="modal-backdrop" id="recurringModal" onclick="if(event.target===this) closeRecurringModal()">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h2 class="sheet-title">🔁 新增每月固定收支 / 訂閱</h2>
-        <button class="sheet-close" onclick="closeRecurringModal()">×</button>
+        <h2 class="sheet-title" id="recModalTitle">🔁 新增週期帳單 / 訂閱</h2>
+        <button type="button" class="sheet-close" onclick="closeRecurringModal()">×</button>
       </div>
-      <div class="field"><label>項目名稱 *</label><input type="text" id="recTitle" placeholder="例：Spotify 學生方案、手機電信費、房租" /></div>
+      <input type="hidden" id="recEditId" />
+      <div class="field"><label>帳單 / 訂閱名稱 *</label><input type="text" id="recTitle" placeholder="例：手機電話費、台電電費、Spotify、房租" /></div>
       <div class="form-grid">
-        <div class="field"><label>類型</label><select id="recType"><option value="expense">每月固定支出</option><option value="income">每月固定收入</option></select></div>
-        <div class="field"><label>金額 (TWD) *</label><input type="number" id="recAmount" inputmode="decimal" placeholder="149" /></div>
+        <div class="field">
+          <label>收支類型</label>
+          <select id="recType" onchange="populateRecCategoryOptions()">
+            <option value="expense">固定 / 週期支出</option>
+            <option value="income">固定 / 週期收入</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>金額模式</label>
+          <select id="recBillMode" onchange="onRecFormModeChange()">
+            <option value="fixed">⚡ 固定金額（自動入帳）</option>
+            <option value="variable">📝 浮動金額（到期提醒填實繳）</option>
+          </select>
+        </div>
       </div>
       <div class="form-grid">
-        <div class="field"><label>每月扣款日 (1~28)</label><input type="number" id="recDay" inputmode="numeric" min="1" max="28" value="5" /></div>
+        <div class="field">
+          <label>繳費 / 扣款週期</label>
+          <select id="recFreq" onchange="onRecFormModeChange()">
+            <option value="monthly">每月一次</option>
+            <option value="bimonthly">每 2 個月（雙月水電）</option>
+            <option value="quarterly">每季一次（每 3 個月）</option>
+            <option value="yearly">每年一次（稅金／保費）</option>
+            <option value="weekly">每週一次</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="recAmountLabel">每期金額 (TWD) *</label>
+          <input type="number" id="recAmount" inputmode="decimal" placeholder="599" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label id="recDayLabel">每月繳費 / 扣款日 (1~28)</label>
+          <input type="number" id="recDay" inputmode="numeric" min="1" max="28" value="15" />
+        </div>
+        <div class="field" id="recAnchorMonthWrap" style="display:none;">
+          <label id="recAnchorMonthLabel">起始 / 繳費月份 (1~12)</label>
+          <select id="recAnchorMonth">
+            <option value="1">1 月（單數月）</option><option value="2">2 月（雙數月）</option>
+            <option value="3">3 月</option><option value="4">4 月</option>
+            <option value="5">5 月</option><option value="6">6 月</option>
+            <option value="7">7 月</option><option value="8">8 月</option>
+            <option value="9">9 月</option><option value="10">10 月</option>
+            <option value="11">11 月</option><option value="12">12 月</option>
+          </select>
+        </div>
+        <div class="field" id="recWeekdayWrap" style="display:none;">
+          <label>每週扣款星期</label>
+          <select id="recWeekday">
+            <option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option>
+            <option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0">星期日</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
         <div class="field"><label>分類</label><select id="recCategory"></select></div>
+        <div class="field"><label>扣款 / 入帳帳戶</label><select id="recAccount"></select></div>
       </div>
-      <div class="field"><label>扣款 / 入帳帳戶</label><select id="recAccount"></select></div>
-      <button class="btn btn-primary" onclick="saveRecurringRule()">儲存週期規則</button>
+      <label class="mig-chk-row" id="recStartNextWrap" style="margin-bottom:10px;">
+        <input type="checkbox" id="recStartNextCycle" />
+        <span>本期已繳過，從下一個週期才開始提醒／入帳</span>
+      </label>
+      <button type="button" class="btn btn-primary" id="recSaveBtn" onclick="saveRecurringRule()">儲存帳單規則</button>
     </div>
   </div>
 
@@ -2890,6 +3075,87 @@
       <div class="btn-row">
         <button type="button" class="btn btn-primary" onclick="saveCarrierCode()">儲存載具條碼</button>
         <button type="button" class="btn btn-gray" style="flex:0.5" onclick="clearCarrierCode()">清除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM QUICK-ENTRY TEMPLATES MODAL (v19.6) ==================== -->
+  <div class="modal-backdrop" id="quickTemplateModal" onclick="if(event.target===this) closeQuickTemplateModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">⚡ 自訂首頁快捷記帳模板</h2>
+        <button type="button" class="sheet-close" onclick="closeQuickTemplateModal()">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>圖示</label><input type="text" id="qtEmoji" value="☕" placeholder="☕ 🍱 ⛽ 🐱" /></div>
+        <div class="field"><label>按鈕名稱 *</label><input type="text" id="qtLabel" placeholder="例：公司咖啡、加油" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>主分類</label><select id="qtCategory" onchange="populateQtSubOptions()"></select></div>
+        <div class="field"><label>子分類</label><select id="qtSubcat"></select></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>預設金額（選填）</label><input type="number" id="qtAmount" inputmode="decimal" placeholder="留空由每次輸入" /></div>
+        <div class="field"><label>預設付款帳戶</label><select id="qtAccount"></select></div>
+      </div>
+      <label class="mig-chk-row" style="margin-bottom:10px;">
+        <input type="checkbox" id="qtOneTap" />
+        <span>⚡ 點一下直接一秒入帳（需填預設金額；不勾選則帶入記一筆微調）</span>
+      </label>
+      <button type="button" class="btn btn-primary" style="margin-bottom:12px;" onclick="addQuickTemplateItem()">＋ 新增到首頁快捷列</button>
+      <div style="font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">目前首頁快捷模板</div>
+      <div id="quickTemplatesList" style="max-height:32vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW USER 30-SEC ONBOARDING WIZARD MODAL (v19.6) ==================== -->
+  <div class="modal-backdrop" id="onboardingWizardModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="wizard-step-dots">
+        <span class="wizard-dot active" id="wizDot1"></span>
+        <span class="wizard-dot" id="wizDot2"></span>
+        <span class="wizard-dot" id="wizDot3"></span>
+      </div>
+
+      <!-- Step 1: Welcome & Initial Balances -->
+      <div id="wizStep1">
+        <h2 class="sheet-title" style="text-align:center;margin-bottom:6px;">👋 歡迎使用 SmartExpense</h2>
+        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 14px;line-height:1.55;">
+          30 秒完成初始設定，馬上開始掌握真實可用餘額！<br>（所有資料預設存在你自己的手機，安全零費用）
+        </p>
+        <div class="field"><label>🏦 主力銀行目前可用餘額 (TWD)</label><input type="number" id="wizBankBal" inputmode="decimal" placeholder="例：35000（可稍後再填）" /></div>
+        <div class="field"><label>💵 手邊現金錢包金額 (TWD)</label><input type="number" id="wizCashBal" inputmode="decimal" placeholder="例：2000" /></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gray" style="flex:0.55" onclick="finishOnboardingWizard(false)">先略過</button>
+          <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">下一步 ›</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Monthly Budget & Payday Cycle -->
+      <div id="wizStep2" style="display:none;">
+        <h2 class="sheet-title" style="text-align:center;margin-bottom:6px;">🎯 設定預算與發薪日</h2>
+        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 14px;line-height:1.55;">
+          設定每月想控制的消費預算與起算日，系統會自動幫你算每天能花多少錢。
+        </p>
+        <div class="field"><label>每月總支出預算 (TWD)</label><input type="number" id="wizBudget" inputmode="numeric" value="15000" placeholder="15000" /></div>
+        <div class="field"><label>每月結算起始日（發薪日，1 ~ 28 號）</label><input type="number" id="wizCycleDay" inputmode="numeric" min="1" max="28" value="1" /></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gray" style="flex:0.55" onclick="goWizardStep(1)">‹ 上一步</button>
+          <button type="button" class="btn btn-primary" onclick="goWizardStep(3)">下一步 ›</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Start Fresh or Migrate from Old App -->
+      <div id="wizStep3" style="display:none;">
+        <h2 class="sheet-title" style="text-align:center;margin-bottom:6px;">🚀 準備完成！</h2>
+        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 14px;line-height:1.55;">
+          你隨時可以在「更多功能」管理電話費／水電帳單、綁定手機載具條碼或開啟雲端同步。
+        </p>
+        <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true)">✨ 完成設定，開始記第一筆</button>
+        <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, true)">🚚 我有舊記帳 App，前往無痛搬家</button>
+        <button type="button" class="btn btn-gray" onclick="goWizardStep(2)">‹ 返回修改</button>
       </div>
     </div>
   </div>
@@ -2986,6 +3252,8 @@
     const STORE_LEDGERS   = 'smartexpense_v18_ledgers';
     const STORE_PIN       = 'smartexpense_v18_pin_hash';
     const STORE_MERCHANTS = 'smartexpense_v195_merchant_rules';
+    const STORE_TEMPLATES = 'smartexpense_v196_quick_templates';
+    const STORE_ONBOARD   = 'smartexpense_v196_onboarded';
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -3053,6 +3321,9 @@
     let qaUserPickedCat = false;
     let qaSmartMultiPending = [];
     let qaVoiceRec = null;
+    let quickTemplates = [];
+    let qaCurrency = 'TWD';
+    let dismissedBillKeys = {};
 
     // Cloud Sync State
     let cloudCfg = null;
@@ -3422,6 +3693,7 @@
           if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
           if (Array.isArray(d.loans)) loans = d.loans;
           if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
+          if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
@@ -3475,7 +3747,7 @@
       try {
         await getLedgerDocRef().set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
         }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
@@ -3501,7 +3773,7 @@
         const ref = getLedgerDocRef();
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const batch = fbDb.batch();
@@ -3557,6 +3829,7 @@
         localStorage.setItem(STORE_GOALS, JSON.stringify(savingGoals));
         localStorage.setItem(STORE_LOANS, JSON.stringify(loans));
         localStorage.setItem(STORE_MERCHANTS, JSON.stringify(merchantRules));
+        localStorage.setItem(STORE_TEMPLATES, JSON.stringify(quickTemplates));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
@@ -3579,6 +3852,7 @@
       try { const ln = JSON.parse(localStorage.getItem(STORE_LOANS) || 'null'); loans = Array.isArray(ln) ? ln : []; } catch { loans = []; }
       try { const lp = JSON.parse(localStorage.getItem(STORE_LEDGERS) || 'null'); ledgerProfiles = Array.isArray(lp) ? lp : []; } catch { ledgerProfiles = []; }
       try { const mr = JSON.parse(localStorage.getItem(STORE_MERCHANTS) || '{}'); merchantRules = (mr && typeof mr === 'object') ? mr : {}; } catch { merchantRules = {}; }
+      try { const qt = JSON.parse(localStorage.getItem(STORE_TEMPLATES) || 'null'); quickTemplates = (Array.isArray(qt) && qt.length) ? qt : buildDefaultQuickTemplates(); } catch { quickTemplates = buildDefaultQuickTemplates(); }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
       saveLocalOnly();
     }
@@ -3722,6 +3996,8 @@
         else { debtEl.textContent = '已結清'; debtEl.className = 'more-row-val'; }
       }
 
+      const tplEl = document.getElementById('moreRowTplStatus');
+      if (tplEl) tplEl.textContent = `${quickTemplates.length} 個快捷`;
       const recEl = document.getElementById('moreRowRecurringStatus');
       if (recEl) recEl.textContent = `${recurringRules.length} 項規則`;
 
@@ -3777,98 +4053,463 @@
       renderQaCategories(); updateCalcDisplay();
     }
 
-    // ==================== RECURRING BILLS AUTO-POST ====================
+    // ==================== v19.6 UNIVERSAL BILLS, VARIABLE UTILITIES & UPCOMING ALERTS ====================
+    const REC_FREQ_META = {
+      monthly:   { label: '每月',   perYear: 12 },
+      bimonthly: { label: '雙月',   perYear: 6  },
+      quarterly: { label: '每季',   perYear: 4  },
+      yearly:    { label: '每年',   perYear: 1  },
+      weekly:    { label: '每週',   perYear: 52 }
+    };
+    const WEEKDAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+
+    function isRuleActiveInMonth(rule, year, month1to12) {
+      const freq = rule.freq || 'monthly';
+      if (freq === 'monthly' || freq === 'weekly') return true;
+      const anchor = Math.min(12, Math.max(1, parseInt(rule.anchorMonth || 1, 10) || 1));
+      if (freq === 'bimonthly') return ((month1to12 - anchor) % 2 + 2) % 2 === 0;
+      if (freq === 'quarterly') return ((month1to12 - anchor) % 3 + 3) % 3 === 0;
+      if (freq === 'yearly') return month1to12 === anchor;
+      return true;
+    }
+
+    function getRulePeriodKeyAndDate(rule, refDate = new Date()) {
+      const freq = rule.freq || 'monthly';
+      const y = refDate.getFullYear(), m = refDate.getMonth() + 1;
+      if (freq === 'weekly') {
+        const wd = Math.min(6, Math.max(0, parseInt(rule.weekday ?? 1, 10) || 0));
+        const curWd = refDate.getDay();
+        const diffToTarget = wd - curWd;
+        const dt = new Date(y, refDate.getMonth(), refDate.getDate() + diffToTarget);
+        const ds = formatDateYMD(dt);
+        return { periodKey: ds, dueDateStr: ds, dueDateObj: dt, activeThisMonth: true };
+      }
+      const dueDay = Math.min(28, Math.max(1, parseInt(rule.dayOfMonth || 1, 10) || 1));
+      if (!isRuleActiveInMonth(rule, y, m)) {
+        return { periodKey: '', dueDateStr: '', dueDateObj: null, activeThisMonth: false };
+      }
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      const ds = `${ym}-${String(dueDay).padStart(2, '0')}`;
+      return { periodKey: ym, dueDateStr: ds, dueDateObj: new Date(y, m - 1, dueDay), activeThisMonth: true };
+    }
+
+    function isRecurringRuleSettledForPeriod(rule, periodKey) {
+      if (!periodKey) return true;
+      const docId = `rec_${rule.id}_${periodKey}`;
+      if (transactions.some(t => t.id === docId)) return true;
+      if (rule.lastPaidPeriod === periodKey) return true;
+      if (dismissedBillKeys[`rec:${rule.id}:${periodKey}`]) return true;
+      return false;
+    }
+
     function runDueRecurring(manual = false) {
       if (!recurringRules.length) {
-        if (manual) showToast('尚未設定任何固定收支項目');
+        if (manual) showToast('尚未設定任何帳單或訂閱規則');
         return;
       }
       const now = new Date();
-      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const todayDay = now.getDate();
+      const todayS = todayStr();
       let posted = 0;
 
       recurringRules.forEach(rule => {
-        const dueDay = Math.min(28, Math.max(1, Number(rule.dayOfMonth || 1)));
-        if (todayDay >= dueDay) {
-          const docId = `rec_${rule.id}_${ym}`;
-          const exists = transactions.some(t => t.id === docId);
-          if (!exists) {
-            const tx = {
-              id: docId,
-              type: rule.type || 'expense',
-              amount: Number(rule.amount || 0),
-              category: rule.category || '居家',
-              subcat: '固定扣款',
-              title: rule.title,
-              accountId: rule.accountId || accounts[0].id,
-              date: `${ym}-${String(dueDay).padStart(2, '0')}`,
-              status: 'confirmed',
-              source: 'recurring',
-              tags: ['固定扣款'],
-              note: '每月週期自動入帳',
-              expiryDate: '', expectedDays: 0, photo: '', updatedAt: Date.now()
-            };
-            transactions.unshift(tx);
-            syncTxUpsertToCloud(tx);
-            posted++;
-          }
+        if (rule.billMode === 'variable') return;
+        const info = getRulePeriodKeyAndDate(rule, now);
+        if (!info.activeThisMonth || !info.dueDateStr) return;
+        if (rule.startAfterDate && info.dueDateStr <= rule.startAfterDate) return;
+        if (todayS >= info.dueDateStr && !isRecurringRuleSettledForPeriod(rule, info.periodKey)) {
+          const docId = `rec_${rule.id}_${info.periodKey}`;
+          const tx = {
+            id: docId,
+            type: rule.type || 'expense',
+            amount: Number(rule.amount || 0),
+            category: rule.category || (rule.type === 'income' ? '薪資' : '居家'),
+            subcat: '固定扣款',
+            title: rule.title,
+            accountId: rule.accountId || accounts[0].id,
+            date: info.dueDateStr,
+            status: 'confirmed',
+            source: 'recurring',
+            tags: ['固定扣款'],
+            note: `全能帳單自動入帳（${(REC_FREQ_META[rule.freq || 'monthly'] || REC_FREQ_META.monthly).label}）`,
+            photo: '',
+            updatedAt: Date.now()
+          };
+          transactions.unshift(tx);
+          rule.lastPaidPeriod = info.periodKey;
+          syncTxUpsertToCloud(tx);
+          posted++;
         }
       });
 
       if (posted > 0) {
-        saveLocalOnly(); renderAll();
-        showToast(`🔁 已自動入帳 ${posted} 筆本月到期固定收支！`);
+        saveAllData(true);
+        renderAll();
+        showToast(`🔁 已自動入帳 ${posted} 筆到期固定項目！`);
       } else if (manual) {
-        showToast('本月到期的固定收支都已入帳完成');
+        showToast('目前沒有待自動入帳的固定項目（浮動帳單請於首頁待繳卡填實繳）');
       }
     }
 
-    function openRecurringModal() {
+    function populateRecCategoryOptions(selectedCat = '') {
+      const type = document.getElementById('recType')?.value || 'expense';
       const catSel = document.getElementById('recCategory');
-      catSel.innerHTML = getAllCats('expense').map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      if (!catSel) return;
+      const cats = getAllCats(type);
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      if (selectedCat && cats.some(c => c.id === selectedCat)) catSel.value = selectedCat;
+    }
+
+    function onRecFormModeChange() {
+      const mode = document.getElementById('recBillMode')?.value || 'fixed';
+      const freq = document.getElementById('recFreq')?.value || 'monthly';
+      const amtLbl = document.getElementById('recAmountLabel');
+      const dayLbl = document.getElementById('recDayLabel');
+      const dayInp = document.getElementById('recDay');
+      const anchorWrap = document.getElementById('recAnchorMonthWrap');
+      const wdWrap = document.getElementById('recWeekdayWrap');
+
+      if (amtLbl) amtLbl.textContent = mode === 'variable' ? '預估參考金額 (TWD，選填)' : '每期固定金額 (TWD) *';
+      if (dayLbl && dayInp) {
+        if (freq === 'weekly') {
+          dayInp.parentElement.style.display = 'none';
+          if (wdWrap) wdWrap.style.display = 'block';
+          if (anchorWrap) anchorWrap.style.display = 'none';
+        } else {
+          dayInp.parentElement.style.display = 'block';
+          dayLbl.textContent = freq === 'yearly' ? '該月繳費日 (1~28)' : '每月繳費 / 扣款日 (1~28)';
+          if (wdWrap) wdWrap.style.display = 'none';
+          if (anchorWrap) anchorWrap.style.display = (freq === 'bimonthly' || freq === 'quarterly' || freq === 'yearly') ? 'block' : 'none';
+        }
+      }
+    }
+
+    function openRecurringModal(editId = '') {
+      const rule = editId ? recurringRules.find(r => r.id === editId) : null;
+      document.getElementById('recEditId').value = rule ? rule.id : '';
+      document.getElementById('recModalTitle').textContent = rule ? `✏️ 編輯「${rule.title}」` : '🔁 新增週期帳單 / 訂閱';
+      document.getElementById('recSaveBtn').textContent = rule ? '儲存帳單變更' : '儲存帳單規則';
+      document.getElementById('recStartNextWrap').style.display = rule ? 'none' : 'flex';
+
       const accSel = document.getElementById('recAccount');
       accSel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      document.getElementById('recTitle').value = '';
-      document.getElementById('recAmount').value = '';
+
+      document.getElementById('recTitle').value = rule ? rule.title : '';
+      document.getElementById('recType').value = rule ? (rule.type || 'expense') : 'expense';
+      document.getElementById('recBillMode').value = rule ? (rule.billMode || 'fixed') : 'fixed';
+      document.getElementById('recFreq').value = rule ? (rule.freq || 'monthly') : 'monthly';
+      document.getElementById('recAmount').value = rule ? (rule.amount || '') : '';
+      document.getElementById('recDay').value = rule ? (rule.dayOfMonth || 15) : 15;
+      document.getElementById('recAnchorMonth').value = String(rule ? (rule.anchorMonth || (new Date().getMonth() + 1)) : (new Date().getMonth() + 1));
+      document.getElementById('recWeekday').value = String(rule ? (rule.weekday ?? 1) : 1);
+      document.getElementById('recStartNextCycle').checked = false;
+
+      populateRecCategoryOptions(rule ? rule.category : '');
+      if (rule && rule.accountId && accounts.some(a => a.id === rule.accountId)) accSel.value = rule.accountId;
+      onRecFormModeChange();
       document.getElementById('recurringModal').classList.add('open');
     }
+
+    function openRecurringPreset(title, category, freq, billMode, estAmount) {
+      openRecurringModal('');
+      document.getElementById('recTitle').value = title;
+      document.getElementById('recType').value = 'expense';
+      document.getElementById('recFreq').value = freq;
+      document.getElementById('recBillMode').value = billMode;
+      document.getElementById('recAmount').value = estAmount || '';
+      populateRecCategoryOptions(category);
+      onRecFormModeChange();
+    }
+
     function closeRecurringModal() { document.getElementById('recurringModal').classList.remove('open'); }
+
     function saveRecurringRule() {
+      const editId = document.getElementById('recEditId').value;
       const title = document.getElementById('recTitle').value.trim();
-      const type = document.getElementById('recType').value;
-      const amount = parseFloat(document.getElementById('recAmount').value);
-      const dayOfMonth = Math.min(28, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
+      const type = document.getElementById('recType').value || 'expense';
+      const billMode = document.getElementById('recBillMode').value || 'fixed';
+      const freq = document.getElementById('recFreq').value || 'monthly';
+      const amount = Math.max(0, parseFloat(document.getElementById('recAmount').value) || 0);
+      const dayOfMonth = Math.min(28, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 15));
+      const anchorMonth = Math.min(12, Math.max(1, parseInt(document.getElementById('recAnchorMonth').value, 10) || 1));
+      const weekday = Math.min(6, Math.max(0, parseInt(document.getElementById('recWeekday').value, 10) || 0));
       const category = document.getElementById('recCategory').value;
       const accountId = document.getElementById('recAccount').value;
-      if (!title || !(amount > 0)) { showToast('請輸入項目名稱與金額'); return; }
-      recurringRules.push({ id: String(Date.now()), title, type, amount, dayOfMonth, category, accountId });
+      const startNext = document.getElementById('recStartNextCycle').checked;
+
+      if (!title) { showToast('請輸入帳單或訂閱名稱'); return; }
+      if (billMode === 'fixed' && !(amount > 0)) { showToast('固定金額模式請輸入大於 0 的金額'); return; }
+
+      const payload = { title, type, billMode, freq, amount, dayOfMonth, anchorMonth, weekday, category, accountId };
+      if (!editId && startNext) payload.startAfterDate = todayStr();
+
+      if (editId) {
+        const idx = recurringRules.findIndex(r => r.id === editId);
+        if (idx >= 0) recurringRules[idx] = { ...recurringRules[idx], ...payload };
+      } else {
+        recurringRules.push({ id: String(Date.now()), ...payload });
+      }
       saveAllData(true); closeRecurringModal();
-      runDueRecurring(false); renderTools();
-      showToast(`已新增每月 ${dayOfMonth} 日固定項目：${title}`);
+      runDueRecurring(false); renderAll();
+      showToast(editId ? `✅ 已更新帳單「${title}」` : `✅ 已新增${billMode === 'variable' ? '浮動提醒' : '自動扣款'}帳單「${title}」`);
     }
+
+    function payRecurringBillNow(ruleId, periodKey, isVariable = false) {
+      const rule = recurringRules.find(r => r.id === ruleId);
+      if (!rule) return;
+      let finalAmt = Number(rule.amount || 0);
+      if (isVariable || !(finalAmt > 0)) {
+        const raw = prompt(`請輸入本期「${rule.title}」實際繳費金額 (TWD)：`, finalAmt > 0 ? String(finalAmt) : '');
+        if (raw === null) return;
+        finalAmt = parseFloat(raw);
+        if (!(finalAmt > 0)) { showToast('請輸入大於 0 的實繳金額'); return; }
+      }
+      const pKey = periodKey || todayStr().slice(0, 7);
+      const docId = `rec_${rule.id}_${pKey}`;
+      const acc = getAccountById(rule.accountId);
+      const tx = {
+        id: docId,
+        type: rule.type || 'expense',
+        amount: Math.round(finalAmt * 100) / 100,
+        category: rule.category || (rule.type === 'income' ? '薪資' : '居家'),
+        subcat: rule.billMode === 'variable' ? '帳單實繳' : '固定扣款',
+        title: rule.title,
+        accountId: acc.id,
+        date: todayStr(),
+        status: 'confirmed',
+        source: 'recurring',
+        tags: ['固定扣款'],
+        note: rule.billMode === 'variable' ? `浮動帳單本期實繳（原預估 $${rule.amount || 0}）` : '週期帳單手動確認入帳',
+        photo: '',
+        updatedAt: Date.now()
+      };
+      if (rule.billMode === 'variable') rule.amount = Math.round(finalAmt);
+      rule.lastPaidPeriod = pKey;
+      const existIdx = transactions.findIndex(t => t.id === docId);
+      if (existIdx >= 0) transactions[existIdx] = tx;
+      else transactions.unshift(tx);
+      saveAllData(true);
+      syncTxUpsertToCloud(tx);
+      renderAll();
+      showToast(`✅ 已記錄「${rule.title}」實繳 ${fmtMoneyRaw(finalAmt)}（${acc.name}）`);
+    }
+
+    function dismissUpcomingBill(key) {
+      dismissedBillKeys[key] = true;
+      renderLedger();
+      showToast('已暫時略過本期提醒');
+    }
+
     function deleteRecurringRule(id) {
       if (!confirm('刪除此週期規則？（已入帳明細保留）')) return;
       recurringRules = recurringRules.filter(r => r.id !== id);
-      saveAllData(true); renderTools();
+      saveAllData(true); renderAll();
     }
-    function renderRecurringList() {
-      const el = document.getElementById('recurringList');
-      if (!recurringRules.length) {
-        el.innerHTML = '<div style="font-size:12px;color:var(--text-sec);text-align:center;padding:8px 0">尚無固定扣款規則</div>';
+
+    function collectUpcomingBills(horizonDays = 7) {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const items = [];
+
+      recurringRules.forEach(rule => {
+        if (rule.type === 'income') return;
+        const probes = (rule.freq === 'weekly') ? [now] : [now, new Date(now.getFullYear(), now.getMonth() + 1, 1)];
+        for (const pDate of probes) {
+          const info = getRulePeriodKeyAndDate(rule, pDate);
+          if (!info.activeThisMonth || !info.dueDateObj) continue;
+          if (rule.startAfterDate && info.dueDateStr <= rule.startAfterDate) continue;
+          if (isRecurringRuleSettledForPeriod(rule, info.periodKey)) continue;
+          const diffDays = Math.round((info.dueDateObj - todayMidnight) / 86400000);
+          const isOverdueThisMonth = diffDays < 0 && info.dueDateStr.startsWith(curYm);
+          if (isOverdueThisMonth || (diffDays >= 0 && diffDays <= horizonDays)) {
+            items.push({
+              kind: 'recurring',
+              key: `rec:${rule.id}:${info.periodKey}`,
+              ruleId: rule.id,
+              periodKey: info.periodKey,
+              isVariable: rule.billMode === 'variable',
+              title: rule.title,
+              sub: `${rule.billMode === 'variable' ? '浮動帳單' : '固定帳單'} · ${getAccountById(rule.accountId).name}`,
+              amount: Number(rule.amount || 0),
+              dueDateStr: info.dueDateStr,
+              diffDays
+            });
+            break;
+          }
+        }
+      });
+
+      loans.forEach(l => {
+        if (l.paidMonths >= l.totalMonths || !l.dueDay) return;
+        const paidThisMonth = transactions.some(t =>
+          (t.id || '').startsWith('lpay_') && (t.date || '').startsWith(curYm) && (t.title || '').includes(l.name)
+        );
+        if (paidThisMonth) return;
+        const m = calcLoanMetrics(l);
+        const dueDay = Math.min(28, Math.max(1, parseInt(l.dueDay, 10)));
+        const probes = [new Date(now.getFullYear(), now.getMonth(), dueDay), new Date(now.getFullYear(), now.getMonth() + 1, dueDay)];
+        for (const dt of probes) {
+          const diffDays = Math.round((dt - todayMidnight) / 86400000);
+          const ds = formatDateYMD(dt);
+          const k = `loan:${l.id}:${ds.slice(0, 7)}`;
+          if (dismissedBillKeys[k]) continue;
+          const isOverdueThisMonth = diffDays < 0 && ds.startsWith(curYm);
+          if (isOverdueThisMonth || (diffDays >= 0 && diffDays <= horizonDays)) {
+            const chMeta = LOAN_CHANNEL_META[l.channel] || LOAN_CHANNEL_META.bank_loan;
+            items.push({
+              kind: 'loan',
+              key: k,
+              loanId: l.id,
+              title: `${l.name} (${l.paidMonths + 1}/${l.totalMonths}期)`,
+              sub: `${chMeta.icon} ${l.provider || chMeta.label}${m.perTermFee > 0 ? ' · 含手續費 $' + m.perTermFee : ''}`,
+              amount: m.monthlyOutflow,
+              dueDateStr: ds,
+              diffDays
+            });
+            break;
+          }
+        }
+      });
+
+      accounts.filter(a => a.group === 'credit' && Number(a.dueDay || 0) > 0).forEach(a => {
+        const cc = calcCreditCardBreakdown(a.id);
+        if (!(cc.currentDue > 0)) return;
+        const dueDay = Math.min(28, Math.max(1, parseInt(a.dueDay, 10)));
+        const probes = [new Date(now.getFullYear(), now.getMonth(), dueDay), new Date(now.getFullYear(), now.getMonth() + 1, dueDay)];
+        for (const dt of probes) {
+          const diffDays = Math.round((dt - todayMidnight) / 86400000);
+          const ds = formatDateYMD(dt);
+          const k = `cc:${a.id}:${ds.slice(0, 7)}`;
+          if (dismissedBillKeys[k]) continue;
+          if (diffDays >= -2 && diffDays <= horizonDays) {
+            items.push({
+              kind: 'credit',
+              key: k,
+              accId: a.id,
+              title: `${a.name} 繳款截止`,
+              sub: `每月 ${dueDay} 日截止 · 本期應繳`,
+              amount: cc.currentDue,
+              dueDateStr: ds,
+              diffDays
+            });
+            break;
+          }
+        }
+      });
+
+      items.sort((a, b) => a.diffDays - b.diffDays);
+      return items;
+    }
+
+    function calcUnpaidScheduledTotalThisCycle() {
+      const all30 = collectUpcomingBills(30);
+      return all30.reduce((s, it) => s + Number(it.amount || 0), 0);
+    }
+
+    function scrollToUpcomingBills() {
+      const card = document.getElementById('upcomingBillsCard');
+      if (card && card.style.display !== 'none') {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        switchTab('tools');
+        openMorePanel('recurring');
+      }
+    }
+
+    function renderUpcomingBillsCard() {
+      const card = document.getElementById('upcomingBillsCard');
+      const listEl = document.getElementById('upcomingBillsList');
+      const bdg = document.getElementById('upcomingBillsBadge');
+      if (!card || !listEl) return;
+      const items = collectUpcomingBills(7);
+      if (!items.length) {
+        card.style.display = 'none';
         return;
       }
-      el.innerHTML = recurringRules.map(r => `
-        <div class="rec-row">
-          <div>
-            <div style="font-size:13.5px;font-weight:700">${escapeHtml(r.title)}</div>
-            <div style="font-size:11px;color:var(--text-sec)">每月 ${r.dayOfMonth} 日 · ${escapeHtml(getAccountById(r.accountId).name)} · ${escapeHtml(r.category)}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="font-size:14px;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${fmtMoney(r.amount)}</strong>
-            <button class="mini-btn del" onclick="deleteRecurringRule('${r.id}')">刪</button>
-          </div>
-        </div>`).join('');
+      card.style.display = 'block';
+      if (bdg) bdg.textContent = `${items.length} 筆`;
+      listEl.innerHTML = items.map(it => {
+        const dayTag = it.diffDays < 0
+          ? `<span class="badge red">已過 ${Math.abs(it.diffDays)} 天</span>`
+          : (it.diffDays === 0 ? `<span class="badge red">今天到期</span>` : `<span class="badge amber">${it.diffDays} 天後 (${it.dueDateStr.slice(5).replace('-', '/')})</span>`);
+        let actionBtn = '';
+        if (it.kind === 'recurring') {
+          actionBtn = it.isVariable
+            ? `<button type="button" class="mini-btn edit" onclick="payRecurringBillNow('${it.ruleId}','${it.periodKey}',true)">填實繳</button>`
+            : `<button type="button" class="mini-btn ok" onclick="payRecurringBillNow('${it.ruleId}','${it.periodKey}',false)">✓ 入帳</button>`;
+        } else if (it.kind === 'loan') {
+          actionBtn = `<button type="button" class="mini-btn ok" onclick="payOneLoanTerm('${it.loanId}')">✓ 繳 1 期</button>`;
+        } else {
+          actionBtn = `<button type="button" class="mini-btn edit" onclick="openPayCardModal()">💳 去繳費</button>`;
+        }
+        return `
+          <div class="upcoming-row">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                ${dayTag}
+                <span style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.title)}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.sub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <strong style="font-size:13px;color:var(--expense);font-variant-numeric:tabular-nums;">${it.amount > 0 ? (it.isVariable ? '~' : '') + fmtMoney(it.amount) : '待填'}</strong>
+              ${actionBtn}
+              <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text-sec);padding:5px 7px;" onclick="dismissUpcomingBill('${escapeHtml(it.key)}')" title="略過本期">×</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderRecurringList() {
+      const el = document.getElementById('recurringList');
+      let annualExp = 0;
+      recurringRules.forEach(r => {
+        if ((r.type || 'expense') === 'expense') {
+          const perY = (REC_FREQ_META[r.freq || 'monthly'] || REC_FREQ_META.monthly).perYear;
+          annualExp += Number(r.amount || 0) * perY;
+        }
+      });
+      const monthlyAvg = Math.round(annualExp / 12);
+      const unpaidCur = collectUpcomingBills(30).filter(x => x.kind === 'recurring').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const bdg = document.getElementById('recSummaryCountBadge'); if (bdg) bdg.textContent = `${recurringRules.length} 項規則`;
+      const mEl = document.getElementById('recMonthlyAvgExpVal'); if (mEl) mEl.textContent = fmtMoney(monthlyAvg);
+      const yEl = document.getElementById('recYearlyExpVal'); if (yEl) yEl.textContent = fmtMoney(Math.round(annualExp));
+      const uEl = document.getElementById('recUnpaidMonthVal'); if (uEl) uEl.textContent = fmtMoney(unpaidCur);
+
+      if (!el) return;
+      if (!recurringRules.length) {
+        el.innerHTML = '<div style="font-size:12px;color:var(--text-sec);text-align:center;padding:12px 0">尚無帳單規則，點上方快捷按鈕即可快速建立電話費／雙月電費！</div>';
+        return;
+      }
+      const now = new Date();
+      el.innerHTML = recurringRules.map(r => {
+        const freq = r.freq || 'monthly';
+        const fMeta = REC_FREQ_META[freq] || REC_FREQ_META.monthly;
+        const isVar = r.billMode === 'variable';
+        const whenTxt = freq === 'weekly'
+          ? `每週${WEEKDAY_NAMES[r.weekday ?? 1]}`
+          : (freq === 'yearly' ? `每年 ${r.anchorMonth || 1}/${r.dayOfMonth || 1}` : `${fMeta.label} ${r.dayOfMonth || 1} 日`);
+        const info = getRulePeriodKeyAndDate(r, now);
+        const settled = info.activeThisMonth ? isRecurringRuleSettledForPeriod(r, info.periodKey) : false;
+        return `
+          <div class="rec-row">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                <span class="badge ${isVar ? 'amber' : 'blue'}">${isVar ? '浮動' : '固定'}</span>
+                <span style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.title)}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${whenTxt} · ${escapeHtml(getAccountById(r.accountId).name)} · ${escapeHtml(r.category)}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <strong style="font-size:13.5px;color:${r.type === 'income' ? 'var(--income)' : 'var(--expense)'}">${r.type === 'income' ? '+' : '-'}${isVar && !(r.amount > 0) ? '待填' : (isVar ? '~' : '') + fmtMoney(r.amount)}</strong>
+              ${(info.activeThisMonth && !settled && r.type !== 'income') ? `<button type="button" class="mini-btn ok" onclick="payRecurringBillNow('${r.id}','${info.periodKey}',${isVar})">${isVar ? '實繳' : '入帳'}</button>` : ''}
+              <button type="button" class="mini-btn edit" onclick="openRecurringModal('${r.id}')">改</button>
+              <button type="button" class="mini-btn del" onclick="deleteRecurringRule('${r.id}')">刪</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     // ==================== PENDING BANK INBOX ====================
@@ -3957,16 +4598,47 @@
         if (t.type === 'income') dayStats[d].inc += Number(t.amount || 0);
       });
 
+      const dueByDay = {};
+      const addDue = (dNum, label, amt) => {
+        const dClamp = Math.min(daysInMonth, Math.max(1, dNum));
+        const dsKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dClamp).padStart(2, '0')}`;
+        (dueByDay[dsKey] = dueByDay[dsKey] || []).push({ label, amt });
+      };
+      recurringRules.forEach(r => {
+        if (r.type === 'income') return;
+        const freq = r.freq || 'monthly';
+        if (freq === 'weekly') {
+          const wd = Math.min(6, Math.max(0, parseInt(r.weekday ?? 1, 10) || 0));
+          for (let d = 1; d <= daysInMonth; d++) {
+            if (new Date(viewYear, viewMonth, d).getDay() === wd) addDue(d, r.title, Number(r.amount || 0));
+          }
+        } else if (isRuleActiveInMonth(r, viewYear, viewMonth + 1)) {
+          addDue(parseInt(r.dayOfMonth || 1, 10), r.title, Number(r.amount || 0));
+        }
+      });
+      loans.forEach(l => {
+        if (l.paidMonths < l.totalMonths && l.dueDay) {
+          addDue(parseInt(l.dueDay, 10), `${l.name} 分期`, calcLoanMetrics(l).monthlyOutflow);
+        }
+      });
+      accounts.forEach(a => {
+        if (a.group === 'credit' && a.dueDay) {
+          addDue(parseInt(a.dueDay, 10), `${a.name} 繳款日`, calcCreditCardBreakdown(a.id).currentDue);
+        }
+      });
+
       let html = '';
       for (let i = 0; i < firstDay; i++) html += `<div></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const st = dayStats[ds];
+        const hasDue = !!(dueByDay[ds] && dueByDay[ds].length);
         const cls = (ds === todayKey ? ' today' : '') + (ds === selectedCalDate ? ' selected' : '');
         const expText = st?.exp > 0 ? (settings.privacyMode ? '•' : '-' + Math.round(st.exp)) : '';
         const incText = st?.inc > 0 ? (settings.privacyMode ? '•' : '+' + Math.round(st.inc)) : '';
         html += `
           <div class="cal-cell${cls}" onclick="selectCalDay('${ds}')">
+            ${hasDue ? '<span class="cal-due-dot" title="有預計出帳項目"></span>' : ''}
             <div class="cal-day-num">${day}</div>
             ${expText ? `<div class="cal-exp">${expText}</div>` : ''}
             ${incText ? `<div class="cal-inc">${incText}</div>` : ''}
@@ -3976,14 +4648,20 @@
 
       const bar = document.getElementById('calSelectedBar');
       if (selectedCalDate) {
+        const dues = dueByDay[selectedCalDate] || [];
+        const dueHtml = dues.length
+          ? `<div class="cal-due-list">🔔 預計出帳：${dues.map(x => `${escapeHtml(x.label)}${x.amt > 0 ? ' (' + fmtMoney(x.amt) + ')' : ''}`).join('、')}</div>`
+          : '';
+        bar.style.flexWrap = 'wrap';
         bar.innerHTML = `
           <span>已篩選 <strong>${selectedCalDate}</strong> 明細</span>
           <div style="display:flex;gap:6px;">
             <button class="mini-btn edit" onclick="openQuickAddForDate('${selectedCalDate}')">＋ 這天記一筆</button>
             <button class="mini-btn del" onclick="selectedCalDate='';renderLedger()">顯示整月</button>
-          </div>`;
+          </div>${dueHtml}`;
       } else {
-        bar.innerHTML = `<span style="color:var(--text-sec)">點擊任一日期可單獨查看當日明細並快速補記</span>`;
+        bar.style.flexWrap = 'nowrap';
+        bar.innerHTML = `<span style="color:var(--text-sec)">點擊日期看明細 · 橘點為預計帳單／分期繳款日</span>`;
       }
     }
     function selectCalDay(ds) {
@@ -4004,6 +4682,8 @@
 
     function renderLedger() {
       renderPendingInbox();
+      renderUpcomingBillsCard();
+      renderHomeQuickStrip();
       const curCycle = getCycleDateRange(viewYear, viewMonth);
       document.getElementById('monthLabel').textContent = curCycle.label;
 
@@ -4024,6 +4704,19 @@
       document.getElementById('heroTotalBalance').textContent = fmtMoney(homeCashBank);
       const nwPill = document.getElementById('heroNetWorthPill');
       if (nwPill) nwPill.textContent = `含ETF淨值 ${fmtMoney(homeNetWorth)} ›`;
+      const unpaidUpcomingTotal = calcUnpaidScheduledTotalThisCycle();
+      const safeWrap = document.getElementById('heroSafeBalWrap');
+      const safePill = document.getElementById('heroSafeBalPill');
+      if (safeWrap && safePill) {
+        if (unpaidUpcomingTotal > 0) {
+          const safeAmt = homeCashBank - unpaidUpcomingTotal;
+          safeWrap.style.display = 'block';
+          safePill.className = 'hero-safe-pill' + (safeAmt < 0 ? ' warn' : '');
+          safePill.textContent = `🛡️ 扣待繳(${fmtMoney(unpaidUpcomingTotal)})後安全餘額 ${fmtMoney(safeAmt)} ›`;
+        } else {
+          safeWrap.style.display = 'none';
+        }
+      }
       const accStrip = document.getElementById('heroAccStrip');
       if (accStrip) {
         accStrip.innerHTML = accounts.map(a => {
@@ -5555,6 +6248,9 @@
       const sMul = document.getElementById('qaSmartMultiBox'); if (sMul) { sMul.style.display = 'none'; sMul.innerHTML = ''; }
       const sBar = document.getElementById('qaSmartBar'); if (sBar) sBar.style.display = tx ? 'none' : 'block';
       const aBdg = document.getElementById('qaAutoCatBadgeWrap'); if (aBdg) { aBdg.style.display = 'none'; aBdg.innerHTML = ''; }
+      qaCurrency = 'TWD';
+      const fxFeeChk = document.getElementById('qaFxOverseasFee'); if (fxFeeChk) fxFeeChk.checked = false;
+      renderQaFxBar();
       renderQaFrequentMerchants();
       const qf = document.getElementById('qaInstFeeAmount'); if (qf) qf.value = '';
       const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
@@ -5778,7 +6474,9 @@
     function updateCalcDisplay() {
       const meta = getCatMeta(qaType, qaCategory);
       const editId = document.getElementById('qaEditId').value;
-      const val = evalMathExpr(kpExpr), hasOp = /[+\-*/]/.test(kpExpr);
+      const rawVal = evalMathExpr(kpExpr), hasOp = /[+\-*/]/.test(kpExpr);
+      const fxConv = getQaConvertedTwdAmount(rawVal);
+      const val = fxConv.twdAmount;
       const ds = document.getElementById('qaDate').value || todayStr();
       const dateShort = ds === todayStr(0) ? '今天' : (ds === todayStr(-1) ? '昨天' : ds.slice(5).replace('-', '/'));
 
@@ -5827,10 +6525,23 @@
         }
       }
 
-      document.getElementById('qaExprText').textContent = hasOp ? kpExpr.replace(/\*/g, '×').replace(/\//g, '÷') : '';
+      const fxBarEl = document.getElementById('qaFxBar');
+      const fxDetEl = document.getElementById('qaFxDetail');
+      if (fxBarEl) fxBarEl.style.display = qaType === 'transfer' ? 'none' : 'flex';
+      if (fxDetEl) fxDetEl.style.display = (qaType !== 'transfer' && qaCurrency !== 'TWD') ? 'block' : 'none';
+      const fxSumEl = document.getElementById('qaFxSummaryTxt');
+      if (fxSumEl && qaCurrency !== 'TWD') {
+        fxSumEl.textContent = rawVal > 0
+          ? `${qaCurrency} ${rawVal.toLocaleString('zh-TW')} ≈ NT$${val.toLocaleString('zh-TW')}${fxConv.overseasFee ? ' (含1.5%費)' : ''}`
+          : `目前 1 ${qaCurrency} ≈ NT$${fxConv.rate}`;
+      }
+
+      document.getElementById('qaExprText').textContent = qaCurrency !== 'TWD' && qaType !== 'transfer'
+        ? `${qaCurrency} ${kpExpr || '0'}${fxConv.overseasFee ? ' (+1.5%)' : ''}`
+        : (hasOp ? kpExpr.replace(/\*/g, '×').replace(/\//g, '÷') : '');
       const el = document.getElementById('qaAmountText');
       el.className = 'calc-val ' + qaType;
-      el.textContent = '$' + (kpExpr && !hasOp ? kpExpr : val.toLocaleString('zh-TW'));
+      el.textContent = '$' + (qaCurrency === 'TWD' && kpExpr && !hasOp ? kpExpr : val.toLocaleString('zh-TW'));
 
       // Dynamic Save Button Color & Label
       const saveBtn = document.getElementById('qaSaveBtn');
@@ -5848,8 +6559,11 @@
 
     function saveQuickAdd() {
       const id = document.getElementById('qaEditId').value;
-      const amount = evalMathExpr(kpExpr);
-      if (!(amount > 0)) { showToast('請輸入大於 0 的金額'); return; }
+      const rawInputAmt = evalMathExpr(kpExpr);
+      if (!(rawInputAmt > 0)) { showToast('請輸入大於 0 的金額'); return; }
+      const fxSave = (qaType !== 'transfer' && qaCurrency !== 'TWD') ? getQaConvertedTwdAmount(rawInputAmt) : null;
+      const amount = fxSave ? fxSave.twdAmount : rawInputAmt;
+      const fxNoteTag = fxSave ? `原幣 ${qaCurrency} ${rawInputAmt} × ${fxSave.rate}${fxSave.overseasFee ? '（含1.5%海外費）' : ''}` : '';
       const titleInput = document.getElementById('qaTitle').value.trim();
       const date = document.getElementById('qaDate').value || document.getElementById('qaDateTrf').value || todayStr();
       let installments = 1, startTerm = 1;
@@ -5913,7 +6627,7 @@
         type: qaType, amount, date, status: 'confirmed', tags: [...qaSelectedTags],
         expiryDate: document.getElementById('qaExpiry').value,
         expectedDays: parseInt(document.getElementById('qaDays').value, 10) || 0,
-        note: document.getElementById('qaNote').value.trim(),
+        note: [document.getElementById('qaNote').value.trim(), fxNoteTag].filter(Boolean).join(' · '),
         photo: modalPhotoDataUrl, updatedAt: Date.now()
       };
       if (qaType === 'transfer') {
@@ -7783,10 +8497,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v19.5', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v19.6', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v19.5_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v19.6_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -7807,6 +8521,7 @@
           if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
           if (Array.isArray(d.loans)) loans = d.loans;
           if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
+          if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
           renderAll(); showToast('備份還原成功');
@@ -9365,6 +10080,239 @@
       box.innerHTML = tips.slice(0, 4).map(t => `<div class="insight-item"><span class="ic">${t.ic}</span><span>${t.txt}</span></div>`).join('');
     }
 
+    // ==================== v19.6 CUSTOM QUICK-ENTRY TEMPLATES ====================
+    function buildDefaultQuickTemplates() {
+      return [
+        { id: 'qt_1', emoji: '🍳', label: '記早餐', category: '飲食', subcat: '早餐', amount: 0, accountId: '', oneTap: false },
+        { id: 'qt_2', emoji: '🍱', label: '記午餐', category: '飲食', subcat: '午餐', amount: 0, accountId: '', oneTap: false },
+        { id: 'qt_3', emoji: '🧋', label: '記飲料', category: '飲食', subcat: '手搖飲料', amount: 0, accountId: '', oneTap: false },
+        { id: 'qt_4', emoji: '⛽', label: '記加油', category: '交通', subcat: '加油', amount: 0, accountId: '', oneTap: false }
+      ];
+    }
+
+    function renderHomeQuickStrip() {
+      const strip = document.getElementById('homeQuickStrip');
+      if (!strip) return;
+      const tplBtns = (quickTemplates || []).map(t =>
+        `<button type="button" class="quick-chip" onclick="runQuickTemplate('${t.id}')">${escapeHtml(t.emoji || '⭐')} ${escapeHtml(t.label)}${t.oneTap && t.amount > 0 ? ' $' + t.amount : ''}</button>`
+      ).join('');
+      strip.innerHTML = `
+        <button type="button" class="quick-chip" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
+        <button type="button" class="quick-chip" onclick="openCarrierModal()">📱 載具條碼</button>
+        ${tplBtns}
+        <button type="button" class="quick-chip" onclick="openPayCardModal()">💳 信用卡繳費</button>
+        <button type="button" class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
+        <button type="button" class="quick-chip" onclick="openRecurringModal()">🔁 記帳單</button>
+        <button type="button" class="quick-chip" style="border-style:dashed;color:var(--accent);" onclick="openQuickTemplateModal()">⚙️ 自訂快捷</button>`;
+    }
+
+    function runQuickTemplate(id) {
+      const t = quickTemplates.find(x => x.id === id);
+      if (!t) return;
+      if (t.oneTap && Number(t.amount || 0) > 0) {
+        const acc = accounts.find(a => a.id === t.accountId) || accounts.find(a => a.id === settings.lastAccountId) || accounts[0];
+        const tx = {
+          id: 'qt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          type: 'expense',
+          amount: Number(t.amount),
+          category: t.category || '飲食',
+          subcat: t.subcat || '',
+          title: t.label,
+          accountId: acc.id,
+          date: todayStr(),
+          status: 'confirmed',
+          tags: [],
+          note: '首頁快捷一秒入帳',
+          photo: '',
+          updatedAt: Date.now()
+        };
+        transactions.unshift(tx);
+        saveLocalOnly();
+        syncTxUpsertToCloud(tx);
+        renderAll();
+        showToast(`⚡ 已一秒記帳：${t.emoji} ${t.label} -${fmtMoneyRaw(t.amount)}（${acc.name}）`);
+        return;
+      }
+      openQuickAdd('', 'expense');
+      qaCategory = t.category || '飲食';
+      qaSubcat = t.subcat || '';
+      qaUserPickedCat = true;
+      if (Number(t.amount || 0) > 0) kpExpr = String(t.amount);
+      if (t.accountId && accounts.some(a => a.id === t.accountId)) {
+        document.getElementById('qaAccount').value = t.accountId;
+        renderQaAccountCards();
+        updateInstallmentVisibility();
+      }
+      if (t.label && !/^記/.test(t.label)) document.getElementById('qaTitle').value = t.label;
+      renderQaCategories();
+      updateCalcDisplay();
+    }
+
+    function openQuickTemplateModal() {
+      const catSel = document.getElementById('qtCategory');
+      catSel.innerHTML = getAllCats('expense').map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
+      populateQtSubOptions();
+      const accSel = document.getElementById('qtAccount');
+      accSel.innerHTML = `<option value="">使用上次付款帳戶</option>` +
+        accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
+      renderQuickTemplatesManagerList();
+      document.getElementById('quickTemplateModal').classList.add('open');
+    }
+
+    function closeQuickTemplateModal() { document.getElementById('quickTemplateModal').classList.remove('open'); }
+
+    function populateQtSubOptions() {
+      const catId = document.getElementById('qtCategory')?.value || '';
+      const subSel = document.getElementById('qtSubcat');
+      if (!subSel) return;
+      const cat = getAllCats('expense').find(c => c.id === catId);
+      const subs = (cat && cat.subs) ? cat.subs : [];
+      subSel.innerHTML = `<option value="">（不指定）</option>` + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+
+    function addQuickTemplateItem() {
+      const emoji = (document.getElementById('qtEmoji').value || '').trim() || '⭐';
+      const label = (document.getElementById('qtLabel').value || '').trim();
+      const category = document.getElementById('qtCategory').value || '飲食';
+      const subcat = document.getElementById('qtSubcat').value || '';
+      const amount = Math.max(0, parseFloat(document.getElementById('qtAmount').value) || 0);
+      const accountId = document.getElementById('qtAccount').value || '';
+      const oneTap = document.getElementById('qtOneTap').checked;
+      if (!label) { showToast('請輸入快捷按鈕名稱'); return; }
+      if (oneTap && !(amount > 0)) { showToast('開啟「一秒直接入帳」需填寫預設金額'); return; }
+      quickTemplates.push({ id: 'qt_' + Date.now(), emoji, label, category, subcat, amount, accountId, oneTap });
+      document.getElementById('qtLabel').value = '';
+      document.getElementById('qtAmount').value = '';
+      document.getElementById('qtOneTap').checked = false;
+      saveAllData(true);
+      renderQuickTemplatesManagerList();
+      renderHomeQuickStrip();
+      renderMoreMenuStatuses();
+      showToast(`⚡ 已新增首頁快捷「${emoji} ${label}」`);
+    }
+
+    function deleteQuickTemplateItem(id) {
+      quickTemplates = quickTemplates.filter(t => t.id !== id);
+      saveAllData(true);
+      renderQuickTemplatesManagerList();
+      renderHomeQuickStrip();
+      renderMoreMenuStatuses();
+    }
+
+    function renderQuickTemplatesManagerList() {
+      const box = document.getElementById('quickTemplatesList');
+      if (!box) return;
+      if (!quickTemplates.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:12px 0;">尚無自訂快捷模板</div>';
+        return;
+      }
+      box.innerHTML = quickTemplates.map(t => `
+        <div class="tpl-row">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(t.emoji || '⭐')} ${escapeHtml(t.label)}
+              ${t.oneTap ? '<span class="badge green" style="margin-left:4px;">⚡一秒入帳</span>' : ''}
+            </div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">
+              ${escapeHtml(t.category)}${t.subcat ? ' · ' + escapeHtml(t.subcat) : ''}${t.amount > 0 ? ' · $' + t.amount : ''}${t.accountId ? ' · ' + escapeHtml(getAccountById(t.accountId).name) : ''}
+            </div>
+          </div>
+          <button type="button" class="mini-btn del" onclick="deleteQuickTemplateItem('${t.id}')">刪</button>
+        </div>`).join('');
+    }
+
+    // ==================== v19.6 QUICK-ADD FOREIGN CURRENCY CONVERTER ====================
+    const QA_FX_LIST = ['TWD', 'JPY', 'USD', 'KRW', 'EUR', 'HKD'];
+
+    function renderQaFxBar() {
+      const box = document.getElementById('qaFxPills');
+      if (!box) return;
+      box.innerHTML = QA_FX_LIST.map(cur =>
+        `<button type="button" class="qa-fx-pill ${qaCurrency === cur ? 'active' : ''}" onclick="setQaCurrency('${cur}')">${cur}</button>`
+      ).join('');
+      const rateInp = document.getElementById('qaFxRateInput');
+      if (rateInp && qaCurrency !== 'TWD') {
+        const r = Number(liveRatesToTWD[qaCurrency] || FALLBACK_RATES_TO_TWD[qaCurrency] || 1);
+        rateInp.value = String(Number(r.toFixed(4)));
+      }
+    }
+
+    function setQaCurrency(cur) {
+      qaCurrency = cur || 'TWD';
+      renderQaFxBar();
+      updateCalcDisplay();
+    }
+
+    async function refreshQaFxRates() {
+      await fetchExchangeRates(true);
+      renderQaFxBar();
+      updateCalcDisplay();
+    }
+
+    function getQaConvertedTwdAmount(rawAmt) {
+      if (qaCurrency === 'TWD' || qaType === 'transfer') {
+        return { twdAmount: rawAmt, rate: 1, overseasFee: false };
+      }
+      const rateInp = parseFloat(document.getElementById('qaFxRateInput')?.value);
+      const rate = (rateInp > 0) ? rateInp : Number(liveRatesToTWD[qaCurrency] || FALLBACK_RATES_TO_TWD[qaCurrency] || 1);
+      const overseasFee = !!document.getElementById('qaFxOverseasFee')?.checked;
+      const mult = overseasFee ? 1.015 : 1;
+      return { twdAmount: Math.round(rawAmt * rate * mult), rate, overseasFee };
+    }
+
+    // ==================== v19.6 NEW USER 30-SEC ONBOARDING WIZARD ====================
+    function openOnboardingWizard(manual = false) {
+      if (!manual) {
+        if (localStorage.getItem(STORE_ONBOARD) === '1') return;
+        if (transactions.length > 0 || cloudCfg || new URLSearchParams(location.search).has('pair')) {
+          localStorage.setItem(STORE_ONBOARD, '1');
+          return;
+        }
+      }
+      const bankAcc = accounts.find(a => a.group === 'bank') || accounts[0];
+      const cashAcc = accounts.find(a => a.group === 'cash');
+      document.getElementById('wizBankBal').value = bankAcc && bankAcc.initialBalance ? bankAcc.initialBalance : '';
+      document.getElementById('wizCashBal').value = cashAcc && cashAcc.initialBalance ? cashAcc.initialBalance : '';
+      document.getElementById('wizBudget').value = settings.monthlyBudget || 15000;
+      document.getElementById('wizCycleDay').value = settings.cycleStartDay || 1;
+      goWizardStep(1);
+      document.getElementById('onboardingWizardModal').classList.add('open');
+    }
+
+    function goWizardStep(step) {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById('wizStep' + n);
+        const dot = document.getElementById('wizDot' + n);
+        if (el) el.style.display = n === step ? 'block' : 'none';
+        if (dot) dot.classList.toggle('active', n === step);
+      });
+    }
+
+    function finishOnboardingWizard(applyValues = true, openMigrateAfter = false) {
+      if (applyValues) {
+        const bVal = parseFloat(document.getElementById('wizBankBal').value);
+        const cVal = parseFloat(document.getElementById('wizCashBal').value);
+        const budgVal = parseFloat(document.getElementById('wizBudget').value);
+        const cycVal = parseInt(document.getElementById('wizCycleDay').value, 10);
+        const bankAcc = accounts.find(a => a.group === 'bank') || accounts[0];
+        const cashAcc = accounts.find(a => a.group === 'cash');
+        if (bankAcc && !isNaN(bVal)) bankAcc.initialBalance = bVal;
+        if (cashAcc && !isNaN(cVal)) cashAcc.initialBalance = cVal;
+        if (!isNaN(budgVal) && budgVal > 0) settings.monthlyBudget = Math.round(budgVal);
+        if (!isNaN(cycVal) && cycVal >= 1 && cycVal <= 28) settings.cycleStartDay = cycVal;
+        saveAllData(true);
+        renderAll();
+      }
+      localStorage.setItem(STORE_ONBOARD, '1');
+      document.getElementById('onboardingWizardModal').classList.remove('open');
+      if (openMigrateAfter) {
+        switchTab('tools');
+        openMorePanel('migrate');
+      } else if (applyValues) {
+        showToast('🎉 初始設定完成，歡迎開始記帳！');
+      }
+    }
+
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
@@ -9376,7 +10324,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.5';
+    const APP_VERSION = 'v19.6';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -9529,6 +10477,7 @@ ${result.info.notes || ''}
     fetchExchangeRates(false);
     handlePostOtaCleanup();
     handleIncomingShareLink();
+    setTimeout(() => openOnboardingWizard(false), 450);
     window.addEventListener('load', () => {
       if (cloudCfg) initCloudConnection(false);
       else setCloudUI('local');
