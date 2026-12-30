@@ -1,5 +1,5 @@
 {
-  "version": "v21.0",
+  "version": "v21.1",
   "updatedAt": "2026-12-31",
-  "notes": "第一階段底層大重構：單檔拆分為模組化 CSS 與 6 個獨立 JS 檔、收據照片全面改存 IndexedDB（突破 5MB 上限且舊照片自動無痛遷移）、發票 QR 掃描器加入離線快取與本地優先載入、收緊 firestore.rules 移除舊同步碼過渡權限"
+  "notes": "第二階段極速體驗升級：新增 Apple Pay / iPhone 捷徑深度連結引擎（支援自動比對卡片、智慧分類、開窗預填與 auto=1 背景秒記）與 App 內專屬捷徑產生器；新增離線寫入補推佇列（js/sync-queue.js），無網路記帳自動暫存、恢復連線零漏單補推上 Firestore"
 }

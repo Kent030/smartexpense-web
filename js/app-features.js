@@ -1942,15 +1942,258 @@
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderMoreMenuStatuses(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderShortcutBuilderPanel(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
       renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderTools();
     }
 
+
+    // ==================== v21.1 APPLE PAY / IPHONE SHORTCUTS DEEP-LINK ENGINE ====================
+    function matchAccountStrictly_(rawQuery) {
+      if (!accounts.length) return '';
+      const q = String(rawQuery || '').trim();
+      if (!q || q === '{卡片}') return '';
+      const ql = q.toLowerCase();
+
+      // 1. Exact ID or exact name
+      let hit = accounts.find(a => a.id.toLowerCase() === ql || a.name.toLowerCase() === ql);
+      if (hit) return hit.id;
+
+      // 2. Smart Taiwan bank/card keywords (e.g. "台新 信用卡", "CTBC", "中信", "Richart", "現金")
+      if (/台新|taishin|gogo|flygo|太陽|玫瑰/i.test(q)) {
+        if (/信用|card|visa|master|jcb|gogo|flygo|太陽|玫瑰/i.test(q)) {
+          hit = accounts.find(a => a.group === 'credit' && /台新/i.test(a.name)) || accounts.find(a => a.id === 'acc_card');
+          if (hit) return hit.id;
+        }
+        if (/簽帳|debit|richart|活存|存款|金融/i.test(q)) {
+          hit = accounts.find(a => a.group === 'bank' && /台新/i.test(a.name)) || accounts.find(a => a.id === 'acc_taishin');
+          if (hit) return hit.id;
+        }
+      }
+      if (/中信|中國信託|ctbc|line\s*pay|英雄聯盟|簽帳/i.test(q)) {
+        hit = accounts.find(a => /中信|ctbc/i.test(a.name)) || accounts.find(a => a.id === 'acc_ctbc');
+        if (hit) return hit.id;
+      }
+      if (/現金|cash|錢包/i.test(q)) {
+        hit = accounts.find(a => a.group === 'cash');
+        if (hit) return hit.id;
+      }
+      if (/信用|visa|master|jcb|amex|credit/i.test(q)) {
+        hit = accounts.find(a => a.group === 'credit');
+        if (hit) return hit.id;
+      }
+
+      // 3. Partial substring match in either direction
+      hit = accounts.find(a => a.name.toLowerCase().includes(ql) || ql.includes(a.name.toLowerCase()));
+      return hit ? hit.id : '';
+    }
+
+    function resolveAccountByQuery(cardQuery, fallbackAccQuery = '') {
+      if (!accounts.length) return '';
+      return matchAccountStrictly_(cardQuery)
+        || matchAccountStrictly_(fallbackAccQuery)
+        || (accounts.some(a => a.id === settings.lastAccountId) ? settings.lastAccountId : accounts[0].id);
+    }
+
+    function parseShortcutAmount(rawAmt) {
+      if (rawAmt === null || rawAmt === undefined) return 0;
+      const cleaned = String(rawAmt).replace(/[^0-9.\-]/g, '');
+      const val = parseFloat(cleaned);
+      return (isFinite(val) && val > 0) ? Math.round(val * 100) / 100 : 0;
+    }
+
+    function applyQuickUrlPayload(paramsObj, isTest = false) {
+      const amount = parseShortcutAmount(paramsObj.amt ?? paramsObj.amount);
+      const rawType = String(paramsObj.type || 'expense').toLowerCase();
+      const type = (rawType === 'income' || rawType === 'transfer') ? rawType : 'expense';
+      const title = String(paramsObj.title || paramsObj.merchant || paramsObj.name || '').trim();
+      const cardRaw = String(paramsObj.card || paramsObj.account || '').trim();
+      const fallbackAccRaw = String(paramsObj.acc || '').trim();
+      const accRaw = (cardRaw && cardRaw !== '{卡片}') ? cardRaw : fallbackAccRaw;
+      const accId = resolveAccountByQuery(cardRaw, fallbackAccRaw);
+      const dateVal = /^\d{4}-\d{2}-\d{2}$/.test(String(paramsObj.date || '')) ? String(paramsObj.date) : todayStr();
+      const isApplePay = String(paramsObj.applepay || '') === '1';
+      const isAuto = String(paramsObj.auto || '') === '1';
+      const note = String(paramsObj.note || (isApplePay ? (accRaw ? `Apple Pay · ${accRaw}` : 'Apple Pay 捷徑帶入') : 'iPhone 捷徑帶入')).trim();
+
+      // Category matching: explicit URL param -> smart merchant memory -> fallback first category
+      const allCats = getAllCats(type === 'income' ? 'income' : 'expense');
+      let cat = '';
+      let sub = '';
+      const reqCat = String(paramsObj.cat || paramsObj.category || '').trim();
+      const reqSub = String(paramsObj.sub || paramsObj.subcat || '').trim();
+      if (reqCat && allCats.some(c => c.id === reqCat)) {
+        cat = reqCat;
+        sub = reqSub || (allCats.find(c => c.id === reqCat)?.subs?.[0] || '');
+      } else if (title && type !== 'transfer' && typeof matchSmartCategory === 'function') {
+        const hit = matchSmartCategory(title, type);
+        if (hit && allCats.some(c => c.id === hit.category)) {
+          cat = hit.category;
+          sub = hit.subcat || '';
+        }
+      }
+      if (!cat && allCats.length) {
+        cat = allCats[0].id;
+        sub = (allCats[0].subs && allCats[0].subs[0]) || '';
+      }
+
+      // Mode A: Instant background auto-save (auto=1 and valid amount)
+      if (isAuto && amount > 0 && type !== 'transfer') {
+        const finalTitle = title || sub || cat || 'Apple Pay 消費';
+        const tx = {
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          type,
+          amount,
+          date: dateVal,
+          status: 'confirmed',
+          tags: isApplePay ? ['#ApplePay'] : [],
+          title: finalTitle,
+          category: cat,
+          subcat: sub,
+          accountId: accId,
+          note: isTest ? `${note}（模擬測試）` : note,
+          photo: '',
+          source: isApplePay ? 'apple_pay_shortcut' : 'url_shortcut',
+          updatedAt: Date.now()
+        };
+        transactions.unshift(tx);
+        settings.lastAccountId = accId;
+        if (title && typeof learnMerchantRule === 'function') {
+          learnMerchantRule(title, type, cat, sub, accId);
+        }
+        saveAllData(true);
+        syncTxUpsertToCloud(tx);
+        switchTab('ledger');
+        renderAll();
+        const accName = getAccountById(accId)?.name || '';
+        const qSuffix = (!navigator.onLine || (window.OfflineSyncQueue && OfflineSyncQueue.hasPending())) ? '（已排入離線補推）' : '';
+        showToast(`🍎 已秒記：${finalTitle} ${fmtMoneyRaw(amount)}（${accName}）${qSuffix}`);
+        return true;
+      }
+
+      // Mode B: Open Quick-Add MOZE modal pre-filled for 1-tap confirm
+      switchTab('ledger');
+      openQuickAdd('', type);
+      if (amount > 0) kpExpr = String(amount);
+      if (type !== 'transfer') {
+        qaCategory = cat;
+        qaSubcat = sub;
+        qaUserPickedCat = true;
+        if (isApplePay && !qaSelectedTags.includes('#ApplePay')) qaSelectedTags.push('#ApplePay');
+      }
+      document.getElementById('qaTitle').value = title;
+      document.getElementById('qaDate').value = dateVal;
+      document.getElementById('qaDateTrf').value = dateVal;
+      document.getElementById('qaAccount').value = accId;
+      document.getElementById('qaNote').value = isTest ? `${note}（模擬測試）` : note;
+      if (note) document.getElementById('qaExtrasBox').style.display = 'block';
+      setQaType(type, true);
+      updateCalcDisplay();
+      syncQaDateVisuals();
+      updateQaMoreBadge();
+      showToast(isApplePay ? '🍎 已帶入 Apple Pay 交易，確認無誤點「儲存」即可！' : '⚡ 已帶入捷徑記帳資料');
+      return true;
+    }
+
+    function handleQuickUrlParams() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const hasTrigger = sp.get('quick') === '1' || sp.get('applepay') === '1' || sp.has('amt') || sp.has('amount');
+        if (!hasTrigger) return;
+        const payload = {
+          quick: sp.get('quick'),
+          applepay: sp.get('applepay'),
+          amt: sp.get('amt'),
+          amount: sp.get('amount'),
+          title: sp.get('title'),
+          merchant: sp.get('merchant'),
+          name: sp.get('name'),
+          acc: sp.get('acc'),
+          card: sp.get('card'),
+          account: sp.get('account'),
+          type: sp.get('type'),
+          cat: sp.get('cat'),
+          category: sp.get('category'),
+          sub: sp.get('sub'),
+          subcat: sp.get('subcat'),
+          note: sp.get('note'),
+          date: sp.get('date'),
+          auto: sp.get('auto')
+        };
+        // Clean URL immediately so refreshing won't re-trigger
+        try { window.history.replaceState({}, document.title, window.location.pathname + window.location.hash); } catch {}
+        setTimeout(() => applyQuickUrlPayload(payload, false), 120);
+      } catch {}
+    }
+
+    function getShortcutBaseUrl() {
+      if (location.protocol.startsWith('http')) {
+        return location.origin + location.pathname;
+      }
+      return 'https://kent030.github.io/smartexpense-web/';
+    }
+
+    function renderShortcutBuilderPanel() {
+      const sel = document.getElementById('scDefaultAccount');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
+      if (prev && accounts.some(a => a.id === prev)) sel.value = prev;
+      else if (accounts.some(a => a.group === 'credit')) sel.value = accounts.find(a => a.group === 'credit').id;
+      updateShortcutBuilderUrl();
+    }
+
+    function updateShortcutBuilderUrl() {
+      const box = document.getElementById('scGeneratedUrlBox');
+      if (!box) return;
+      const base = getShortcutBaseUrl();
+      const accId = document.getElementById('scDefaultAccount')?.value || '';
+      const autoMode = document.getElementById('scAutoMode')?.value === '1';
+      let url = `${base}?applepay=1&amt={金額}&title={商家}&card={卡片}`;
+      if (accId) url += `&acc=${encodeURIComponent(accId)}`;
+      if (autoMode) url += '&auto=1';
+      box.textContent = url;
+    }
+
+    async function copyShortcutUrl() {
+      const txt = document.getElementById('scGeneratedUrlBox')?.textContent || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('✅ 已複製 iPhone 捷徑 URL 範本！');
+      } catch {
+        prompt('請複製以下捷徑 URL 範本：', txt);
+      }
+    }
+
+    function testShortcutDemo(autoMode = false) {
+      const accId = document.getElementById('scDefaultAccount')?.value || (accounts[0]?.id || '');
+      const accName = getAccountById(accId)?.name || '信用卡';
+      if (autoMode) {
+        applyQuickUrlPayload({
+          applepay: '1',
+          amt: '85',
+          title: '7-ELEVEN',
+          acc: accId,
+          card: accName,
+          auto: '1'
+        }, true);
+      } else {
+        applyQuickUrlPayload({
+          applepay: '1',
+          amt: '155',
+          title: '星巴克',
+          acc: accId,
+          card: accName,
+          auto: '0'
+        }, true);
+      }
+    }
+
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v21.0';
+    const APP_VERSION = 'v21.1';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -2104,6 +2347,7 @@ ${result.info.notes || ''}
     fetchExchangeRates(false);
     handlePostOtaCleanup();
     handleIncomingShareLink();
+    handleQuickUrlParams();
     setTimeout(() => openOnboardingWizard(false), 450);
     window.addEventListener('load', () => {
       const effCfg = getEffectiveFirebaseConfig();
@@ -2131,6 +2375,25 @@ ${result.info.notes || ''}
         try { window.scrollTo(0, 0); } catch {}
         if (window.__syncAppViewportHeight) window.__syncAppViewportHeight();
         if (Date.now() - lastOtaCheckAt > 180000) checkForAppUpdate(false);
+        if (navigator.onLine && window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) {
+          flushOfflineSyncQueue(false);
+        }
+      }
+    });
+    window.addEventListener('online', () => {
+      if (cloudCfg && !fbDb) {
+        const effCfg = getEffectiveFirebaseConfig();
+        if (effCfg && typeof firebase !== 'undefined') ensureFirebaseApp(effCfg);
+      }
+      if (window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) {
+        setTimeout(() => flushOfflineSyncQueue(false), 500);
+      } else if (cloudCfg && cloudStatus === 'error') {
+        initCloudConnection(false);
+      }
+    });
+    window.addEventListener('offline', () => {
+      if (cloudCfg) {
+        setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'error', '目前無網路連線');
       }
     });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

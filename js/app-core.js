@@ -555,6 +555,13 @@ service cloud.firestore {
             detail.innerHTML = `✅ 已連線（舊版同步碼：<strong>${escapeHtml(cloudCfg?.syncKey || '')}</strong>）<br>明細 ${transactions.length} 筆 · ETF ${etfHoldings.length} 檔 · 建議登入上方個人帳號升級權限隔離。`;
           }
         }
+      } else if (state === 'queued') {
+        const qCnt = (window.OfflineSyncQueue && OfflineSyncQueue.getCount) ? OfflineSyncQueue.getCount() : 0;
+        if (txt) txt.textContent = qCnt > 0 ? `待補推 (${qCnt})` : '離線待同步';
+        if (badge) { badge.className = 'badge amber'; badge.textContent = `待補推 ${qCnt}`; }
+        if (manualBtns) manualBtns.style.display = signedIn ? 'none' : 'flex';
+        if (discBtn) discBtn.style.display = signedIn ? 'none' : 'inline-flex';
+        if (detail) detail.innerHTML = `⏳ 目前有 <strong>${qCnt}</strong> 筆離線異動已安全暫存於本機佇列，恢復網路後將自動補推至雲端。`;
       } else if (state === 'error') {
         if (txt) txt.textContent = '同步異常';
         if (badge) { badge.className = 'badge red'; badge.textContent = '異常'; }
@@ -562,6 +569,17 @@ service cloud.firestore {
         if (discBtn) discBtn.style.display = signedIn ? 'none' : 'inline-flex';
         if (detail) detail.innerHTML = `⚠️ <strong>${escapeHtml(errMsg)}</strong>（本機仍可正常離線記帳）`;
       }
+
+      const qCntNow = (window.OfflineSyncQueue && OfflineSyncQueue.getCount) ? OfflineSyncQueue.getCount() : 0;
+      if (qCntNow > 0 && state !== 'local' && state !== 'syncing') {
+        if (pill) pill.className = 'cloud-pill queued';
+        if (txt) txt.textContent = `待補推 (${qCntNow})`;
+      }
+      const qBanner = document.getElementById('offlineQueueBanner');
+      const qBannerTxt = document.getElementById('offlineQueueCountText');
+      if (qBanner) qBanner.style.display = qCntNow > 0 ? 'flex' : 'none';
+      if (qBannerTxt) qBannerTxt.textContent = `${qCntNow} 筆離線異動待補推`;
+
       renderAuthPanelUI();
       renderMoreMenuStatuses();
     }
@@ -783,6 +801,7 @@ service cloud.firestore {
       localStorage.removeItem(STORE_CLOUD);
       if (fbAuth) { try { await fbAuth.signOut(); } catch {} }
       fbAuthUser = null;
+      if (window.OfflineSyncQueue && OfflineSyncQueue.clear) OfflineSyncQueue.clear();
       setCloudUI('local');
       renderAll();
       showToast('已登出帳號並切回本機模式');
@@ -924,15 +943,19 @@ service cloud.firestore {
             const cmp = (b.date || '').localeCompare(a.date || '');
             return cmp !== 0 ? cmp : (Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
           });
-          if (remoteList.length > 0 || !isNewSetup) {
-            transactions = remoteList;
+          const safeList = (window.OfflineSyncQueue && OfflineSyncQueue.mergeWithRemoteTransactions)
+            ? OfflineSyncQueue.mergeWithRemoteTransactions(remoteList)
+            : remoteList;
+          if (safeList.length > 0 || !isNewSetup) {
+            transactions = safeList;
             saveLocalOnly();
           }
           cloudLastSync = nowTimeStr();
-          setCloudUI('connected');
+          setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'connected');
           renderAll();
         }, err => setCloudUI('error', err.message));
 
+        if (window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) { setTimeout(() => flushOfflineSyncQueue(false), 300); }
         if (isNewSetup) showToast('☁️ 雲端安全同步已啟動！');
       } catch (err) {
         let msg = err.message || '連線失敗';
@@ -1017,38 +1040,148 @@ service cloud.firestore {
       setCloudUI('local'); showToast('已切回本機模式');
     }
 
+    function isHardPermissionErr_(e) {
+      const msg = String(e?.code || e?.message || '').toLowerCase();
+      return msg.includes('permission') || msg.includes('unauthenticated');
+    }
+
     async function syncMetaToCloud() {
-      if (suppressRemoteWrite || !fbDb || !cloudCfg) return;
-      const ref = getLedgerDocRef();
-      if (!ref) return;
+      if (suppressRemoteWrite || !cloudCfg) return;
+      const ref = fbDb ? getLedgerDocRef() : null;
+      if (!navigator.onLine || !fbDb || !ref) {
+        if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueMeta(); setCloudUI('queued'); }
+        return;
+      }
       try {
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
           recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
         }, { merge: true });
-        cloudLastSync = nowTimeStr(); setCloudUI('connected');
-      } catch (e) { setCloudUI('error', e.message); }
+        if (window.OfflineSyncQueue) OfflineSyncQueue.markMetaDone();
+        cloudLastSync = nowTimeStr();
+        setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'connected');
+      } catch (e) {
+        if (!isHardPermissionErr_(e) && window.OfflineSyncQueue) {
+          OfflineSyncQueue.enqueueMeta();
+          setCloudUI('queued');
+        } else {
+          setCloudUI('error', e.message);
+        }
+      }
     }
 
     async function syncTxUpsertToCloud(tx) {
-      if (suppressRemoteWrite || !fbDb || !cloudCfg || !tx?.id) return;
-      const ref = getLedgerDocRef();
-      if (!ref) return;
+      if (suppressRemoteWrite || !cloudCfg || !tx?.id) return;
+      const ref = fbDb ? getLedgerDocRef() : null;
+      if (!navigator.onLine || !fbDb || !ref) {
+        if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueUpsertTx(tx); setCloudUI('queued'); }
+        return;
+      }
       try {
         const _txOut = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer) ? await ReceiptDB.resolveTxForTransfer(tx) : tx;
         await ref.collection('transactions').doc(tx.id).set({ ..._txOut, updatedAt: Date.now() }, { merge: true });
-        cloudLastSync = nowTimeStr(); setCloudUI('connected');
-      } catch (e) { setCloudUI('error', e.message); }
+        if (window.OfflineSyncQueue) OfflineSyncQueue.markUpsertDone(tx.id);
+        cloudLastSync = nowTimeStr();
+        setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'connected');
+      } catch (e) {
+        if (!isHardPermissionErr_(e) && window.OfflineSyncQueue) {
+          OfflineSyncQueue.enqueueUpsertTx(tx);
+          setCloudUI('queued');
+        } else {
+          setCloudUI('error', e.message);
+        }
+      }
     }
 
     async function syncTxDeleteFromCloud(txId) {
-      if (suppressRemoteWrite || !fbDb || !cloudCfg || !txId) return;
-      const ref = getLedgerDocRef();
-      if (!ref) return;
+      if (suppressRemoteWrite || !cloudCfg || !txId) return;
+      const ref = fbDb ? getLedgerDocRef() : null;
+      if (!navigator.onLine || !fbDb || !ref) {
+        if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueDeleteTx(txId); setCloudUI('queued'); }
+        return;
+      }
       try {
         await ref.collection('transactions').doc(txId).delete();
-        cloudLastSync = nowTimeStr(); setCloudUI('connected');
-      } catch (e) { setCloudUI('error', e.message); }
+        if (window.OfflineSyncQueue) OfflineSyncQueue.markDeleteDone(txId);
+        cloudLastSync = nowTimeStr();
+        setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'connected');
+      } catch (e) {
+        if (!isHardPermissionErr_(e) && window.OfflineSyncQueue) {
+          OfflineSyncQueue.enqueueDeleteTx(txId);
+          setCloudUI('queued');
+        } else {
+          setCloudUI('error', e.message);
+        }
+      }
+    }
+
+    let _flushingOfflineQueue = false;
+    async function flushOfflineSyncQueue(manual = false) {
+      if (!window.OfflineSyncQueue || !OfflineSyncQueue.hasPending()) {
+        if (manual) showToast('目前沒有待補推的離線項目');
+        return;
+      }
+      if (_flushingOfflineQueue) return;
+      if (!navigator.onLine) {
+        if (manual) showToast('目前仍處於離線狀態，恢復網路後將自動補推');
+        setCloudUI('queued');
+        return;
+      }
+      if (!cloudCfg) {
+        if (manual) showToast('請先登入個人帳號後再補推');
+        return;
+      }
+      const effCfg = getEffectiveFirebaseConfig();
+      if (!fbDb && effCfg && typeof firebase !== 'undefined') ensureFirebaseApp(effCfg);
+      const ref = fbDb ? getLedgerDocRef() : null;
+      if (!ref) {
+        if (manual) showToast('雲端連線尚未就緒，請確認已登入帳號');
+        return;
+      }
+
+      _flushingOfflineQueue = true;
+      setCloudUI('syncing');
+      const snap = OfflineSyncQueue.getSnapshot();
+      let syncedCount = 0;
+
+      try {
+        if (snap.meta) {
+          await ref.set({
+            accounts, settings, etfHoldings, etfPrices, bankReportedBal,
+            recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
+          }, { merge: true });
+          OfflineSyncQueue.markMetaDone();
+          syncedCount++;
+        }
+
+        for (const qTx of snap.upserts) {
+          const liveTx = transactions.find(t => t.id === qTx.id) || qTx;
+          const outTx = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer) ? await ReceiptDB.resolveTxForTransfer(liveTx) : liveTx;
+          await ref.collection('transactions').doc(outTx.id).set({ ...outTx, updatedAt: outTx.updatedAt || Date.now() }, { merge: true });
+          OfflineSyncQueue.markUpsertDone(outTx.id);
+          syncedCount++;
+        }
+
+        for (const delId of snap.deletes) {
+          await ref.collection('transactions').doc(delId).delete();
+          OfflineSyncQueue.markDeleteDone(delId);
+          syncedCount++;
+        }
+
+        cloudLastSync = nowTimeStr();
+        setCloudUI(OfflineSyncQueue.hasPending() ? 'queued' : 'connected');
+        if (syncedCount > 0) showToast(`☁️ 已補推 ${syncedCount} 筆離線異動至雲端！`);
+      } catch (e) {
+        if (isHardPermissionErr_(e)) {
+          setCloudUI('error', e.message);
+          if (manual) showToast('補推失敗：' + e.message);
+        } else {
+          setCloudUI('queued');
+          if (manual) showToast('網路不穩定，剩餘項目仍保留在待補推佇列');
+        }
+      } finally {
+        _flushingOfflineQueue = false;
+      }
     }
 
     async function pushAllLocalToCloud(silent = false) {
@@ -1237,6 +1370,7 @@ service cloud.firestore {
       categories: '🎨 自訂分類與圖示管理',
       merchants:  '🧠 商家自動分類記憶',
       receipts:   '📷 收據相簿',
+      shortcuts:  '🍎 Apple Pay / iPhone 捷徑',
       migrate:    '🚚 無痛搬家（多品牌匯入）',
       backup:     '📦 備份還原與帳戶範本'
     };
@@ -1284,6 +1418,7 @@ service cloud.firestore {
         const signedIn = isAccountAuthActive();
         if (cloudStatus === 'connected') { cloudEl.textContent = signedIn ? '🔒 已登入同步' : '☁️ 舊版同步'; cloudEl.className = 'more-row-val green'; }
         else if (cloudStatus === 'syncing') { cloudEl.textContent = '同步中...'; cloudEl.className = 'more-row-val amber'; }
+        else if (cloudStatus === 'queued' || (window.OfflineSyncQueue && OfflineSyncQueue.hasPending())) { cloudEl.textContent = `⏳ 待補推 (${OfflineSyncQueue.getCount()})`; cloudEl.className = 'more-row-val amber'; }
         else if (cloudStatus === 'error') { cloudEl.textContent = '連線異常'; cloudEl.className = 'more-row-val red'; }
         else { cloudEl.textContent = '未登入 · 本機'; cloudEl.className = 'more-row-val accent'; }
       }

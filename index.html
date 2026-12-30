@@ -43,7 +43,7 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=21.0">
+  <link rel="stylesheet" href="./assets/styles.css?v=21.1">
 </head>
 <body>
   <header class="topbar">
@@ -392,7 +392,7 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v21.0</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v21.1</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 狀態：<span class="more-row-val accent" id="moreRowCloudStatus" style="font-size:12px;">未登入 · 本機</span>
@@ -457,6 +457,16 @@
               </span>
               <span class="more-row-right">
                 <span class="more-row-val accent" id="moreRowCarrierStatus">點擊設定</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('shortcuts')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🍎</span>
+                <span class="more-row-title">Apple Pay / iPhone 捷徑聯動</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">一秒記帳</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -552,7 +562,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v21.0 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v21.1 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -867,10 +877,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v21.0</span>
+              <span class="badge blue" id="appVersionBadge">v21.1</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v21.0</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v21.1</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -889,6 +899,13 @@
               <span class="badge blue" id="cloudStateBadge">未登入</span>
             </div>
             <div class="sync-status-card" id="cloudStatusDetail">登入個人帳號即可跨裝置加密同步，並將帳本權限嚴格隔離於本人 UID。</div>
+            <div class="offline-queue-banner" id="offlineQueueBanner">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;color:#F59E0B;">⏳ <span id="offlineQueueCountText">0 筆離線異動待補推</span></div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">恢復網路後將自動同步上雲端，亦可手動立即補推</div>
+              </div>
+              <button type="button" class="mini-btn ok" onclick="flushOfflineSyncQueue(true)">📤 立即補推</button>
+            </div>
 
             <!-- Logged-in User Profile View -->
             <div id="authSignedInBox" style="display:none;">
@@ -1355,6 +1372,67 @@
             <div id="receiptDbStatBar" style="font-size:11.5px;color:var(--text-sec);background:var(--bg-sub);border:0.5px solid var(--sep);border-radius:10px;padding:8px 10px;margin-bottom:10px;">🗄️ IndexedDB 獨立收據庫已啟用（突破本機 5MB 上限）</div>
             <button class="btn btn-primary" style="margin-bottom:12px;" onclick="document.getElementById('quickCameraInput').click()">拍收據並快速記帳</button>
             <div id="receiptGallery"></div>
+          </div>
+        </div>
+
+        <!-- Panel 10B: Apple Pay / iPhone Shortcuts Deep-Link Builder (NEW in v21.1) -->
+        <div class="more-panel" id="more-panel-shortcuts" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🍎 Apple Pay / iPhone 捷徑一秒記帳</h2>
+              <span class="badge green">v21.1 新功能</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-sec);line-height:1.6;margin-bottom:12px;">
+              透過 URL 深度連結搭配 iPhone 內建「捷徑 ➔ 自動化 ➔ 交易」，每次感應 Apple Pay 刷卡後會自動帶入<strong>金額、商家名稱、卡片帳戶與智慧分類</strong>，離線時也會自動進入待補推佇列、有網路即同步上雲端。
+            </p>
+
+            <div class="field-row">
+              <div class="field">
+                <label>預設扣款帳戶（未帶 card 時使用）</label>
+                <select id="scDefaultAccount" onchange="updateShortcutBuilderUrl()"></select>
+              </div>
+              <div class="field">
+                <label>觸發記帳模式</label>
+                <select id="scAutoMode" onchange="updateShortcutBuilderUrl()">
+                  <option value="0">開窗預填（確認後點儲存）</option>
+                  <option value="1">全自動秒記（直接入帳 auto=1）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:4px;">
+              <label>專屬 iPhone 捷徑連結範本（貼入「打開 URL」動作）</label>
+              <div class="shortcut-url-box" id="scGeneratedUrlBox"></div>
+            </div>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-primary" style="flex:1.4" onclick="copyShortcutUrl()">📋 複製捷徑 URL 範本</button>
+              <button type="button" class="btn btn-ghost" style="flex:1" onclick="testShortcutDemo(false)">🧪 模擬開窗</button>
+              <button type="button" class="btn btn-ghost" style="flex:1" onclick="testShortcutDemo(true)">⚡ 模擬秒記</button>
+            </div>
+
+            <div style="font-size:12px;font-weight:800;margin-top:6px;">📱 iPhone 捷徑 4 步設定（約 60 秒完成）</div>
+            <div class="shortcut-step-list">
+              <div class="shortcut-step-item">
+                <span class="shortcut-step-num">1</span>
+                <div>打開 iPhone「<strong>捷徑</strong>」App ➔ 下方切到「<strong>自動化</strong>」➔ 點右上角「<strong>＋</strong>」➔ 選擇「<strong>交易</strong>（輕點錢包卡片或票卡時）」➔ 勾選你常用的銀行卡片並選「<strong>立即執行</strong>」。</div>
+              </div>
+              <div class="shortcut-step-item">
+                <span class="shortcut-step-num">2</span>
+                <div>點「<strong>新增空白自動化操作</strong>」，加入動作「<strong>URL 編碼</strong>」兩次：第一次把輸入設為「<strong>捷徑輸入 ➔ 商家</strong>」，第二次把輸入設為「<strong>捷徑輸入 ➔ 卡片或票卡</strong>」（確保中文店名與卡名不亂碼）。</div>
+              </div>
+              <div class="shortcut-step-item">
+                <span class="shortcut-step-num">3</span>
+                <div>加入動作「<strong>URL</strong>」，貼上上方複製的範本網址，並把 <code>{金額}</code>、<code>{商家}</code>、<code>{卡片}</code> 三個佔位字分別替換成對應變數（金額可直接選「捷徑輸入 ➔ 金額」，商家與卡片選步驟 2 編碼後的結果）。</div>
+              </div>
+              <div class="shortcut-step-item">
+                <span class="shortcut-step-num">4</span>
+                <div>最後加入動作「<strong>打開 URL</strong>」並按完成！下次用 Apple Pay 感應付款，手機就會立刻跳進 SmartExpense Pro 自動填妥金額、商家、卡片與分類。</div>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px;color:var(--text-sec);margin-top:12px;padding:9px 11px;border-radius:10px;background:var(--bg-sub);border:0.5px solid var(--sep);line-height:1.55;">
+              <strong>支援參數清單：</strong><code>quick=1</code>、<code>applepay=1</code>、<code>amt</code>（金額）、<code>title</code>（品項/商家）、<code>acc</code>（帳戶名稱或 ID 模糊比對）、<code>type</code>（expense/income）、<code>cat</code>（指定分類）、<code>note</code>（備註）、<code>auto=1</code>（免確認直接入帳）。
+            </div>
           </div>
         </div>
 
@@ -2132,11 +2210,12 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
-  <script src="./js/receipt-db.js?v=21.0"></script>
-  <script src="./js/app-core.js?v=21.0"></script>
-  <script src="./js/app-ledger.js?v=21.0"></script>
-  <script src="./js/app-quickadd.js?v=21.0"></script>
-  <script src="./js/app-tools.js?v=21.0"></script>
-  <script src="./js/app-features.js?v=21.0"></script>
+  <script src="./js/receipt-db.js?v=21.1"></script>
+  <script src="./js/sync-queue.js?v=21.1"></script>
+  <script src="./js/app-core.js?v=21.1"></script>
+  <script src="./js/app-ledger.js?v=21.1"></script>
+  <script src="./js/app-quickadd.js?v=21.1"></script>
+  <script src="./js/app-tools.js?v=21.1"></script>
+  <script src="./js/app-features.js?v=21.1"></script>
 </body>
 </html>

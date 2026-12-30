@@ -2217,10 +2217,10 @@
       const exportTxs = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
         ? await Promise.all(transactions.map(t => ReceiptDB.resolveTxForTransfer(t)))
         : transactions;
-      const payload = { app: 'SmartExpense-Pro-v21.0', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v21.1', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v21.0_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v21.1_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -2251,7 +2251,7 @@
     }
     function clearAllData() {
       if (!confirm('確定清空本機所有明細？')) return;
-      transactions = []; if (window.ReceiptDB && ReceiptDB.clear) ReceiptDB.clear(); saveLocalOnly(); renderAll(); showToast('已清空本機明細');
+      transactions = []; if (window.ReceiptDB && ReceiptDB.clear) ReceiptDB.clear(); if (window.OfflineSyncQueue && OfflineSyncQueue.clear) OfflineSyncQueue.clear(); saveLocalOnly(); renderAll(); showToast('已清空本機明細');
     }
 
     // ==================== v18 CREDIT CARD BILLING CYCLE STATEMENT ====================

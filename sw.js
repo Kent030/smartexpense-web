@@ -1,14 +1,15 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v21.0';
+const CACHE_NAME = 'smartexpense-ios-pwa-v21.1';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=21.0',
-  './js/receipt-db.js?v=21.0',
-  './js/app-core.js?v=21.0',
-  './js/app-ledger.js?v=21.0',
-  './js/app-quickadd.js?v=21.0',
-  './js/app-tools.js?v=21.0',
-  './js/app-features.js?v=21.0',
+  './assets/styles.css?v=21.1',
+  './js/receipt-db.js?v=21.1',
+  './js/sync-queue.js?v=21.1',
+  './js/app-core.js?v=21.1',
+  './js/app-ledger.js?v=21.1',
+  './js/app-quickadd.js?v=21.1',
+  './js/app-tools.js?v=21.1',
+  './js/app-features.js?v=21.1',
   './firebase-config.js',
   './manifest.webmanifest',
   './apple-touch-icon.png?v=cny2026',
