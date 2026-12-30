@@ -1506,7 +1506,6 @@
       <div class="seg">
         <button class="seg-btn active" id="repSegAnalytics" onclick="switchReportSub('analytics')">📊 收支分析</button>
         <button class="seg-btn" id="repSegBudgets" onclick="switchReportSub('budgets')">🎯 分類預算</button>
-        <button class="seg-btn" id="repSegExpiry" onclick="switchReportSub('expiry')">⏳ 效期折舊</button>
       </div>
 
       <!-- Report Sub 1: Multi-Scope Analytics (Single Month / Yearly / Custom Range / #Tag Project) -->
@@ -1624,27 +1623,6 @@
         </div>
       </div>
 
-      <!-- Report Sub 3: Expiry & Daily Depreciation -->
-      <div id="rep-expiry" style="display:none;">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">效期 / 保固燈號與日均折舊</h2>
-            <span style="font-size:12px;font-weight:700;color:var(--amber)" id="repDailyDep">$0/日</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="badge red">🔴 已過期或 ≤3天</span>
-            <span class="badge amber">🟡 剩餘 4~7天</span>
-            <span class="badge green">🟢 大於 7天安全</span>
-          </div>
-        </div>
-        <div class="chips" id="expiryFilterChips">
-          <button class="chip active" onclick="setExpiryFilter('all', this)">全部追蹤</button>
-          <button class="chip" onclick="setExpiryFilter('urgent', this)">🔴 緊急(≤3天)</button>
-          <button class="chip" onclick="setExpiryFilter('soon', this)">🟡 注意(4-7天)</button>
-          <button class="chip" onclick="setExpiryFilter('safe', this)">🟢 安全(>7天)</button>
-        </div>
-        <div class="card"><div id="expiryList"></div></div>
-      </div>
     </section>
 
     <!-- ==================== TAB 4: TOOLS, RECURRING, CLOUD & CUSTOMIZE ==================== -->
@@ -1655,7 +1633,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.6</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.7</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1704,7 +1682,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.6 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.7 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -2110,10 +2088,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.6</span>
+              <span class="badge blue" id="appVersionBadge">v19.7</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.6</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.7</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2776,10 +2754,6 @@
           <div id="qaExtrasBox" style="display:none;background:var(--bg-sub);padding:11px;border-radius:14px;margin-top:8px;border:0.5px solid var(--sep);">
             <div style="font-size:11px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速 #標籤（可多選）</div>
             <div class="subcat-strip" id="qaTagsStrip" style="margin-bottom:10px;"></div>
-            <div class="form-grid">
-              <div class="field" style="margin-bottom:8px;"><label>到期 / 保固日</label><input type="date" id="qaExpiry" onchange="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
-              <div class="field" style="margin-bottom:8px;"><label>折舊天數</label><input type="number" id="qaDays" inputmode="numeric" placeholder="自動算" oninput="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
-            </div>
             <div class="field" style="margin-bottom:8px;"><label>補充備註</label><input type="text" id="qaNote" placeholder="規格 / 發票號碼" oninput="updateQaMoreBadge()" style="background:var(--bg-elev);font-size:13px;padding:8px;" /></div>
             <div class="field" style="margin-bottom:0;">
               <label>📷 收據照片</label>
@@ -3342,7 +3316,6 @@
     let selectedCalDate = '';
     let ledgerFilter = '全部';
     let repChartType = 'expense';
-    let currentExpiryFilter = 'all';
 
     // Quick-Add Modal State
     let qaType = 'expense';
@@ -3495,20 +3468,6 @@
       const d = parseLocalDate(dateStr) || new Date();
       const target = new Date(d.getFullYear(), d.getMonth() + addM, Math.min(d.getDate(), 28));
       return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
-    }
-    function daysUntil(expiryStr) {
-      if (!expiryStr) return null;
-      const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const target = parseLocalDate(expiryStr);
-      return target ? Math.round((target - today) / 86400000) : null;
-    }
-    function calcDailyDepreciation(tx) {
-      let days = Number(tx.expectedDays) || 0;
-      if (!days && tx.date && tx.expiryDate) {
-        const diff = Math.round((parseLocalDate(tx.expiryDate) - parseLocalDate(tx.date)) / 86400000);
-        if (diff > 0) days = diff;
-      }
-      return days > 0 ? Number(tx.amount || 0) / days : null;
     }
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -3879,7 +3838,7 @@
     const TAB_META = {
       ledger:   ['明細', '極速流水與月曆 · 網銀自動收件匣'],
       accounts: ['資產與帳戶', '資產總覽 · 銀行卡片 · 台股 ETF'],
-      reports:  ['統計報表', '多維報表 · 多重預算 · 效期折舊'],
+      reports:  ['統計報表', '多維報表 · Top 10 · 多重預算'],
       tools:    ['更多功能', '雲端同步 · 進階工具 · 備份設定']
     };
     function scrollAppToTop() {
@@ -3906,11 +3865,12 @@
       renderAccounts(); renderEtfPortfolio();
     }
     function switchReportSub(sub) {
-      ['analytics', 'budgets', 'expiry'].forEach(k => {
-        document.getElementById('rep-' + k).style.display = k === sub ? 'block' : 'none';
-        document.getElementById('repSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+      const target = (sub === 'budgets') ? 'budgets' : 'analytics';
+      ['analytics', 'budgets'].forEach(k => {
+        document.getElementById('rep-' + k).style.display = k === target ? 'block' : 'none';
+        document.getElementById('repSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === target);
       });
-      renderReports(); renderCategoryBudgets(); renderExpiry();
+      renderReports(); renderCategoryBudgets();
     }
     const MORE_PANEL_TITLES = {
       ledgers:    '📚 多帳本切換與共享',
@@ -4835,13 +4795,10 @@
 
         const rowsHtml = items.map(tx => {
           const meta = getCatMeta(tx.type, tx.category);
-          const dep = calcDailyDepreciation(tx);
-          const rem = daysUntil(tx.expiryDate);
           let badges = '';
           if (tx.source === 'bank_email') badges += `<span class="badge blue">🏦 網銀</span>`;
           if (tx.source === 'recurring') badges += `<span class="badge purple">🔁 固定</span>`;
           if (tx.status === 'pending') badges += `<span class="badge amber">待確認</span>`;
-          if (rem !== null && rem <= 7) badges += `<span class="badge ${rem <= 3 ? 'red' : 'amber'}">${rem < 0 ? '過期' : '剩' + rem + '天'}</span>`;
           (tx.tags || []).slice(0, 2).forEach(tg => { badges += `<span class="tag-pill">#${escapeHtml(tg)}</span>`; });
 
           const accLabel = tx.type === 'transfer'
@@ -4872,7 +4829,7 @@
                   }
                   return `<div class="tx-avail">可用餘額 ${fmtMoney(snap.bal)}</div>`;
                 })()}
-                ${dep !== null ? `<div class="tx-dep">${settings.privacyMode ? '••/天' : '$' + dep.toFixed(1) + '/天'}</div>` : (tx.fee > 0 ? `<div class="tx-dep">手續費 $${tx.fee}</div>` : '')}
+                ${tx.fee > 0 ? `<div class="tx-dep">手續費 $${tx.fee}</div>` : ''}
               </div>
             </div>`;
         }).join('');
@@ -5100,7 +5057,7 @@
         category: diff > 0 ? '其他收入' : '其他', subcat: '餘額調整',
         title: `網銀餘額校對（${getAccountById(accId).name}）`,
         accountId: accId, date: todayStr(), status: 'confirmed',
-        expiryDate: '', expectedDays: 0, note: `由 ${fmtMoneyRaw(current)} 校對為 ${fmtMoneyRaw(actualBal)}`, photo: '', updatedAt: Date.now()
+        note: `由 ${fmtMoneyRaw(current)} 校對為 ${fmtMoneyRaw(actualBal)}`, photo: '', updatedAt: Date.now()
       };
       transactions.unshift(tx); saveLocalOnly(); syncTxUpsertToCloud(tx); renderAll();
       showToast(`已校對差額 ${fmtMoneyRaw(diff, true)}`);
@@ -5907,54 +5864,6 @@
       saveAllData(true); renderCategoryBudgets(); showToast(`已更新「${catId}」預算`);
     }
 
-    function setExpiryFilter(mode, btn) {
-      currentExpiryFilter = mode;
-      document.querySelectorAll('#expiryFilterChips .chip').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderExpiry();
-    }
-    function renderExpiry() {
-      const dailyDepSum = transactions.reduce((s, t) => {
-        const rem = daysUntil(t.expiryDate);
-        if (t.expiryDate && rem < 0) return s;
-        return s + (calcDailyDepreciation(t) || 0);
-      }, 0);
-      document.getElementById('repDailyDep').textContent = settings.privacyMode ? '••/日' : `$${dailyDepSum.toFixed(1)}/日`;
-
-      let tracked = transactions
-        .filter(t => t.expiryDate || Number(t.expectedDays) > 0)
-        .map(t => ({ ...t, rem: daysUntil(t.expiryDate), dep: calcDailyDepreciation(t) }))
-        .sort((a, b) => (a.rem ?? 99999) - (b.rem ?? 99999));
-      if (currentExpiryFilter === 'urgent') tracked = tracked.filter(r => r.rem !== null && r.rem <= 3);
-      else if (currentExpiryFilter === 'soon') tracked = tracked.filter(r => r.rem !== null && r.rem > 3 && r.rem <= 7);
-      else if (currentExpiryFilter === 'safe') tracked = tracked.filter(r => r.rem === null || r.rem > 7);
-
-      const el = document.getElementById('expiryList');
-      if (!tracked.length) { el.innerHTML = '<div class="empty-state">尚無追蹤中的效期或折舊品項</div>'; return; }
-      el.innerHTML = tracked.map(r => {
-        const meta = getCatMeta(r.type, r.category);
-        let badge = '<span class="badge blue">折舊追蹤</span>';
-        if (r.rem !== null) {
-          if (r.rem < 0) badge = `<span class="badge red">🔴 已過期 ${Math.abs(r.rem)} 天</span>`;
-          else if (r.rem === 0) badge = `<span class="badge red">🔴 今天到期</span>`;
-          else if (r.rem <= 3) badge = `<span class="badge red">🔴 剩 ${r.rem} 天</span>`;
-          else if (r.rem <= 7) badge = `<span class="badge amber">🟡 剩 ${r.rem} 天</span>`;
-          else badge = `<span class="badge green">🟢 剩 ${r.rem} 天</span>`;
-        }
-        return `
-          <div class="tx-row" onclick="openQuickAdd('${r.id}')">
-            <div class="cat-circle" style="background:${meta.color}24">${meta.emoji}</div>
-            <div class="tx-body">
-              <div class="tx-title">${escapeHtml(r.title || r.category)}</div>
-              <div class="tx-sub">${badge}${r.expiryDate ? `<span>到期 ${r.expiryDate}</span>` : ''}</div>
-            </div>
-            <div class="tx-right">
-              <div class="tx-amt" style="font-size:15px">${r.dep !== null ? (settings.privacyMode ? '••/天' : `$${r.dep.toFixed(1)}/天`) : fmtMoney(r.amount)}</div>
-              <div class="tx-dep">原價 ${fmtMoney(r.amount)}</div>
-            </div>
-          </div>`;
-      }).join('');
-    }
 
     // ==================== QUICK-ADD v13 VISUAL MOZE CONTROLLER ====================
     let qaKeypadCollapsed = false;
@@ -6188,8 +6097,6 @@
       const btn = document.getElementById('qaMoreBtn');
       if (!btn) return;
       const cnt = qaSelectedTags.length
-        + (document.getElementById('qaExpiry').value ? 1 : 0)
-        + (Number(document.getElementById('qaDays').value) > 0 ? 1 : 0)
         + (document.getElementById('qaNote').value.trim() ? 1 : 0)
         + (modalPhotoDataUrl ? 1 : 0);
       const open = document.getElementById('qaExtrasBox').style.display !== 'none';
@@ -6221,8 +6128,6 @@
         document.getElementById('qaFromAccount').value = tx.fromAccountId || accounts[0].id;
         document.getElementById('qaToAccount').value = tx.toAccountId || (accounts[1] || accounts[0]).id;
         document.getElementById('qaTransferFee').value = tx.fee || '';
-        document.getElementById('qaExpiry').value = tx.expiryDate || '';
-        document.getElementById('qaDays').value = tx.expectedDays || '';
         document.getElementById('qaNote').value = tx.note || '';
         modalPhotoDataUrl = tx.photo || '';
       } else {
@@ -6235,8 +6140,6 @@
         document.getElementById('qaFromAccount').value = accounts[0].id;
         document.getElementById('qaToAccount').value = (accounts[1] || accounts[0]).id;
         document.getElementById('qaTransferFee').value = '';
-        document.getElementById('qaExpiry').value = '';
-        document.getElementById('qaDays').value = '';
         document.getElementById('qaNote').value = '';
         modalPhotoDataUrl = '';
       }
@@ -6253,7 +6156,7 @@
       renderQaFxBar();
       renderQaFrequentMerchants();
       const qf = document.getElementById('qaInstFeeAmount'); if (qf) qf.value = '';
-      const hasExtras = !!(tx && (tx.expiryDate || tx.expectedDays || tx.note || tx.photo));
+      const hasExtras = !!(tx && (tx.note || tx.photo));
       document.getElementById('qaExtrasBox').style.display = hasExtras ? 'block' : 'none';
       setQaKeypadState(false);
       toggleQaNewCatBox(false);
@@ -6607,8 +6510,6 @@
             accountId: accId, date: addMonthsToDateStr(date, k), status: 'confirmed',
             tags: Array.from(new Set([...qaSelectedTags, '分期'])),
             note: `${(getAccountById(accId).group === 'credit' ? '信用卡分期' : (document.getElementById('qaInstChannel')?.value || '一般分期'))} · 本金 $${amount}${feeNotePart}（共 ${installments} 期）`,
-            expiryDate: k === 0 ? document.getElementById('qaExpiry').value : '',
-            expectedDays: k === 0 ? (parseInt(document.getElementById('qaDays').value, 10) || 0) : 0,
             photo: k === 0 ? modalPhotoDataUrl : '', updatedAt: baseId + k
           };
           transactions.unshift(tx); syncTxUpsertToCloud(tx);
@@ -6625,8 +6526,6 @@
         ...(prevTx || {}),
         id: id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
         type: qaType, amount, date, status: 'confirmed', tags: [...qaSelectedTags],
-        expiryDate: document.getElementById('qaExpiry').value,
-        expectedDays: parseInt(document.getElementById('qaDays').value, 10) || 0,
         note: [document.getElementById('qaNote').value.trim(), fxNoteTag].filter(Boolean).join(' · '),
         photo: modalPhotoDataUrl, updatedAt: Date.now()
       };
@@ -8497,10 +8396,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v19.6', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v19.7', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v19.6_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v19.7_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -10320,11 +10219,11 @@
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
-      renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderExpiry(); renderTools();
+      renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderTools();
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.6';
+    const APP_VERSION = 'v19.7';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
