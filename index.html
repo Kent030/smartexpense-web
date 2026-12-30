@@ -15,6 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
   <script>
     (function () {
       function syncAppViewportHeight() {
@@ -1308,6 +1309,70 @@
     .wizard-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sep); transition: all 0.2s ease; }
     .wizard-dot.active { width: 22px; border-radius: 999px; background: var(--accent); }
   
+  
+    /* ==================== v19.8 LIVE CAMERA E-INVOICE QR SCANNER ==================== */
+    .inv-scanner-wrap {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 320px;
+      background: #000; border-radius: 16px; overflow: hidden;
+      margin: 10px 0; border: 1px solid var(--sep);
+    }
+    .inv-scanner-video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .inv-scanner-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.54) 100%);
+    }
+    .inv-reticle {
+      position: relative; width: 58%; max-width: 210px; aspect-ratio: 1 / 1;
+      border-radius: 14px; box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.45);
+      overflow: hidden;
+    }
+    .inv-reticle::before, .inv-reticle::after {
+      content: ""; position: absolute; left: 8%; right: 8%; height: 2px;
+      background: linear-gradient(90deg, transparent, #38BDF8, transparent);
+      box-shadow: 0 0 10px #38BDF8;
+      animation: invScanLine 2s ease-in-out infinite;
+    }
+    .inv-reticle::after { display: none; }
+    @keyframes invScanLine {
+      0% { top: 8%; opacity: 0.4; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.4; }
+    }
+    .inv-corner {
+      position: absolute; width: 20px; height: 20px;
+      border-color: #38BDF8; border-style: solid; border-width: 0;
+    }
+    .inv-corner.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 12px; }
+    .inv-corner.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 12px; }
+    .inv-corner.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 12px; }
+    .inv-corner.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 12px; }
+    .inv-reticle-tip {
+      margin-top: 10px; padding: 4px 11px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78); color: #F8FAFC;
+      font-size: 11px; font-weight: 700; backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+    .inv-cam-controls {
+      position: absolute; top: 9px; right: 9px; display: flex; gap: 6px; z-index: 3;
+    }
+    .inv-cam-pill {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(8px); white-space: nowrap;
+    }
+    .inv-cam-pill.on { background: rgba(245, 158, 11, 0.85); border-color: #FBBF24; color: #111827; }
+    .inv-status-bar {
+      font-size: 12px; padding: 8px 11px; border-radius: 11px;
+      background: var(--bg-sub); color: var(--text-sec); margin-bottom: 10px;
+      line-height: 1.5; border: 0.5px solid var(--sep);
+    }
+    .inv-status-bar.ok { background: var(--income-soft); color: var(--income); border-color: rgba(16, 185, 129, 0.35); }
+    .inv-status-bar.warn { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+  
   </style>
 </head>
 <body>
@@ -1633,7 +1698,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.7</span>
+            <span class="badge blue" id="moreMenuVerBadge">v19.8</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1682,7 +1747,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.7 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v19.8 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1814,10 +1879,10 @@
             <button type="button" class="more-row" onclick="openMorePanel('invoice')">
               <span class="more-row-left">
                 <span class="more-row-icon">🧾</span>
-                <span class="more-row-title">台灣電子發票 QR 解析</span>
+                <span class="more-row-title">台灣電子發票 QR 掃描</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val">快速帶入</span>
+                <span class="more-row-val accent">📷 相機掃描</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -2088,10 +2153,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.7</span>
+              <span class="badge blue" id="appVersionBadge">v19.8</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.7</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v19.8</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2343,16 +2408,51 @@
           </div>
         </div>
 
-        <!-- Panel 8: Taiwan Invoice QR Parser -->
+        <!-- Panel 8: Taiwan Invoice Live Camera QR Scanner & Parser (v19.8) -->
         <div class="more-panel" id="more-panel-invoice" style="display:none;">
           <div class="card">
-            <div class="card-header"><h2 class="card-title">🧾 台灣電子發票 QR 快速解析</h2></div>
+            <div class="card-header">
+              <h2 class="card-title">📷 掃描台灣電子發票 QR</h2>
+              <span class="badge green">即時辨識</span>
+            </div>
             <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-              用手機相機掃描電子發票左方 QR Code 複製內容貼上，系統會自動帶入發票號碼、消費日期與總金額到記一筆。
+              直接開啟相機對準紙本發票<strong>左方 QR Code</strong>（若先掃到右方明細也會自動暫存合併），辨識完成自動帶入品項、日期、金額與自動分類！
+            </p>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button type="button" class="btn btn-primary" id="invStartCamBtn" onclick="toggleInvoiceScanner()">📷 開啟相機掃描</button>
+              <button type="button" class="btn btn-soft" style="flex:0.85" onclick="document.getElementById('invPhotoFileInput').click()">🖼️ 拍照 / 選圖</button>
+              <input type="file" id="invPhotoFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleInvoicePhotoScan(event)" />
+            </div>
+
+            <div id="invScannerStatus" class="inv-status-bar" style="display:none;"></div>
+
+            <div id="invScannerWrap" class="inv-scanner-wrap" style="display:none;">
+              <video id="invScannerVideo" class="inv-scanner-video" playsinline muted autoplay></video>
+              <div class="inv-cam-controls">
+                <button type="button" class="inv-cam-pill" id="invTorchBtn" style="display:none;" onclick="toggleInvoiceTorch()">🔦 手電筒</button>
+                <button type="button" class="inv-cam-pill" onclick="stopInvoiceScanner()">✕ 關閉</button>
+              </div>
+              <div class="inv-scanner-overlay">
+                <div class="inv-reticle">
+                  <span class="inv-corner tl"></span>
+                  <span class="inv-corner tr"></span>
+                  <span class="inv-corner bl"></span>
+                  <span class="inv-corner br"></span>
+                </div>
+                <div class="inv-reticle-tip" id="invReticleTip">請對準發票「左方」QR Code</div>
+              </div>
+            </div>
+            <canvas id="invScannerCanvas" style="display:none;"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">📋 手動貼上發票 QR（備援）</h2></div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 8px;line-height:1.5;">
+              也可以貼上從系統相機複製的發票左方 QR 字串手動解析帶入。
             </p>
             <div class="btn-row">
               <input type="text" id="invoiceQrInput" placeholder="貼上左方電子發票 QR 內容..." style="flex:2" />
-              <button class="btn btn-soft" style="flex:1" onclick="parseTaiwanInvoice()">解析帶入</button>
+              <button type="button" class="btn btn-soft" style="flex:1" onclick="parseTaiwanInvoice()">解析帶入</button>
             </div>
           </div>
         </div>
@@ -3848,6 +3948,7 @@
     }
 
     function switchTab(tab) {
+      if (typeof stopInvoiceScanner === 'function') stopInvoiceScanner();
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -3892,6 +3993,7 @@
     };
 
     function openMorePanel(panelKey) {
+      if (panelKey !== 'invoice' && typeof stopInvoiceScanner === 'function') stopInvoiceScanner();
       activeMorePanel = panelKey;
       const home = document.getElementById('moreMenuHome');
       const wrap = document.getElementById('moreSubViewWrap');
@@ -3907,6 +4009,7 @@
     }
 
     function closeMorePanel(silent = false) {
+      if (typeof stopInvoiceScanner === 'function') stopInvoiceScanner();
       activeMorePanel = '';
       const home = document.getElementById('moreMenuHome');
       const wrap = document.getElementById('moreSubViewWrap');
@@ -7479,26 +7582,441 @@
       }
     }
 
+    // ==================== v19.8 TAIWAN E-INVOICE LIVE CAMERA & PHOTO QR SCANNER ====================
+    let invStream = null;
+    let invScanRaf = 0;
+    let invScanRunning = false;
+    let invTorchOn = false;
+    let invBarcodeDetector = null;
+    let invLastScanTs = 0;
+    let invCachedRightItems = [];
+    let invCachedRightTs = 0;
+
+    function setInvStatus(msg, cls = '') {
+      const box = document.getElementById('invScannerStatus');
+      if (!box) return;
+      if (!msg) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = 'block';
+      box.className = 'inv-status-bar' + (cls ? ' ' + cls : '');
+      box.innerHTML = msg;
+    }
+
+    function openInvoiceScannerQuick() {
+      switchTab('tools');
+      openMorePanel('invoice');
+      setTimeout(() => {
+        if (!invScanRunning) startInvoiceScanner();
+      }, 220);
+    }
+
+    function ensureJsQrLoaded() {
+      return new Promise(resolve => {
+        if (typeof window.jsQR === 'function') { resolve(true); return; }
+        const existing = document.querySelector('script[data-jsqr-loader="1"]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(typeof window.jsQR === 'function'));
+          existing.addEventListener('error', () => resolve(false));
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.dataset.jsqrLoader = '1';
+        s.onload = () => resolve(typeof window.jsQR === 'function');
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    function extractTaiwanInvoiceItems(tailStr, isRightQr = false) {
+      if (!tailStr) return [];
+      const cleaned = isRightQr ? tailStr.replace(/^\*+/, '') : tailStr;
+      const tokens = cleaned.split(':');
+      let startIdx = 0;
+      if (!isRightQr) {
+        // Left QR tail: :**********:itemCnt:totalCnt:encoding:name1:qty1:price1:...
+        const starIdx = tokens.findIndex(t => /^\*{3,}$/.test(t.trim()));
+        if (starIdx >= 0) {
+          const encFlag = (tokens[starIdx + 3] || '').trim();
+          startIdx = starIdx + 4;
+          const items = [];
+          for (let i = startIdx; i < tokens.length; i += 3) {
+            let name = (tokens[i] || '').trim();
+            if (!name) continue;
+            if (encFlag === '2') {
+              try { name = decodeURIComponent(escape(atob(name))); } catch {}
+            }
+            if (name.length >= 1 && !/^\d+(\.\d+)?$/.test(name)) items.push(name);
+          }
+          if (items.length) return items;
+        }
+      } else {
+        const items = [];
+        for (let i = 0; i < tokens.length; i += 3) {
+          const name = (tokens[i] || '').trim();
+          if (name.length >= 1 && !/^\d+(\.\d+)?$/.test(name) && !/^\*+$/.test(name)) items.push(name);
+        }
+        if (items.length) return items;
+      }
+      // Fallback: collect readable text segments
+      return tokens
+        .map(t => t.trim())
+        .filter(p => /[\u4e00-\u9fffA-Za-z]/.test(p) && !/^\*+$/.test(p) && p.length >= 2)
+        .slice(0, 5);
+    }
+
+    function parseTaiwanInvoicePayload(rawStr) {
+      const raw = String(rawStr || '').trim();
+      if (!raw) return { kind: 'empty' };
+
+      // Right QR code on Taiwan e-invoice starts with "**"
+      if (raw.startsWith('**')) {
+        const rightItems = extractTaiwanInvoiceItems(raw, true);
+        return { kind: 'right', items: rightItems, raw };
+      }
+
+      // Left QR code starts with 2 uppercase letters + 8 digits (Invoice Number), length >= 37
+      const isLeftFormat = /^[A-Z]{2}\d{8}\d{7}/.test(raw) && raw.length >= 37;
+      if (!isLeftFormat) return { kind: 'other', raw };
+
+      const invNo = raw.slice(0, 10);
+      const rocY = parseInt(raw.slice(10, 13), 10);
+      const mm = raw.slice(13, 15);
+      const dd = raw.slice(15, 17);
+      const totalAmt = parseInt(raw.slice(29, 37), 16);
+      const salesAmt = parseInt(raw.slice(21, 29), 16);
+      const amount = (!isNaN(totalAmt) && totalAmt > 0) ? totalAmt : ((!isNaN(salesAmt) && salesAmt > 0) ? salesAmt : 0);
+      const sellerBan = raw.length >= 53 ? raw.slice(45, 53) : '';
+      const dateStr = (!isNaN(rocY) && rocY >= 100 && rocY <= 250 && parseInt(mm, 10) >= 1 && parseInt(mm, 10) <= 12 && parseInt(dd, 10) >= 1 && parseInt(dd, 10) <= 31)
+        ? `${rocY + 1911}-${mm}-${dd}`
+        : todayStr();
+
+      const leftItems = raw.length > 77 ? extractTaiwanInvoiceItems(raw.slice(77), false) : [];
+      return { kind: 'left', invNo, dateStr, amount, sellerBan, items: leftItems, raw };
+    }
+
+    function applyParsedTaiwanInvoice(parsed, fromCamera = false) {
+      if (!parsed || parsed.kind !== 'left') return false;
+      // Merge recently scanned right-QR items (within 30 seconds)
+      let allItems = [...(parsed.items || [])];
+      if (invCachedRightItems.length && (Date.now() - invCachedRightTs < 30000)) {
+        invCachedRightItems.forEach(it => { if (!allItems.includes(it)) allItems.push(it); });
+      }
+      invCachedRightItems = [];
+      invCachedRightTs = 0;
+
+      const isDup = transactions.some(t => (t.note || '').includes(`發票字軌：${parsed.invNo}`));
+      const itemTitle = allItems.length ? allItems.slice(0, 2).join('、').slice(0, 36) : '';
+      const noteParts = [`發票字軌：${parsed.invNo}`];
+      if (parsed.sellerBan && /^\d{8}$/.test(parsed.sellerBan) && parsed.sellerBan !== '00000000') {
+        noteParts.push(`統編 ${parsed.sellerBan}`);
+      }
+      if (allItems.length > 2) noteParts.push(`品項：${allItems.join('、').slice(0, 80)}`);
+
+      if (fromCamera) {
+        stopInvoiceScanner();
+        try { if (navigator.vibrate) navigator.vibrate(60); } catch {}
+      }
+
+      document.getElementById('invoiceQrInput').value = parsed.raw;
+      openQuickAdd('', 'expense');
+      kpExpr = parsed.amount > 0 ? String(parsed.amount) : '';
+      document.getElementById('qaTitle').value = itemTitle || `電子發票 ${parsed.invNo}`;
+      document.getElementById('qaDate').value = parsed.dateStr;
+      document.getElementById('qaNote').value = noteParts.join(' · ');
+      if (itemTitle) onQaTitleInput();
+      syncQaDateVisuals();
+      updateQaMoreBadge();
+      updateCalcDisplay();
+
+      if (isDup) {
+        showToast(`⚠️ 發票 ${parsed.invNo} 似乎已記過，請確認是否重複`);
+      } else {
+        showToast(`🧾 已掃描發票 ${parsed.invNo}（$${parsed.amount}），核對後即可儲存！`);
+      }
+      return true;
+    }
+
     function parseTaiwanInvoice() {
       const raw = document.getElementById('invoiceQrInput').value.trim();
-      if (raw.length < 37) { showToast('發票 QR 至少需 37 碼'); return; }
-      const invNo = raw.slice(0, 10), rocY = parseInt(raw.slice(10, 13), 10);
-      const mm = raw.slice(13, 15), dd = raw.slice(15, 17), amount = parseInt(raw.slice(29, 37), 16);
-      // Extract item names if the Taiwan e-invoice QR includes colon-delimited details after position 77
-      let itemTitle = '';
-      if (raw.length > 77 && raw.includes(':')) {
-        const parts = raw.slice(77).split(':').filter(Boolean);
-        // Standard format: :**********:itemCount:totalItems:encoding:itemName1:qty1:price1:...
-        const candidateNames = parts.filter(p => /[一-鿿A-Za-z]/.test(p) && !/^\*+$/.test(p) && p.length >= 2);
-        if (candidateNames.length) itemTitle = candidateNames[0].slice(0, 32);
+      if (!raw) { showToast('請先貼上或掃描電子發票 QR'); return; }
+      const parsed = parseTaiwanInvoicePayload(raw);
+      if (parsed.kind === 'right') {
+        invCachedRightItems = parsed.items || [];
+        invCachedRightTs = Date.now();
+        showToast('這是右方明細 QR，請改掃描／貼上「左方」主 QR Code！');
+        return;
       }
-      openQuickAdd('', 'expense');
-      kpExpr = (!isNaN(amount) && amount > 0) ? String(amount) : '';
-      document.getElementById('qaTitle').value = itemTitle || `電子發票 ${invNo}`;
-      document.getElementById('qaDate').value = (!isNaN(rocY) && mm && dd) ? `${rocY + 1911}-${mm}-${dd}` : todayStr();
-      document.getElementById('qaNote').value = `發票字軌：${invNo}`;
-      if (itemTitle) onQaTitleInput();
-      syncQaDateVisuals(); updateQaMoreBadge();
+      if (parsed.kind !== 'left') {
+        showToast('格式非台灣電子發票左方 QR（應為 2 碼英文 + 8 碼數字開頭）');
+        return;
+      }
+      applyParsedTaiwanInvoice(parsed, false);
+    }
+
+    function toggleInvoiceScanner() {
+      if (invScanRunning) stopInvoiceScanner();
+      else startInvoiceScanner();
+    }
+
+    async function startInvoiceScanner() {
+      if (invScanRunning) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setInvStatus('⚠️ 此瀏覽器不支援即時相機預覽，請改點右側「🖼️ 拍照 / 選圖」一樣可直接辨識發票 QR！', 'warn');
+        showToast('請改用「拍照 / 選圖」辨識發票');
+        return;
+      }
+      const btn = document.getElementById('invStartCamBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 啟動相機中...'; }
+      setInvStatus('正在啟動後鏡頭與 QR 掃描引擎...', '');
+
+      try {
+        // Prepare native BarcodeDetector (Android Chrome) OR jsQR (iOS Safari / PWA)
+        if ('BarcodeDetector' in window) {
+          try { invBarcodeDetector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { invBarcodeDetector = null; }
+        }
+        const jsQrReady = await ensureJsQrLoaded();
+        if (!invBarcodeDetector && !jsQrReady) {
+          throw new Error('離線狀態無法載入 QR 解碼模組，請連線後再試');
+        }
+
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+        invStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const video = document.getElementById('invScannerVideo');
+        video.srcObject = invStream;
+        video.setAttribute('playsinline', 'true');
+        await video.play();
+
+        invScanRunning = true;
+        invTorchOn = false;
+        invLastScanTs = 0;
+        document.getElementById('invScannerWrap').style.display = 'block';
+        if (btn) {
+          btn.disabled = false;
+          btn.className = 'btn btn-danger';
+          btn.textContent = '⏹️ 關閉相機';
+        }
+
+        // Check flashlight / torch capability on track
+        const track = invStream.getVideoTracks()[0];
+        const torchBtn = document.getElementById('invTorchBtn');
+        if (torchBtn) {
+          let hasTorch = false;
+          try { hasTorch = !!(track && track.getCapabilities && track.getCapabilities().torch); } catch {}
+          torchBtn.style.display = hasTorch ? 'inline-flex' : 'none';
+          torchBtn.classList.remove('on');
+        }
+
+        // Try enabling continuous autofocus if supported
+        try {
+          if (track && track.applyConstraints && track.getCapabilities && track.getCapabilities().focusMode?.includes('continuous')) {
+            await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+          }
+        } catch {}
+
+        const tipEl = document.getElementById('invReticleTip');
+        if (tipEl) tipEl.textContent = '請對準發票「左方」QR Code';
+        setInvStatus('🔍 相機已開啟，請保持約 10~15 公分對準紙本發票<strong>左方 QR Code</strong>（若太模糊可點「🖼️ 拍照 / 選圖」）。', '');
+        invScanRaf = requestAnimationFrame(invoiceScanTick);
+      } catch (err) {
+        stopInvoiceScanner();
+        const msg = err?.name === 'NotAllowedError'
+          ? '尚未允許相機權限，請到手機設定開啟 Safari / Chrome 相機權限，或改用「🖼️ 拍照 / 選圖」。'
+          : (err?.message || '無法開啟相機，請改用「🖼️ 拍照 / 選圖」辨識。');
+        setInvStatus('⚠️ ' + escapeHtml(msg), 'warn');
+        showToast('無法開啟相機，可改用拍照辨識');
+      } finally {
+        if (btn && !invScanRunning) {
+          btn.disabled = false;
+          btn.className = 'btn btn-primary';
+          btn.textContent = '📷 開啟相機掃描';
+        }
+      }
+    }
+
+    function stopInvoiceScanner() {
+      invScanRunning = false;
+      if (invScanRaf) { cancelAnimationFrame(invScanRaf); invScanRaf = 0; }
+      if (invStream) {
+        try { invStream.getTracks().forEach(t => t.stop()); } catch {}
+        invStream = null;
+      }
+      const video = document.getElementById('invScannerVideo');
+      if (video) {
+        try { video.pause(); } catch {}
+        video.srcObject = null;
+      }
+      const wrap = document.getElementById('invScannerWrap');
+      if (wrap) wrap.style.display = 'none';
+      const btn = document.getElementById('invStartCamBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.className = 'btn btn-primary';
+        btn.textContent = '📷 開啟相機掃描';
+      }
+      const torchBtn = document.getElementById('invTorchBtn');
+      if (torchBtn) { torchBtn.style.display = 'none'; torchBtn.classList.remove('on'); }
+      invTorchOn = false;
+    }
+
+    async function toggleInvoiceTorch() {
+      if (!invStream) return;
+      const track = invStream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return;
+      try {
+        invTorchOn = !invTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: invTorchOn }] });
+        const torchBtn = document.getElementById('invTorchBtn');
+        if (torchBtn) torchBtn.classList.toggle('on', invTorchOn);
+      } catch {
+        invTorchOn = false;
+        showToast('此鏡頭不支援手電筒補光');
+      }
+    }
+
+    function handleDecodedInvoiceStrings(rawStrings, fromCamera = true) {
+      let sawRight = null;
+      let sawOther = false;
+      for (const s of rawStrings) {
+        const parsed = parseTaiwanInvoicePayload(s);
+        if (parsed.kind === 'left') {
+          return applyParsedTaiwanInvoice(parsed, fromCamera);
+        }
+        if (parsed.kind === 'right') sawRight = parsed;
+        else if (parsed.kind === 'other') sawOther = true;
+      }
+      if (sawRight) {
+        invCachedRightItems = sawRight.items || [];
+        invCachedRightTs = Date.now();
+        const tipEl = document.getElementById('invReticleTip');
+        if (tipEl) tipEl.textContent = '✅ 已抓到右方明細！請往左移掃左方 QR';
+        setInvStatus(`✅ 已先記住右方品項（${escapeHtml((sawRight.items || []).slice(0, 2).join('、') || '明細')}），請把鏡頭<strong>稍微往左移</strong>對準左方主 QR Code！`, 'ok');
+        return false;
+      }
+      if (sawOther && !fromCamera) {
+        setInvStatus('⚠️ 照片裡掃到的 QR 不是台灣電子發票左方主碼，請拉近重拍左方 QR Code。', 'warn');
+      }
+      return false;
+    }
+
+    async function invoiceScanTick(ts) {
+      if (!invScanRunning) return;
+      // Throttle decoding to ~6 frames/sec to keep iPhone cool and battery-friendly
+      if (ts - invLastScanTs >= 165) {
+        invLastScanTs = ts;
+        const video = document.getElementById('invScannerVideo');
+        const canvas = document.getElementById('invScannerCanvas');
+        if (video && canvas && video.readyState >= 2 && video.videoWidth > 0) {
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const foundStrings = [];
+
+          // Pass 1: Fast native BarcodeDetector if available (can detect BOTH left & right QR at once!)
+          if (invBarcodeDetector) {
+            try {
+              const codes = await invBarcodeDetector.detect(video);
+              codes.forEach(c => { if (c.rawValue) foundStrings.push(c.rawValue); });
+            } catch {}
+          }
+
+          // Pass 2: jsQR on center crop (high sharpness on tiny paper invoice QR) + full frame fallback
+          if (!foundStrings.length && typeof window.jsQR === 'function') {
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const cropSize = Math.round(Math.min(vw, vh) * 0.72);
+            const sx = Math.round((vw - cropSize) / 2);
+            const sy = Math.round((vh - cropSize) / 2);
+            const targetSize = Math.min(640, cropSize);
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
+            const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
+            const res = window.jsQR(imgData.data, targetSize, targetSize, { inversionAttempts: 'dontInvert' });
+            if (res && res.data) foundStrings.push(res.data);
+          }
+
+          if (foundStrings.length) {
+            const done = handleDecodedInvoiceStrings(foundStrings, true);
+            if (done) return;
+          }
+        }
+      }
+      if (invScanRunning) invScanRaf = requestAnimationFrame(invoiceScanTick);
+    }
+
+    async function handleInvoicePhotoScan(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      stopInvoiceScanner();
+      setInvStatus('⏳ 正在分析照片中的電子發票 QR Code（支援雙 QR 自動定位）...', '');
+
+      try {
+        const jsQrReady = await ensureJsQrLoaded();
+        const imgUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('無法讀取照片'));
+          im.src = imgUrl;
+        });
+
+        const canvas = document.getElementById('invScannerCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const found = [];
+
+        // Native BarcodeDetector on full image first
+        if ('BarcodeDetector' in window) {
+          try {
+            const bd = invBarcodeDetector || new window.BarcodeDetector({ formats: ['qr_code'] });
+            const codes = await bd.detect(img);
+            codes.forEach(c => { if (c.rawValue) found.push(c.rawValue); });
+          } catch {}
+        }
+
+        // Multi-region jsQR scan (full image, left half, bottom-left, center, right half) for dual-QR Taiwan paper receipts
+        if (jsQrReady && typeof window.jsQR === 'function') {
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const regions = [
+            [0, 0, iw, ih],
+            [0, Math.round(ih * 0.2), Math.round(iw * 0.62), Math.round(ih * 0.8)],
+            [Math.round(iw * 0.38), Math.round(ih * 0.2), Math.round(iw * 0.62), Math.round(ih * 0.8)],
+            [Math.round(iw * 0.12), Math.round(ih * 0.12), Math.round(iw * 0.76), Math.round(ih * 0.76)],
+            [0, Math.round(ih * 0.45), Math.round(iw * 0.58), Math.round(ih * 0.55)]
+          ];
+          for (const [rx, ry, rw, rh] of regions) {
+            if (rw < 40 || rh < 40) continue;
+            const scale = Math.min(1, 960 / Math.max(rw, rh));
+            const dw = Math.max(1, Math.round(rw * scale));
+            const dh = Math.max(1, Math.round(rh * scale));
+            canvas.width = dw;
+            canvas.height = dh;
+            ctx.drawImage(img, rx, ry, rw, rh, 0, 0, dw, dh);
+            const data = ctx.getImageData(0, 0, dw, dh);
+            const res = window.jsQR(data.data, dw, dh, { inversionAttempts: 'attemptBoth' });
+            if (res && res.data && !found.includes(res.data)) found.push(res.data);
+            // Stop early once we have a valid Left QR!
+            if (found.some(s => parseTaiwanInvoicePayload(s).kind === 'left')) break;
+          }
+        }
+        URL.revokeObjectURL(imgUrl);
+
+        if (!found.length) {
+          setInvStatus('⚠️ 照片中未偵測到清晰的 QR Code，建議拉近只拍「左方 QR」或在光線充足處重拍。', 'warn');
+          showToast('未偵測到清晰 QR，請拉近重拍');
+          return;
+        }
+        const ok = handleDecodedInvoiceStrings(found, false);
+        if (ok) setInvStatus('', '');
+      } catch (err) {
+        setInvStatus('⚠️ 辨識失敗：' + escapeHtml(err.message || err), 'warn');
+        showToast('照片辨識失敗');
+      }
     }
 
     async function fetchExchangeRates(manual = false) {
@@ -8396,10 +8914,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v19.7', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v19.8', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v19.7_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v19.8_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -9998,6 +10516,7 @@
       strip.innerHTML = `
         <button type="button" class="quick-chip" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
         <button type="button" class="quick-chip" onclick="openCarrierModal()">📱 載具條碼</button>
+        <button type="button" class="quick-chip" onclick="openInvoiceScannerQuick()">🧾 掃發票</button>
         ${tplBtns}
         <button type="button" class="quick-chip" onclick="openPayCardModal()">💳 信用卡繳費</button>
         <button type="button" class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
@@ -10223,7 +10742,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.7';
+    const APP_VERSION = 'v19.8';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -10394,7 +10913,9 @@ ${result.info.notes || ''}
       setTimeout(snap, 260);
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'hidden') {
+        if (typeof stopInvoiceScanner === 'function') stopInvoiceScanner();
+      } else if (document.visibilityState === 'visible') {
         try { window.scrollTo(0, 0); } catch {}
         if (window.__syncAppViewportHeight) window.__syncAppViewportHeight();
         if (Date.now() - lastOtaCheckAt > 180000) checkForAppUpdate(false);
