@@ -1,5 +1,5 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v19.8';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-512.png', './favicon.png'];
+const CACHE_NAME = 'smartexpense-ios-pwa-v20.0';
+const ASSETS = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-512.png', './favicon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));

@@ -16,6 +16,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script src="./firebase-config.js"></script>
   <script>
     (function () {
       function syncAppViewportHeight() {
@@ -1373,6 +1374,66 @@
     .inv-status-bar.ok { background: var(--income-soft); color: var(--income); border-color: rgba(16, 185, 129, 0.35); }
     .inv-status-bar.warn { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
   
+  
+    /* ==================== v20.0 ACCOUNT AUTH & WHITELIST SHARED LEDGERS ==================== */
+    .auth-profile-card {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16) 0%, rgba(16, 185, 129, 0.10) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.30);
+      border-radius: 16px; padding: 13px; margin-bottom: 12px;
+    }
+    .auth-avatar {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+    .auth-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .btn-google {
+      background: #FFFFFF; color: #1F2937; border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .btn-google:active { opacity: 0.86; }
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 12px 0; font-size: 11px; color: var(--text-muted); font-weight: 700;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ""; flex: 1; height: 0.5px; background: var(--sep);
+    }
+    .auth-uid-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-sub); border: 0.5px solid var(--sep);
+      border-radius: 11px; padding: 8px 10px; margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--text-sec);
+    }
+    .auth-adv-details {
+      background: var(--bg-elev); border-radius: 16px; border: 0.5px solid var(--sep);
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .auth-adv-details summary {
+      font-size: 13px; font-weight: 800; color: var(--text-sec); cursor: pointer;
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .auth-adv-details summary::-webkit-details-marker { display: none; }
+    .member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 0.5px solid var(--sep); font-size: 12.5px;
+    }
+    .member-row:last-child { border-bottom: none; }
+    .invite-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px; font-weight: 800; letter-spacing: 2px;
+      background: var(--bg-elev); color: var(--accent);
+      padding: 5px 10px; border-radius: 9px; border: 1px dashed var(--accent);
+    }
+    .rules-code-box {
+      background: var(--bg-sub); border: 0.5px solid var(--sep); border-radius: 12px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; line-height: 1.5; color: var(--text-sec);
+      max-height: 180px; overflow: auto; white-space: pre; margin-bottom: 8px;
+    }
+  
   </style>
 </head>
 <body>
@@ -1698,7 +1759,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v19.8</span>
+            <span class="badge blue" id="moreMenuVerBadge">v20.0</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1713,11 +1774,11 @@
             </button>
             <button type="button" class="more-row" onclick="openMorePanel('cloud')">
               <span class="more-row-left">
-                <span class="more-row-icon">☁️</span>
-                <span class="more-row-title">雲端同步</span>
+                <span class="more-row-icon">👤</span>
+                <span class="more-row-title" id="moreRowAccountTitle">帳號登入與雲端同步</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val accent" id="moreRowCloudStatus">本機模式</span>
+                <span class="more-row-val accent" id="moreRowCloudStatus">未登入 · 本機</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1747,7 +1808,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v19.8 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v20.0 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1977,20 +2038,46 @@
           <span style="width:42px;"></span>
         </div>
 
-        <!-- Panel 0: Multi-Ledger Switcher & Family/Friend Sharing (NEW in v18) -->
+        <!-- Panel 0: Multi-Ledger Switcher & Whitelist Shared Ledgers (v20.0) -->
         <div class="more-panel" id="more-panel-ledgers" style="display:none;">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🤝 分享給家人朋友使用</h2>
-              <span class="badge green">零費用</span>
+              <h2 class="card-title">🤝 分享與加入共享帳本</h2>
+              <span class="badge green" id="ledgerAuthModeBadge">本機模式</span>
             </div>
             <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
-              想讓親友自己記帳請複製「<strong>純淨獨立網址</strong>」（資料完全存在對方手機，彼此獨立）；想跟伴侶或家人記同一本公費帳請複製「<strong>共享邀請連結</strong>」。
+              給親友獨立記帳請傳「<strong>純淨網址</strong>」（對方登入自己的帳號即可安全隔離）；要與伴侶／家人合記同一本帳，請先建立「<strong>白名單共享帳本</strong>」再發送邀請連結。
             </p>
-            <div class="btn-row">
+            <div class="btn-row" style="margin-bottom:10px;">
               <button type="button" class="btn btn-primary" onclick="copyCleanAppUrl()">🔗 複製純淨網址</button>
               <button type="button" class="btn btn-green" onclick="copySharedLedgerInviteLink()">🤝 共享邀請連結</button>
             </div>
+            <div id="sharedJoinByCodeBox" style="border-top:0.5px solid var(--sep);padding-top:10px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">收到別人的共享帳本代碼？</div>
+              <div class="btn-row">
+                <input type="text" id="joinSharedInput" placeholder="貼上邀請碼（格式：帳本ID#邀請碼）" style="flex:2" />
+                <button type="button" class="btn btn-soft" style="flex:0.8" onclick="joinSharedLedgerFromInput()">加入帳本</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Shared Ledger Member & Whitelist Manager (Auto-shown when viewing a Shared Ledger) -->
+          <div class="card" id="sharedLedgerMemberCard" style="display:none;">
+            <div class="card-header">
+              <h2 class="card-title">👥 共享成員與邀請碼控管</h2>
+              <span class="badge purple" id="sharedMemberCountBadge">1 位成員</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <div>
+                <div style="font-size:11px;color:var(--text-sec);margin-bottom:3px;">目前邀請碼（僅持碼登入者可加入）</div>
+                <span class="invite-code-pill" id="sharedInviteCodeText">--------</span>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;" id="sharedOwnerCodeActions">
+                <button type="button" class="mini-btn edit" onclick="rotateSharedInviteCode()">🔄 重設碼</button>
+                <button type="button" class="mini-btn amber" id="sharedToggleJoinBtn" onclick="toggleSharedJoinAllowed()">🔒 暫停加入</button>
+              </div>
+            </div>
+            <div id="sharedMembersList"></div>
           </div>
 
           <div class="card">
@@ -2002,13 +2089,20 @@
           </div>
 
           <div class="card">
-            <div class="card-header"><h2 class="card-title">＋ 新增獨立／共享帳本</h2></div>
+            <div class="card-header"><h2 class="card-title">＋ 新增個人／白名單共享帳本</h2></div>
             <div class="form-grid">
               <div class="field"><label>帳本圖示</label><input type="text" id="newLedgerEmoji" value="💑" placeholder="📒 💑 🏠 ✈️" /></div>
               <div class="field"><label>帳本名稱 *</label><input type="text" id="newLedgerName" placeholder="例：情侶公費、日本旅遊" /></div>
             </div>
-            <div class="field">
-              <label>雲端同步碼（選填；已連線 Firebase 時自動建立獨立同步帳本）</label>
+            <div class="field" id="newLedgerTypeWrap">
+              <label>帳本權限類型</label>
+              <select id="newLedgerTypeSelect">
+                <option value="private">🔒 個人私密帳本（僅本人 UID 可讀寫）</option>
+                <option value="shared">👥 白名單共享帳本（可用邀請碼核准成員）</option>
+              </select>
+            </div>
+            <div class="field" id="newLedgerLegacyKeyWrap" style="display:none;">
+              <label>舊版同步碼（僅舊版相容模式使用）</label>
               <input type="text" id="newLedgerSyncKey" placeholder="留空將自動產生安全隨機同步碼" />
             </div>
             <button type="button" class="btn btn-soft" onclick="createAndSwitchLedger()">建立並切換至新帳本</button>
@@ -2153,10 +2247,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v19.8</span>
+              <span class="badge blue" id="appVersionBadge">v20.0</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v19.8</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v20.0</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2166,38 +2260,127 @@
           </div>
         </div>
 
-        <!-- Panel 2: Firebase Cloud Sync -->
+        <!-- Panel 2: Account Login, Strict Auth Sync & Legacy Migration (v20.0) -->
         <div class="more-panel" id="more-panel-cloud" style="display:none;">
+          <!-- Auth Card -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">☁️ Firebase 雲端即時同步</h2>
-              <span class="badge blue" id="cloudStateBadge">未設定</span>
+              <h2 class="card-title">👤 個人帳號與安全雲端同步</h2>
+              <span class="badge blue" id="cloudStateBadge">未登入</span>
             </div>
-            <div class="sync-status-card" id="cloudStatusDetail">尚未綁定 Firebase 專案。</div>
-            <div class="field">
-              <label>1. Firebase Web Config</label>
-              <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
-            </div>
-            <div class="field">
-              <label>2. 帳本同步碼（多裝置／家人朋友可填不同同步碼獨立使用）</label>
-              <div class="btn-row">
-                <input type="text" id="fbSyncKeyInput" placeholder="例：my-ledger-8888" style="flex:2" />
-                <button class="btn btn-gray" style="flex:0.8" onclick="generateSyncKey()">隨機產生</button>
+            <div class="sync-status-card" id="cloudStatusDetail">登入個人帳號即可跨裝置加密同步，並將帳本權限嚴格隔離於本人 UID。</div>
+
+            <!-- Logged-in User Profile View -->
+            <div id="authSignedInBox" style="display:none;">
+              <div class="auth-profile-card">
+                <div class="auth-avatar" id="authAvatarBox">U</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="authUserName">使用者</div>
+                  <div style="font-size:11.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="authUserEmail">user@example.com</div>
+                  <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">
+                    <span class="badge green">🔒 UID 權限隔離</span>
+                    <span class="badge blue" id="authActiveLedgerBadge">📒 我的主帳本</span>
+                  </div>
+                </div>
               </div>
+              <div class="auth-uid-box">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="authUidPathText">路徑：users/.../ledgers/main</span>
+                <button type="button" class="mini-btn edit" onclick="copyCurrentAuthPath()">複製路徑</button>
+              </div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 同步推上雲端</button>
+                <button type="button" class="btn btn-soft" onclick="pullCloudNow()">⬇️ 重新拉取</button>
+              </div>
+              <button type="button" class="btn btn-danger" onclick="signOutFirebaseAccount()">🚪 登出帳號（切回本機）</button>
             </div>
-            <div class="btn-row" style="margin-bottom:8px;">
-              <button class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 儲存並同步</button>
-              <button class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.45;display:none" onclick="disconnectFirebase()">中斷</button>
-            </div>
-            <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
-              <button class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
-              <button class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製配對碼</button>
-              <button class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上配對碼</button>
+
+            <!-- Logged-out Login / Sign Up View -->
+            <div id="authSignedOutBox">
+              <div id="authNoConfigNotice" class="sync-status-card" style="display:none;border-color:rgba(245,158,11,0.4);margin-bottom:10px;line-height:1.55;">
+                尚未設定 Firebase 連線參數。請站長將 Config 填入 GitHub 上的 <strong>firebase-config.js</strong>，或展開下方「進階設定」貼上即可啟用登入。
+              </div>
+
+              <button type="button" class="btn btn-google" style="margin-bottom:4px;" onclick="signInWithGoogleAccount()">
+                <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>
+                <span>使用 Google 帳號一鍵登入</span>
+              </button>
+
+              <div class="auth-divider">或使用 Email 密碼登入 / 註冊（支援所有 PWA）</div>
+
+              <div class="field"><label>Email 信箱</label><input type="email" id="authEmailInput" autocomplete="email" placeholder="you@example.com" /></div>
+              <div class="field"><label>密碼（至少 6 碼）</label><input type="password" id="authPassInput" autocomplete="current-password" placeholder="輸入密碼" /></div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" class="btn btn-primary" onclick="signInWithEmailAccount()">登入帳號</button>
+                <button type="button" class="btn btn-soft" onclick="registerWithEmailAccount()">註冊新帳號</button>
+              </div>
+              <button type="button" class="btn btn-gray" style="min-height:36px;font-size:12px;" onclick="sendAuthPasswordReset()">🔑 忘記密碼？寄送重設信</button>
             </div>
           </div>
+
+          <!-- Painless Migration Box (Visible when Signed In) -->
+          <div class="card" id="authMigrateCard" style="display:none;">
+            <div class="card-header">
+              <h2 class="card-title">📦 舊資料無痛搬家到帳號</h2>
+              <span class="badge green">零遺失</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              如果你先前使用「本機模式」或舊版「帳本同步碼 (syncKey)」記帳，點下方即可將全部明細、帳戶、ETF、分期、貸款與商家記憶完整搬進你目前的個人帳號。
+            </p>
+            <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="importLocalSnapshotToAccount()">⬆️ 將這台手機的本機資料匯入帳號</button>
+            <div class="field" style="margin-bottom:6px;">
+              <label>從舊版同步碼（smartexpense_ledgers）搬家</label>
+              <div class="btn-row">
+                <input type="text" id="migrateLegacyKeyInput" placeholder="填入舊版 SYNC_KEY" style="flex:1.8" />
+                <button type="button" class="btn btn-primary" style="flex:1" onclick="migrateLegacySyncKeyToAccount()">🔄 一鍵搬家</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Advanced Firebase Config & Legacy SyncKey Compatibility -->
+          <details class="auth-adv-details" id="authAdvancedDetails">
+            <summary>
+              <span>⚙️ 進階設定：Firebase Config、安全規則與舊版同步碼</span>
+              <span class="more-chev">▾</span>
+            </summary>
+            <div style="margin-top:12px;">
+              <div class="field">
+                <label>1. Firebase Web Config（若已寫入 firebase-config.js 可免填）</label>
+                <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
+              </div>
+              <button type="button" class="btn btn-soft" style="margin-bottom:12px;" onclick="saveFirebaseConfigOnly()">💾 僅儲存 Firebase Config（用於 Google/Email 登入）</button>
+
+              <div style="border-top:0.5px solid var(--sep);padding-top:10px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--text-sec);">舊版相容：同步碼連線模式（未登入帳號時使用）</div>
+                <div class="field">
+                  <label>舊版帳本同步碼 (SYNC_KEY)</label>
+                  <div class="btn-row">
+                    <input type="text" id="fbSyncKeyInput" placeholder="例：moze-8888" style="flex:2" />
+                    <button type="button" class="btn btn-gray" style="flex:0.8" onclick="generateSyncKey()">隨機產生</button>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-bottom:8px;">
+                  <button type="button" class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ 舊版同步碼連線</button>
+                  <button type="button" class="btn btn-danger" id="fbDisconnectBtn" style="flex:0.45;display:none" onclick="disconnectFirebase()">中斷</button>
+                </div>
+                <div class="btn-row" id="cloudManualBtns" style="display:none;margin-bottom:8px;">
+                  <button type="button" class="btn btn-green" onclick="pushAllLocalToCloud()">⬆️ 全量推上雲端</button>
+                  <button type="button" class="btn btn-soft" onclick="pullCloudNow()">⬇️ 拉取雲端</button>
+                </div>
+                <div class="btn-row" style="margin-bottom:10px;">
+                  <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12px" onclick="copyPairingCode()">📋 複製舊配對碼</button>
+                  <button type="button" class="btn btn-gray" style="min-height:38px;font-size:12px" onclick="promptImportPairingCode()">📥 貼上舊配對碼</button>
+                </div>
+              </div>
+
+              <div style="border-top:0.5px solid var(--sep);padding-top:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:12px;font-weight:800;">🛡️ Firestore 嚴格安全規則（貼至 Firebase Console）</span>
+                  <button type="button" class="mini-btn edit" onclick="copyFirestoreRulesText()">複製規則</button>
+                </div>
+                <div class="rules-code-box" id="firestoreRulesPreview"></div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- Panel 3: Debts / Lending & Borrowing Tracker -->
@@ -3228,6 +3411,7 @@
           你隨時可以在「更多功能」管理電話費／水電帳單、綁定手機載具條碼或開啟雲端同步。
         </p>
         <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true)">✨ 完成設定，開始記第一筆</button>
+        <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, false, true)">☁️ 登入 Google / Email 開啟雲端同步</button>
         <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, true)">🚚 我有舊記帳 App，前往無痛搬家</button>
         <button type="button" class="btn btn-gray" onclick="goWizardStep(2)">‹ 返回修改</button>
       </div>
@@ -3328,6 +3512,8 @@
     const STORE_MERCHANTS = 'smartexpense_v195_merchant_rules';
     const STORE_TEMPLATES = 'smartexpense_v196_quick_templates';
     const STORE_ONBOARD   = 'smartexpense_v196_onboarded';
+    const STORE_LEGACY_KEY = 'smartexpense_v20_last_legacy_key';
+    const STORE_FB_CONFIG  = 'smartexpense_v20_fb_config';
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -3402,6 +3588,12 @@
     // Cloud Sync State
     let cloudCfg = null;
     let fbDb = null;
+    let fbAuth = null;
+    let fbAuthUser = null;
+    let fbAuthBound = false;
+    let unsubUserProfile = null;
+    let activeSharedDocData = null;
+    let pendingSharedJoin = null;
     let cloudStatus = 'local';
     let cloudLastSync = '';
     let cloudErrorMsg = '';
@@ -3679,32 +3871,203 @@
       showToast('✅ 已套用雙銀行中轉帳戶組！');
     }
 
-    // ==================== FIREBASE CLOUD SYNC ====================
+    // ==================== v20.0 FIREBASE AUTH + STRICT CLOUD SYNC ====================
+    const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. 個人私有資料與個人帳本（嚴格鎖定本人 UID）
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      match /ledgers/{ledgerId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+        match /transactions/{txId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+      }
+    }
+
+    // 2. 白名單共享帳本（僅成員可讀寫；持正確邀請碼可自我加入）
+    match /shared_ledgers/{ledgerId} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.uid in request.resource.data.members;
+
+      allow read: if request.auth != null
+        && request.auth.uid in resource.data.members;
+
+      allow update: if request.auth != null && (
+        // 既有成員正常寫入帳本資料（且不能篡改 ownerUid）
+        (request.auth.uid in resource.data.members
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && (request.auth.uid == resource.data.ownerUid
+              || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['members', 'inviteCode', 'allowJoinByCode']))))
+        ||
+        // 持有效邀請碼加入白名單（僅能新增自己 UID，不可移人或讀資料）
+        (resource.data.allowJoinByCode == true
+          && request.resource.data.lastJoinCode == resource.data.inviteCode
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberInfo', 'lastJoinCode', 'updatedAt'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() + 1
+          && request.auth.uid in request.resource.data.members)
+      );
+
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+
+      match /transactions/{txId} {
+        allow read, write: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/shared_ledgers/$(ledgerId)).data.members;
+      }
+    }
+
+    // 3. 舊版同步碼（過渡搬家期用；全員搬家完成後可直接刪除此區塊）
+    match /smartexpense_ledgers/{syncKey} {
+      allow read, write: if request.auth != null;
+      match /transactions/{txId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}`;
+
+    function getEffectiveFirebaseConfig() {
+      if (window.SMARTEXPENSE_PUBLIC_FIREBASE && window.SMARTEXPENSE_PUBLIC_FIREBASE.apiKey && window.SMARTEXPENSE_PUBLIC_FIREBASE.projectId) {
+        return window.SMARTEXPENSE_PUBLIC_FIREBASE;
+      }
+      if (cloudCfg?.config?.apiKey && cloudCfg?.config?.projectId) return cloudCfg.config;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_FB_CONFIG) || 'null');
+        if (saved?.apiKey && saved?.projectId) return saved;
+      } catch {}
+      return null;
+    }
+
+    function isAccountAuthActive() {
+      return !!(fbAuthUser && !fbAuthUser.isAnonymous);
+    }
+
+    function getLedgerDocRef() {
+      if (!fbDb || !cloudCfg) return null;
+      if (cloudCfg.mode === 'account' && isAccountAuthActive()) {
+        const lid = cloudCfg.ledgerId || 'main';
+        if (cloudCfg.isShared) return fbDb.collection('shared_ledgers').doc(lid);
+        return fbDb.collection('users').doc(fbAuthUser.uid).collection('ledgers').doc(lid);
+      }
+      if (cloudCfg.syncKey) {
+        return fbDb.collection('smartexpense_ledgers').doc(cloudCfg.syncKey);
+      }
+      return null;
+    }
+
+    function renderAuthPanelUI() {
+      const signedIn = isAccountAuthActive();
+      const inBox = document.getElementById('authSignedInBox');
+      const outBox = document.getElementById('authSignedOutBox');
+      const migCard = document.getElementById('authMigrateCard');
+      const noCfg = document.getElementById('authNoConfigNotice');
+      const rulesBox = document.getElementById('firestoreRulesPreview');
+      if (rulesBox && !rulesBox.textContent) rulesBox.textContent = RECOMMENDED_FIRESTORE_RULES;
+
+      if (inBox) inBox.style.display = signedIn ? 'block' : 'none';
+      if (outBox) outBox.style.display = signedIn ? 'none' : 'block';
+      if (migCard) migCard.style.display = signedIn ? 'block' : 'none';
+
+      const effCfg = getEffectiveFirebaseConfig();
+      if (noCfg) noCfg.style.display = (!signedIn && !effCfg) ? 'block' : 'none';
+
+      if (signedIn && fbAuthUser) {
+        const name = fbAuthUser.displayName || (fbAuthUser.email ? fbAuthUser.email.split('@')[0] : '已登入會員');
+        const email = fbAuthUser.email || 'Google 認證帳號';
+        const avEl = document.getElementById('authAvatarBox');
+        if (avEl) {
+          avEl.innerHTML = fbAuthUser.photoURL
+            ? `<img src="${escapeHtml(fbAuthUser.photoURL)}" alt="avatar" referrerpolicy="no-referrer" />`
+            : escapeHtml(name.slice(0, 1).toUpperCase());
+        }
+        const nEl = document.getElementById('authUserName'); if (nEl) nEl.textContent = name;
+        const eEl = document.getElementById('authUserEmail'); if (eEl) eEl.textContent = email;
+
+        const curL = getCurrentLedgerProfile();
+        const lb = document.getElementById('authActiveLedgerBadge');
+        if (lb) lb.textContent = curL ? `${curL.emoji || '📒'} ${curL.name}` : '📒 我的主帳本';
+
+        const pEl = document.getElementById('authUidPathText');
+        if (pEl) {
+          const pathStr = cloudCfg?.isShared
+            ? `shared_ledgers/${cloudCfg.ledgerId || 'shared'}`
+            : `users/${fbAuthUser.uid}/ledgers/${cloudCfg?.ledgerId || 'main'}`;
+          pEl.textContent = `路徑：${pathStr}`;
+        }
+
+        const legInp = document.getElementById('migrateLegacyKeyInput');
+        if (legInp && !legInp.value) {
+          const lastKey = localStorage.getItem(STORE_LEGACY_KEY) || '';
+          if (lastKey) legInp.value = lastKey;
+        }
+      }
+
+      const rowTitle = document.getElementById('moreRowAccountTitle');
+      if (rowTitle) {
+        rowTitle.textContent = signedIn
+          ? (fbAuthUser.displayName || fbAuthUser.email || '已登入帳號')
+          : '帳號登入與雲端同步';
+      }
+      const modeBdg = document.getElementById('ledgerAuthModeBadge');
+      if (modeBdg) {
+        modeBdg.textContent = signedIn ? '🔒 帳號安全模式' : (cloudCfg?.syncKey ? '舊版同步碼' : '本機模式');
+        modeBdg.className = 'badge ' + (signedIn ? 'green' : (cloudCfg?.syncKey ? 'amber' : 'blue'));
+      }
+      const typeWrap = document.getElementById('newLedgerTypeWrap');
+      const legKeyWrap = document.getElementById('newLedgerLegacyKeyWrap');
+      if (typeWrap) typeWrap.style.display = signedIn ? 'block' : 'none';
+      if (legKeyWrap) legKeyWrap.style.display = signedIn ? 'none' : 'block';
+    }
+
     function setCloudUI(state, errMsg = '') {
       cloudStatus = state; cloudErrorMsg = errMsg;
       const pill = document.getElementById('cloudPill'), txt = document.getElementById('cloudPillText');
       const badge = document.getElementById('cloudStateBadge'), detail = document.getElementById('cloudStatusDetail');
       const manualBtns = document.getElementById('cloudManualBtns'), discBtn = document.getElementById('fbDisconnectBtn');
-      pill.className = 'cloud-pill' + (state !== 'local' ? ' ' + state : '');
+      const signedIn = isAccountAuthActive();
+      if (pill) pill.className = 'cloud-pill' + (state !== 'local' ? ' ' + state : '');
+
       if (state === 'local') {
-        txt.textContent = '本機模式'; badge.className = 'badge blue'; badge.textContent = '未設定';
-        manualBtns.style.display = 'none'; discBtn.style.display = 'none';
-        detail.innerHTML = '尚未綁定 Firebase。設定後，中信／台新通知信與每小時 ETF 報價會即時雙向同步。';
+        if (txt) txt.textContent = '本機 / 登入';
+        if (badge) { badge.className = 'badge blue'; badge.textContent = '未登入'; }
+        if (manualBtns) manualBtns.style.display = 'none';
+        if (discBtn) discBtn.style.display = 'none';
+        if (detail) detail.innerHTML = '目前為本機離線模式。登入 Google 或 Email 帳號即可跨裝置同步，資料嚴格隔離於本人 UID。';
       } else if (state === 'syncing') {
-        txt.textContent = '同步中...'; badge.className = 'badge amber'; badge.textContent = '連線中';
-        manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `連線至 <strong>${escapeHtml(cloudCfg?.config?.projectId || '')}</strong>...`;
+        if (txt) txt.textContent = '同步中...';
+        if (badge) { badge.className = 'badge amber'; badge.textContent = '連線中'; }
+        if (manualBtns) manualBtns.style.display = signedIn ? 'none' : 'flex';
+        if (discBtn) discBtn.style.display = signedIn ? 'none' : 'inline-flex';
+        if (detail) detail.innerHTML = `正在安全連線至 <strong>${escapeHtml(cloudCfg?.config?.projectId || '')}</strong>...`;
       } else if (state === 'connected') {
-        txt.textContent = '雲端同步'; badge.className = 'badge green'; badge.textContent = '已連線';
-        manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `✅ 已連線 <strong>${escapeHtml(cloudCfg.config.projectId)}</strong>（同步碼：<strong>${escapeHtml(cloudCfg.syncKey)}</strong>）<br>明細 ${transactions.length} 筆 · ETF ${etfHoldings.length} 檔 · 固定帳 ${recurringRules.length} 項 · 更新：${cloudLastSync || nowTimeStr()}`;
+        if (txt) txt.textContent = signedIn ? '帳號同步' : '雲端同步';
+        if (badge) { badge.className = 'badge green'; badge.textContent = signedIn ? '已認證同步' : '舊版連線'; }
+        if (manualBtns) manualBtns.style.display = signedIn ? 'none' : 'flex';
+        if (discBtn) discBtn.style.display = signedIn ? 'none' : 'inline-flex';
+        if (detail) {
+          if (signedIn) {
+            const curL = getCurrentLedgerProfile();
+            detail.innerHTML = `✅ 已透過 <strong>${escapeHtml(fbAuthUser.email || '個人帳號')}</strong> 安全同步<br>帳本：<strong>${escapeHtml(curL?.name || '我的主帳本')}</strong> · 明細 ${transactions.length} 筆 · 更新：${cloudLastSync || nowTimeStr()}`;
+          } else {
+            detail.innerHTML = `✅ 已連線（舊版同步碼：<strong>${escapeHtml(cloudCfg?.syncKey || '')}</strong>）<br>明細 ${transactions.length} 筆 · ETF ${etfHoldings.length} 檔 · 建議登入上方個人帳號升級權限隔離。`;
+          }
+        }
       } else if (state === 'error') {
-        txt.textContent = '同步異常'; badge.className = 'badge red'; badge.textContent = '異常';
-        manualBtns.style.display = 'flex'; discBtn.style.display = 'inline-flex';
-        detail.innerHTML = `⚠️ <strong>${escapeHtml(errMsg)}</strong>（本機仍可離線記帳）`;
+        if (txt) txt.textContent = '同步異常';
+        if (badge) { badge.className = 'badge red'; badge.textContent = '異常'; }
+        if (manualBtns) manualBtns.style.display = signedIn ? 'none' : 'flex';
+        if (discBtn) discBtn.style.display = signedIn ? 'none' : 'inline-flex';
+        if (detail) detail.innerHTML = `⚠️ <strong>${escapeHtml(errMsg)}</strong>（本機仍可正常離線記帳）`;
       }
+      renderAuthPanelUI();
+      renderMoreMenuStatuses();
     }
-    function onCloudPillClick() { switchTab('tools'); switchToolSub('cloud'); }
+
+    function onCloudPillClick() { switchTab('tools'); openMorePanel('cloud'); }
+
     function parseFirebaseConfigText(raw) {
       const text = String(raw || '').trim(); if (!text) return null;
       try { const o = JSON.parse(text); if (o?.apiKey && o?.projectId) return o; } catch {}
@@ -3715,28 +4078,282 @@
       });
       return (out.apiKey && out.projectId) ? out : null;
     }
+
     function generateSyncKey() { document.getElementById('fbSyncKeyInput').value = 'moze-' + Math.random().toString(36).slice(2, 8); }
-    function getLedgerDocRef() { return (fbDb && cloudCfg?.syncKey) ? fbDb.collection('smartexpense_ledgers').doc(cloudCfg.syncKey) : null; }
+
+    function formatFirebaseAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/email-already-in-use') return '此 Email 已註冊過，請直接點「登入帳號」';
+      if (code === 'auth/invalid-email') return 'Email 格式不正確';
+      if (code === 'auth/weak-password') return '密碼強度不足，請設定至少 6 碼';
+      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Email 或密碼不正確';
+      if (code === 'auth/unauthorized-domain') return `請先至 Firebase Console → Authentication → Settings → Authorized domains 加入「${location.hostname}」`;
+      if (code === 'auth/operation-not-allowed') return '請先在 Firebase Console → Authentication 開啟 Google / Email 登入方式';
+      if (code === 'auth/popup-closed-by-user') return '已取消 Google 登入視窗';
+      return err?.message || '登入失敗，請稍後再試';
+    }
+
+    function ensureFirebaseApp(cfgOverride = null) {
+      const cfg = cfgOverride || getEffectiveFirebaseConfig();
+      if (!cfg?.apiKey || !cfg?.projectId) return null;
+      if (typeof firebase === 'undefined') return null;
+      const appName = 'smartexpense_' + cfg.projectId;
+      const app = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(cfg, appName);
+      fbDb = app.firestore();
+      fbAuth = app.auth();
+      if (!fbAuthBound) {
+        fbAuthBound = true;
+        fbAuth.getRedirectResult().catch(err => {
+          if (err && err.code) showToast('登入提示：' + formatFirebaseAuthError(err));
+        });
+        fbAuth.onAuthStateChanged(async user => {
+          if (user && !user.isAnonymous) {
+            fbAuthUser = user;
+            // Remember old legacy syncKey for 1-click migration if user was previously on legacy mode
+            if (cloudCfg && cloudCfg.mode !== 'account' && cloudCfg.syncKey) {
+              localStorage.setItem(STORE_LEGACY_KEY, cloudCfg.syncKey);
+            }
+            const activeLid = (cloudCfg?.mode === 'account' && cloudCfg?.ledgerId) ? cloudCfg.ledgerId : 'main';
+            const activeShared = (cloudCfg?.mode === 'account') ? !!cloudCfg.isShared : false;
+            cloudCfg = { config: cfg, mode: 'account', uid: user.uid, ledgerId: activeLid, isShared: activeShared, syncKey: activeLid };
+            localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+            localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(cfg));
+            await bindUserProfileAndLedger(false);
+            if (pendingSharedJoin) {
+              const p = pendingSharedJoin;
+              pendingSharedJoin = null;
+              await executeJoinSharedLedger(p.ledgerId, p.inviteCode);
+            }
+          } else {
+            fbAuthUser = user || null;
+            if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+            if (cloudCfg?.mode === 'account') {
+              if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+              if (unsubTx) { unsubTx(); unsubTx = null; }
+              cloudCfg = null;
+              localStorage.removeItem(STORE_CLOUD);
+              setCloudUI('local');
+            } else {
+              renderAuthPanelUI();
+            }
+          }
+        });
+      }
+      return { app, db: fbDb, auth: fbAuth, config: cfg };
+    }
+
+    async function saveFirebaseConfigOnly() {
+      const parsed = parseFirebaseConfigText(document.getElementById('fbConfigInput').value);
+      if (!parsed) { showToast('Config 需包含 apiKey 與 projectId'); return; }
+      localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(parsed));
+      ensureFirebaseApp(parsed);
+      renderAuthPanelUI();
+      showToast('✅ 已儲存 Firebase Config，現在可直接點上方 Google 或 Email 登入！');
+    }
+
+    async function signInWithGoogleAccount() {
+      const ctx = ensureFirebaseApp();
+      if (!ctx) {
+        showToast('尚未設定 Firebase Config，請展開下方「進階設定」貼上 Config');
+        const det = document.getElementById('authAdvancedDetails'); if (det) det.open = true;
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await ctx.auth.signInWithPopup(provider);
+        showToast('🎉 Google 帳號登入成功！');
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await ctx.auth.signInWithRedirect(provider);
+            return;
+          } catch (e2) {
+            showToast(formatFirebaseAuthError(e2));
+            return;
+          }
+        }
+        showToast(formatFirebaseAuthError(err));
+      }
+    }
+
+    async function signInWithEmailAccount() {
+      const ctx = ensureFirebaseApp();
+      if (!ctx) {
+        showToast('尚未設定 Firebase Config，請先於下方「進階設定」貼上 Config');
+        const det = document.getElementById('authAdvancedDetails'); if (det) det.open = true;
+        return;
+      }
+      const email = (document.getElementById('authEmailInput').value || '').trim();
+      const pass = document.getElementById('authPassInput').value || '';
+      if (!email || !pass) { showToast('請輸入 Email 與密碼'); return; }
+      try {
+        await ctx.auth.signInWithEmailAndPassword(email, pass);
+        document.getElementById('authPassInput').value = '';
+        showToast('🎉 帳號登入成功！');
+      } catch (err) {
+        showToast(formatFirebaseAuthError(err));
+      }
+    }
+
+    async function registerWithEmailAccount() {
+      const ctx = ensureFirebaseApp();
+      if (!ctx) {
+        showToast('尚未設定 Firebase Config，請先於下方「進階設定」貼上 Config');
+        const det = document.getElementById('authAdvancedDetails'); if (det) det.open = true;
+        return;
+      }
+      const email = (document.getElementById('authEmailInput').value || '').trim();
+      const pass = document.getElementById('authPassInput').value || '';
+      if (!email || pass.length < 6) { showToast('請輸入有效 Email 與至少 6 碼密碼'); return; }
+      try {
+        const cred = await ctx.auth.createUserWithEmailAndPassword(email, pass);
+        if (cred.user && !cred.user.displayName) {
+          try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch {}
+        }
+        document.getElementById('authPassInput').value = '';
+        showToast('🎉 帳號註冊成功並已自動登入！');
+      } catch (err) {
+        showToast(formatFirebaseAuthError(err));
+      }
+    }
+
+    async function sendAuthPasswordReset() {
+      const ctx = ensureFirebaseApp();
+      if (!ctx) { showToast('請先設定 Firebase Config'); return; }
+      const email = (document.getElementById('authEmailInput').value || '').trim();
+      if (!email) { showToast('請先在上方輸入你的註冊 Email'); return; }
+      try {
+        await ctx.auth.sendPasswordResetEmail(email);
+        showToast(`📧 已寄出密碼重設信至 ${email}`);
+      } catch (err) {
+        showToast(formatFirebaseAuthError(err));
+      }
+    }
+
+    async function signOutFirebaseAccount() {
+      if (!confirm('確定登出個人帳號？（本機資料仍會保留，隨時可重新登入同步）')) return;
+      if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+      if (unsubTx) { unsubTx(); unsubTx = null; }
+      if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+      activeSharedDocData = null;
+      cloudCfg = null;
+      localStorage.removeItem(STORE_CLOUD);
+      if (fbAuth) { try { await fbAuth.signOut(); } catch {} }
+      fbAuthUser = null;
+      setCloudUI('local');
+      renderAll();
+      showToast('已登出帳號並切回本機模式');
+    }
+
+    async function copyCurrentAuthPath() {
+      if (!isAccountAuthActive()) return;
+      const pathStr = cloudCfg?.isShared
+        ? `shared_ledgers/${cloudCfg.ledgerId || 'shared'}`
+        : `users/${fbAuthUser.uid}/ledgers/${cloudCfg?.ledgerId || 'main'}`;
+      try { await navigator.clipboard.writeText(pathStr); showToast('✅ 已複製 Firestore 路徑（供 GAS 串接使用）'); }
+      catch { prompt('Firestore 路徑：', pathStr); }
+    }
+
+    async function copyFirestoreRulesText() {
+      try { await navigator.clipboard.writeText(RECOMMENDED_FIRESTORE_RULES); showToast('✅ 已複製 Firestore 安全規則！請貼至 Firebase Console → Firestore → Rules'); }
+      catch { prompt('Firestore 安全規則：', RECOMMENDED_FIRESTORE_RULES); }
+    }
+
+    async function syncUserLedgersIndexToCloud() {
+      if (!fbDb || !isAccountAuthActive()) return;
+      try {
+        const cleanList = (ledgerProfiles || [])
+          .filter(p => p.mode === 'account')
+          .map(p => ({ id: p.id, ledgerId: p.ledgerId, name: p.name, emoji: p.emoji || '📒', isShared: !!p.isShared }));
+        await fbDb.collection('users').doc(fbAuthUser.uid).set({
+          email: fbAuthUser.email || '',
+          displayName: fbAuthUser.displayName || '',
+          ledgers: cleanList,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch {}
+    }
+
+    async function bindUserProfileAndLedger(isNewSetup = false) {
+      if (!fbDb || !isAccountAuthActive()) return;
+      try {
+        const userRef = fbDb.collection('users').doc(fbAuthUser.uid);
+        const uSnap = await userRef.get();
+        if (uSnap.exists && Array.isArray(uSnap.data().ledgers) && uSnap.data().ledgers.length) {
+          ledgerProfiles = uSnap.data().ledgers.map(l => ({ ...l, mode: 'account' }));
+          localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+        } else {
+          ledgerProfiles = [{ id: 'led_main', ledgerId: 'main', name: '我的雲端主帳本', emoji: '📒', isShared: false, mode: 'account' }];
+          localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+          await syncUserLedgersIndexToCloud();
+        }
+
+        if (unsubUserProfile) unsubUserProfile();
+        unsubUserProfile = userRef.onSnapshot(doc => {
+          if (!doc.exists) return;
+          const d = doc.data();
+          if (Array.isArray(d.ledgers) && d.ledgers.length) {
+            ledgerProfiles = d.ledgers.map(l => ({ ...l, mode: 'account' }));
+            localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+            renderLedgerProfiles();
+            renderMoreMenuStatuses();
+          }
+        }, () => {});
+
+        await initCloudConnection(isNewSetup);
+      } catch (err) {
+        setCloudUI('error', err?.message || '讀取帳號資料失敗');
+      }
+    }
 
     async function initCloudConnection(isNewSetup = false) {
-      if (!cloudCfg?.config || !cloudCfg?.syncKey) { setCloudUI('local'); return; }
+      const cfg = getEffectiveFirebaseConfig();
+      if (!cloudCfg || !cfg) { setCloudUI('local'); return; }
+      if (cloudCfg.mode !== 'account' && !cloudCfg.syncKey) { setCloudUI('local'); return; }
       if (typeof firebase === 'undefined') { setCloudUI('error', '離線無法載入 Firebase SDK'); return; }
+
       try {
         setCloudUI('syncing');
         if (unsubMeta) { unsubMeta(); unsubMeta = null; }
         if (unsubTx) { unsubTx(); unsubTx = null; }
-        const appName = 'smartexpense_' + cloudCfg.config.projectId;
-        let app = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(cloudCfg.config, appName);
-        const auth = app.auth();
-        if (!auth.currentUser) await auth.signInAnonymously();
-        fbDb = app.firestore();
+        activeSharedDocData = null;
+
+        ensureFirebaseApp(cfg);
+        if (cloudCfg.mode !== 'account') {
+          if (!fbAuth.currentUser) await fbAuth.signInAnonymously();
+        } else if (!isAccountAuthActive()) {
+          setCloudUI('local');
+          return;
+        }
+
         const ledgerRef = getLedgerDocRef();
+        if (!ledgerRef) { setCloudUI('local'); return; }
+
         const metaSnap = await ledgerRef.get();
-        if (!metaSnap.exists) await pushAllLocalToCloud(true);
+        if (!metaSnap.exists) {
+          if (cloudCfg.mode === 'account' && !cloudCfg.isShared && transactions.length > 0 && !isNewSetup) {
+            const doImport = confirm(`🎉 歡迎登入個人帳號！\n\n偵測到這台手機目前有 ${transactions.length} 筆本機記帳明細，要直接一鍵匯入到你的雲端主帳本嗎？\n（按取消則建立空白雲端帳本）`);
+            if (doImport) {
+              await pushAllLocalToCloud(true);
+            } else {
+              transactions = [];
+              accounts = buildUniversalDefaultAccounts();
+              etfHoldings = []; debts = []; savingGoals = []; loans = []; recurringRules = []; categoryBudgets = {};
+              saveLocalOnly();
+              await pushAllLocalToCloud(true);
+            }
+          } else {
+            await pushAllLocalToCloud(true);
+          }
+        }
 
         unsubMeta = ledgerRef.onSnapshot(doc => {
           if (!doc.exists) return;
           const d = doc.data();
+          if (cloudCfg?.isShared) activeSharedDocData = d;
           suppressRemoteWrite = true;
           if (Array.isArray(d.accounts) && d.accounts.length) accounts = d.accounts;
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
@@ -3776,60 +4393,128 @@
           renderAll();
         }, err => setCloudUI('error', err.message));
 
-        if (isNewSetup) showToast('☁️ Firebase 雲端同步已啟動！');
+        if (isNewSetup) showToast('☁️ 雲端安全同步已啟動！');
       } catch (err) {
         let msg = err.message || '連線失敗';
-        if (msg.includes('operation-not-allowed')) msg = '請先在 Firebase Authentication 開啟匿名登入';
-        else if (msg.includes('permission')) msg = 'Firestore 權限被拒，請檢查安全規則';
+        if (msg.includes('operation-not-allowed')) msg = '請先在 Firebase Authentication 開啟對應登入方式';
+        else if (msg.includes('permission')) msg = 'Firestore 權限被拒，請確認已套用 v20 安全規則並登入帳號';
         setCloudUI('error', msg);
       }
     }
 
+    async function importLocalSnapshotToAccount() {
+      if (!isAccountAuthActive() || !fbDb) { showToast('請先登入個人帳號'); return; }
+      if (!confirm(`確定將目前手機上的 ${transactions.length} 筆明細、帳戶、ETF、分期與設定推入你目前的雲端帳本嗎？`)) return;
+      await pushAllLocalToCloud(false);
+    }
+
+    async function migrateLegacySyncKeyToAccount() {
+      if (!isAccountAuthActive() || !fbDb) { showToast('請先登入 Google 或 Email 帳號'); return; }
+      const oldKey = (document.getElementById('migrateLegacyKeyInput').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!oldKey || oldKey.length < 4) { showToast('請輸入舊版帳本同步碼 (SYNC_KEY)'); return; }
+      if (!confirm(`確定從舊版同步碼「${oldKey}」完整搬家到你目前登入的雲端帳本嗎？（舊資料不會被刪除，搬完可隨時核對）`)) return;
+
+      try {
+        setCloudUI('syncing');
+        const oldRef = fbDb.collection('smartexpense_ledgers').doc(oldKey);
+        const oldMetaSnap = await oldRef.get();
+        const oldTxSnap = await oldRef.collection('transactions').get();
+        if (!oldMetaSnap.exists && oldTxSnap.empty) {
+          setCloudUI('connected');
+          showToast(`找不到舊版同步碼「${oldKey}」的資料，請確認拼字是否正確`);
+          return;
+        }
+        const d = oldMetaSnap.exists ? oldMetaSnap.data() : {};
+        if (Array.isArray(d.accounts) && d.accounts.length) accounts = d.accounts;
+        if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
+        if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
+        if (d.etfPrices && typeof d.etfPrices === 'object') etfPrices = { ...etfPrices, ...d.etfPrices };
+        if (d.bankReportedBal && typeof d.bankReportedBal === 'object') bankReportedBal = { ...bankReportedBal, ...d.bankReportedBal };
+        if (Array.isArray(d.recurringRules)) recurringRules = d.recurringRules;
+        if (d.categoryBudgets && typeof d.categoryBudgets === 'object') categoryBudgets = d.categoryBudgets;
+        if (d.customCats && typeof d.customCats === 'object') customCats = { expense: d.customCats.expense || [], income: d.customCats.income || [] };
+        if (Array.isArray(d.debts)) debts = d.debts;
+        if (Array.isArray(d.savingGoals)) savingGoals = d.savingGoals;
+        if (Array.isArray(d.loans)) loans = d.loans;
+        if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
+        if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
+
+        const existingMap = new Map(transactions.map(t => [t.id, t]));
+        let copiedTx = 0;
+        oldTxSnap.forEach(doc => {
+          existingMap.set(doc.id, { id: doc.id, ...doc.data() });
+          copiedTx++;
+        });
+        transactions = Array.from(existingMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (Number(b.updatedAt || 0) - Number(a.updatedAt || 0)));
+        saveLocalOnly();
+        await pushAllLocalToCloud(true);
+        localStorage.setItem(STORE_LEGACY_KEY, oldKey);
+        renderAll();
+        showToast(`🎉 無痛搬家成功！已搬移 ${copiedTx} 筆明細與全部帳戶／ETF／設定至你的帳號`);
+      } catch (err) {
+        setCloudUI('error', err?.message || '搬家讀取失敗');
+        showToast('搬家失敗：' + (err?.message || err));
+      }
+    }
+
     async function saveAndConnectFirebase() {
-      const parsed = parseFirebaseConfigText(document.getElementById('fbConfigInput').value);
+      const parsed = parseFirebaseConfigText(document.getElementById('fbConfigInput').value) || getEffectiveFirebaseConfig();
       const syncKey = document.getElementById('fbSyncKeyInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!parsed) { showToast('Config 需包含 apiKey 與 projectId'); return; }
       if (!syncKey || syncKey.length < 4) { showToast('同步碼請填至少 4 碼英數'); return; }
-      cloudCfg = { config: parsed, syncKey };
+      localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(parsed));
+      localStorage.setItem(STORE_LEGACY_KEY, syncKey);
+      cloudCfg = { config: parsed, mode: 'legacy', syncKey };
       localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
       await initCloudConnection(true);
     }
+
     function disconnectFirebase() {
       if (!confirm('確定中斷雲端連線？')) return;
       if (unsubMeta) { unsubMeta(); unsubMeta = null; }
       if (unsubTx) { unsubTx(); unsubTx = null; }
-      fbDb = null; cloudCfg = null; localStorage.removeItem(STORE_CLOUD);
+      cloudCfg = null; localStorage.removeItem(STORE_CLOUD);
       setCloudUI('local'); showToast('已切回本機模式');
     }
+
     async function syncMetaToCloud() {
       if (suppressRemoteWrite || !fbDb || !cloudCfg) return;
+      const ref = getLedgerDocRef();
+      if (!ref) return;
       try {
-        await getLedgerDocRef().set({
+        await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
           recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
         }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
+
     async function syncTxUpsertToCloud(tx) {
       if (suppressRemoteWrite || !fbDb || !cloudCfg || !tx?.id) return;
+      const ref = getLedgerDocRef();
+      if (!ref) return;
       try {
-        await getLedgerDocRef().collection('transactions').doc(tx.id).set({ ...tx, updatedAt: Date.now() }, { merge: true });
+        await ref.collection('transactions').doc(tx.id).set({ ...tx, updatedAt: Date.now() }, { merge: true });
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
+
     async function syncTxDeleteFromCloud(txId) {
       if (suppressRemoteWrite || !fbDb || !cloudCfg || !txId) return;
+      const ref = getLedgerDocRef();
+      if (!ref) return;
       try {
-        await getLedgerDocRef().collection('transactions').doc(txId).delete();
+        await ref.collection('transactions').doc(txId).delete();
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
       } catch (e) { setCloudUI('error', e.message); }
     }
+
     async function pushAllLocalToCloud(silent = false) {
-      if (!fbDb || !cloudCfg) { showToast('請先連線 Firebase'); return; }
+      const ref = getLedgerDocRef();
+      if (!fbDb || !cloudCfg || !ref) { if (!silent) showToast('請先登入帳號或連線 Firebase'); return; }
       try {
         setCloudUI('syncing');
-        const ref = getLedgerDocRef();
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
           recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
@@ -3842,34 +4527,44 @@
           await batch.commit();
         }
         cloudLastSync = nowTimeStr(); setCloudUI('connected');
-        if (!silent) showToast(`已同步 ${transactions.length} 筆明細上雲端！`);
+        if (!silent) showToast(`已安全同步 ${transactions.length} 筆明細上雲端！`);
       } catch (e) { setCloudUI('error', e.message); if (!silent) showToast('上傳失敗：' + e.message); }
     }
+
     async function pullCloudNow() {
-      if (!cloudCfg) { showToast('尚未設定雲端'); return; }
+      if (!cloudCfg) { showToast('尚未登入或設定雲端'); return; }
       await initCloudConnection(false); showToast('已拉取雲端最新資料');
     }
+
     async function copyPairingCode() {
-      if (!cloudCfg) { showToast('請先儲存 Firebase 設定'); return; }
+      if (!cloudCfg || cloudCfg.mode === 'account') {
+        showToast('已使用個人帳號登入：在新裝置直接登入同一個 Google／Email 即可自動同步！');
+        return;
+      }
       const code = 'SE3:' + btoa(unescape(encodeURIComponent(JSON.stringify(cloudCfg))));
-      try { await navigator.clipboard.writeText(code); showToast('已複製跨裝置配對碼！'); }
+      try { await navigator.clipboard.writeText(code); showToast('已複製舊版配對碼！'); }
       catch { prompt('請手動複製配對碼：', code); }
     }
+
     async function promptImportPairingCode() {
-      const code = prompt('請貼上配對碼（SE3:...）：');
+      const code = prompt('請貼上舊版配對碼（SE3:...）：');
       if (!code?.trim()) return;
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^SE3:/, '')))));
         if (!parsed.config?.apiKey || !parsed.syncKey) throw new Error();
-        cloudCfg = parsed; localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        cloudCfg = { ...parsed, mode: 'legacy' };
+        localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(parsed.config));
         populateCloudInputs(); await initCloudConnection(true);
       } catch { showToast('配對碼格式錯誤'); }
     }
+
     function populateCloudInputs() {
-      if (cloudCfg) {
-        document.getElementById('fbConfigInput').value = JSON.stringify(cloudCfg.config, null, 2);
-        document.getElementById('fbSyncKeyInput').value = cloudCfg.syncKey || '';
-      }
+      const cfg = getEffectiveFirebaseConfig();
+      const cfgEl = document.getElementById('fbConfigInput');
+      const keyEl = document.getElementById('fbSyncKeyInput');
+      if (cfgEl && cfg) cfgEl.value = JSON.stringify(cfg, null, 2);
+      if (keyEl && cloudCfg?.mode !== 'account' && cloudCfg?.syncKey) keyEl.value = cloudCfg.syncKey;
     }
 
     // ==================== LOAD / SAVE / THEME / PRIVACY ====================
@@ -3977,7 +4672,7 @@
       ledgers:    '📚 多帳本切換與共享',
       goals:      '🐷 存錢罐目標追蹤',
       loans:      '🏦 貸款分期本息追蹤',
-      cloud:      '☁️ 雲端即時同步',
+      cloud:      '👤 帳號登入與雲端同步',
       ota:        '📲 App 版本與一鍵更新',
       debts:      '🤝 借還款 / 代墊追蹤',
       recurring:  '🔁 固定收支與訂閱',
@@ -4032,10 +4727,11 @@
 
       const cloudEl = document.getElementById('moreRowCloudStatus');
       if (cloudEl) {
-        if (cloudStatus === 'connected') { cloudEl.textContent = '☁️ 已開啟'; cloudEl.className = 'more-row-val accent'; }
+        const signedIn = isAccountAuthActive();
+        if (cloudStatus === 'connected') { cloudEl.textContent = signedIn ? '🔒 已登入同步' : '☁️ 舊版同步'; cloudEl.className = 'more-row-val green'; }
         else if (cloudStatus === 'syncing') { cloudEl.textContent = '同步中...'; cloudEl.className = 'more-row-val amber'; }
         else if (cloudStatus === 'error') { cloudEl.textContent = '連線異常'; cloudEl.className = 'more-row-val red'; }
-        else { cloudEl.textContent = '本機模式'; cloudEl.className = 'more-row-val'; }
+        else { cloudEl.textContent = '未登入 · 本機'; cloudEl.className = 'more-row-val accent'; }
       }
 
       const otaEl = document.getElementById('moreRowOtaStatus');
@@ -8914,10 +9610,10 @@
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v19.8', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v20.0', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v19.8_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v20.0_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -9049,14 +9745,28 @@
       showToast(`✅ 已標記本期 ${items.length} 筆帳單全數核對完成！`);
     }
 
-    // ==================== v18 MULTI-LEDGER SWITCHER & SHARING ====================
+    // ==================== v20.0 MULTI-LEDGER & WHITELIST SHARED LEDGERS ====================
+    function makeRandomInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
     function ensureLedgerProfilesInitialized() {
       if (!Array.isArray(ledgerProfiles)) ledgerProfiles = [];
+      if (isAccountAuthActive()) {
+        if (!ledgerProfiles.some(p => p.mode === 'account')) {
+          ledgerProfiles = [{ id: 'led_main', ledgerId: 'main', name: '我的雲端主帳本', emoji: '📒', isShared: false, mode: 'account' }];
+          localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+        }
+        return;
+      }
       const curKey = cloudCfg?.syncKey || 'local_default';
       if (!ledgerProfiles.some(p => p.syncKey === curKey)) {
         ledgerProfiles.unshift({
           id: 'led_' + Date.now(),
-          name: cloudCfg ? '我的雲端主帳本' : '我的個人帳本',
+          name: cloudCfg ? '我的舊版雲端帳本' : '我的個人帳本',
           emoji: '📒',
           syncKey: curKey,
           config: cloudCfg?.config || null
@@ -9067,32 +9777,90 @@
 
     function getCurrentLedgerProfile() {
       ensureLedgerProfilesInitialized();
+      if (isAccountAuthActive()) {
+        const lid = cloudCfg?.ledgerId || 'main';
+        const isSh = !!cloudCfg?.isShared;
+        return ledgerProfiles.find(p => p.mode === 'account' && p.ledgerId === lid && !!p.isShared === isSh) || ledgerProfiles[0];
+      }
       const curKey = cloudCfg?.syncKey || 'local_default';
       return ledgerProfiles.find(p => p.syncKey === curKey) || ledgerProfiles[0];
     }
 
+    function renderSharedMemberManager() {
+      const card = document.getElementById('sharedLedgerMemberCard');
+      if (!card) return;
+      if (!isAccountAuthActive() || !cloudCfg?.isShared || !activeSharedDocData) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      const d = activeSharedDocData;
+      const isOwner = d.ownerUid === fbAuthUser.uid;
+      const members = Array.isArray(d.members) ? d.members : [];
+      const infoMap = d.memberInfo || {};
+
+      const cntBdg = document.getElementById('sharedMemberCountBadge');
+      if (cntBdg) cntBdg.textContent = `${members.length} 位成員`;
+      const codeEl = document.getElementById('sharedInviteCodeText');
+      if (codeEl) codeEl.textContent = d.allowJoinByCode === false ? '已暫停加入' : (d.inviteCode || '--------');
+      const ownerBtns = document.getElementById('sharedOwnerCodeActions');
+      if (ownerBtns) ownerBtns.style.display = isOwner ? 'flex' : 'none';
+      const togBtn = document.getElementById('sharedToggleJoinBtn');
+      if (togBtn) togBtn.textContent = d.allowJoinByCode === false ? '🔓 開放加入' : '🔒 暫停加入';
+
+      const listEl = document.getElementById('sharedMembersList');
+      if (listEl) {
+        listEl.innerHTML = members.map(uid => {
+          const info = infoMap[uid] || {};
+          const display = info.name || info.email || ('成員 ' + uid.slice(0, 6));
+          const sub = info.email || uid.slice(0, 10);
+          const isOwnRow = uid === d.ownerUid;
+          const isMe = uid === fbAuthUser.uid;
+          return `
+            <div class="member-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${escapeHtml(display)} ${isOwnRow ? '<span class="badge blue" style="margin-left:4px;">管理員</span>' : ''} ${isMe ? '<span class="badge green" style="margin-left:4px;">本人</span>' : ''}
+                </div>
+                <div style="font-size:11px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sub)}</div>
+              </div>
+              ${isOwner && !isOwnRow ? `<button type="button" class="mini-btn del" onclick="removeSharedMember('${escapeHtml(uid)}')">移除</button>` : ''}
+            </div>`;
+        }).join('');
+      }
+    }
+
     function renderLedgerProfiles() {
       ensureLedgerProfilesInitialized();
+      renderAuthPanelUI();
+      renderSharedMemberManager();
+
       const listEl = document.getElementById('ledgerProfilesList');
       const bdg = document.getElementById('ledgerCountBadge');
-      if (bdg) bdg.textContent = `${ledgerProfiles.length} 本`;
+      const signedIn = isAccountAuthActive();
+      const visibleList = signedIn ? ledgerProfiles.filter(p => p.mode === 'account') : ledgerProfiles;
+      if (bdg) bdg.textContent = `${visibleList.length} 本`;
       if (!listEl) return;
-      const curKey = cloudCfg?.syncKey || 'local_default';
-      listEl.innerHTML = ledgerProfiles.map(p => {
-        const isAct = p.syncKey === curKey;
-        const isCloud = !!(p.config && p.syncKey && p.syncKey !== 'local_default');
+
+      listEl.innerHTML = visibleList.map(p => {
+        const isAct = signedIn
+          ? (p.ledgerId === (cloudCfg?.ledgerId || 'main') && !!p.isShared === !!cloudCfg?.isShared)
+          : (p.syncKey === (cloudCfg?.syncKey || 'local_default'));
+        const subDesc = signedIn
+          ? (p.isShared ? `👥 白名單共享帳本 · ID: ${escapeHtml(p.ledgerId)}` : `🔒 個人私密帳本（本人 UID 專屬）`)
+          : ((p.config && p.syncKey && p.syncKey !== 'local_default') ? `☁️ 舊版同步碼：${escapeHtml(p.syncKey)}` : '📱 純本機帳本（未登入）');
         return `
           <div class="ledger-card ${isAct ? 'active' : ''}">
             <div class="ledger-head">
               <div style="min-width:0;flex:1;">
                 <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.emoji || '📒')} ${escapeHtml(p.name)}</div>
-                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">${isCloud ? `☁️ 雲端同步碼：${escapeHtml(p.syncKey)}` : '📱 純本機帳本（未連線雲端）'}</div>
+                <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">${subDesc}</div>
               </div>
               ${isAct ? '<span class="badge green">使用中</span>' : `<button type="button" class="mini-btn edit" onclick="switchToLedgerProfile('${p.id}')">切換</button>`}
             </div>
             <div style="display:flex;gap:6px;justify-content:flex-end;">
               <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text);" onclick="renameLedgerProfile('${p.id}')">改名</button>
-              ${ledgerProfiles.length > 1 && !isAct ? `<button type="button" class="mini-btn del" onclick="deleteLedgerProfile('${p.id}')">移除</button>` : ''}
+              ${visibleList.length > 1 && !isAct ? `<button type="button" class="mini-btn del" onclick="deleteLedgerProfile('${p.id}')">移除</button>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -9102,45 +9870,89 @@
       ensureLedgerProfilesInitialized();
       const emoji = (document.getElementById('newLedgerEmoji').value || '').trim() || '📒';
       const name = (document.getElementById('newLedgerName').value || '').trim();
-      let syncKey = (document.getElementById('newLedgerSyncKey').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!name) { showToast('請輸入帳本名稱'); return; }
+
+      if (isAccountAuthActive() && fbDb) {
+        const lType = document.getElementById('newLedgerTypeSelect')?.value || 'private';
+        const isShared = lType === 'shared';
+        const ledgerId = (isShared ? 'sh_' : 'pb_') + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+        const prof = { id: 'led_' + Date.now(), ledgerId, name, emoji, isShared, mode: 'account' };
+
+        if (isShared) {
+          const inviteCode = makeRandomInviteCode();
+          const meInfo = { name: fbAuthUser.displayName || (fbAuthUser.email || '').split('@')[0] || '管理員', email: fbAuthUser.email || '' };
+          await fbDb.collection('shared_ledgers').doc(ledgerId).set({
+            ownerUid: fbAuthUser.uid,
+            members: [fbAuthUser.uid],
+            memberInfo: { [fbAuthUser.uid]: meInfo },
+            inviteCode,
+            allowJoinByCode: true,
+            name,
+            emoji,
+            accounts: buildUniversalDefaultAccounts(),
+            settings,
+            etfHoldings: [], etfPrices: {}, bankReportedBal: {},
+            recurringRules: [], categoryBudgets: {}, customCats: { expense: [], income: [] },
+            debts: [], savingGoals: [], loans: [], merchantRules: {}, quickTemplates: buildDefaultQuickTemplates(),
+            updatedAt: Date.now()
+          });
+        }
+
+        ledgerProfiles.push(prof);
+        localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+        await syncUserLedgersIndexToCloud();
+        document.getElementById('newLedgerName').value = '';
+        await switchToLedgerProfile(prof.id, !isShared);
+        return;
+      }
+
+      // Legacy fallback when not logged in
+      let syncKey = (document.getElementById('newLedgerSyncKey')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!cloudCfg?.config) {
-        showToast('請先至「☁️ 雲端同步」綁定 Firebase，即可無限建立並切換雲端獨立／共享帳本！');
+        showToast('請先至「👤 帳號登入與雲端同步」登入 Google 或 Email 帳號即可無限建立帳本！');
+        openMorePanel('cloud');
         return;
       }
       if (!syncKey) syncKey = 'se_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-      if (ledgerProfiles.some(p => p.syncKey === syncKey)) {
-        showToast('此同步碼已在帳本清單中，直接點「切換」即可');
-        return;
-      }
+      if (ledgerProfiles.some(p => p.syncKey === syncKey)) { showToast('此同步碼已在清單中'); return; }
       const prof = { id: 'led_' + Date.now(), name, emoji, syncKey, config: cloudCfg.config };
       ledgerProfiles.push(prof);
       localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
-      document.getElementById('newLedgerName').value = '';
-      document.getElementById('newLedgerSyncKey').value = '';
+      if (document.getElementById('newLedgerName')) document.getElementById('newLedgerName').value = '';
+      if (document.getElementById('newLedgerSyncKey')) document.getElementById('newLedgerSyncKey').value = '';
       await switchToLedgerProfile(prof.id, true);
     }
 
     async function switchToLedgerProfile(id, isBrandNew = false) {
       const prof = ledgerProfiles.find(p => p.id === id);
       if (!prof) return;
-      if (!prof.config || prof.syncKey === 'local_default') {
-        showToast('此項為本機預設帳本');
-        return;
-      }
       if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
+
       if (isBrandNew) {
         transactions = [];
         accounts = buildUniversalDefaultAccounts();
-        etfHoldings = [];
-        debts = [];
-        savingGoals = [];
-        loans = [];
-        recurringRules = [];
-        categoryBudgets = {};
+        etfHoldings = []; debts = []; savingGoals = []; loans = []; recurringRules = []; categoryBudgets = {};
         saveLocalOnly();
       }
-      cloudCfg = { config: prof.config, syncKey: prof.syncKey };
+
+      if (isAccountAuthActive() && prof.mode === 'account') {
+        cloudCfg = {
+          config: getEffectiveFirebaseConfig(),
+          mode: 'account',
+          uid: fbAuthUser.uid,
+          ledgerId: prof.ledgerId,
+          isShared: !!prof.isShared,
+          syncKey: prof.ledgerId
+        };
+        localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        await initCloudConnection(isBrandNew);
+        renderAll();
+        showToast(`📚 已切換至「${prof.emoji} ${prof.name}」`);
+        return;
+      }
+
+      if (!prof.config || prof.syncKey === 'local_default') { showToast('此項為本機預設帳本'); return; }
+      cloudCfg = { config: prof.config, mode: 'legacy', syncKey: prof.syncKey };
       localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
       populateCloudInputs();
       await initCloudConnection(false);
@@ -9148,47 +9960,164 @@
       showToast(`📚 已切換至「${prof.emoji} ${prof.name}」`);
     }
 
-    function renameLedgerProfile(id) {
+    async function renameLedgerProfile(id) {
       const prof = ledgerProfiles.find(p => p.id === id);
       if (!prof) return;
       const nv = prompt('輸入新的帳本名稱：', prof.name);
       if (!nv || !nv.trim()) return;
       prof.name = nv.trim();
       localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      if (isAccountAuthActive()) await syncUserLedgersIndexToCloud();
       renderLedgerProfiles();
       renderMoreMenuStatuses();
       showToast('已更新帳本名稱');
     }
 
-    function deleteLedgerProfile(id) {
-      if (!confirm('只會從此裝置的切換清單移除（不會刪除 Firebase 雲端資料），確定移除嗎？')) return;
+    async function deleteLedgerProfile(id) {
+      if (!confirm('只會從你的切換清單移除（不會刪除雲端資料），確定移除嗎？')) return;
       ledgerProfiles = ledgerProfiles.filter(p => p.id !== id);
       localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+      if (isAccountAuthActive()) await syncUserLedgersIndexToCloud();
       renderLedgerProfiles();
+    }
+
+    async function rotateSharedInviteCode() {
+      if (!isAccountAuthActive() || !cloudCfg?.isShared || !activeSharedDocData) return;
+      if (activeSharedDocData.ownerUid !== fbAuthUser.uid) { showToast('僅帳本管理員可重設邀請碼'); return; }
+      const newCode = makeRandomInviteCode();
+      await getLedgerDocRef().update({ inviteCode: newCode, allowJoinByCode: true, updatedAt: Date.now() });
+      showToast(`🔄 邀請碼已更新為 ${newCode}（舊連結已立即失效）`);
+    }
+
+    async function toggleSharedJoinAllowed() {
+      if (!isAccountAuthActive() || !cloudCfg?.isShared || !activeSharedDocData) return;
+      if (activeSharedDocData.ownerUid !== fbAuthUser.uid) { showToast('僅帳本管理員可操作'); return; }
+      const next = activeSharedDocData.allowJoinByCode === false;
+      await getLedgerDocRef().update({ allowJoinByCode: next, updatedAt: Date.now() });
+      showToast(next ? '🔓 已重新開放邀請碼加入' : '🔒 已暫停新成員加入');
+    }
+
+    async function removeSharedMember(targetUid) {
+      if (!isAccountAuthActive() || !cloudCfg?.isShared || !activeSharedDocData) return;
+      if (activeSharedDocData.ownerUid !== fbAuthUser.uid) { showToast('僅帳本管理員可移除成員'); return; }
+      if (!confirm('確定移除此共享成員的讀寫權限嗎？')) return;
+      const updates = {
+        members: firebase.firestore.FieldValue.arrayRemove(targetUid),
+        updatedAt: Date.now()
+      };
+      updates[`memberInfo.${targetUid}`] = firebase.firestore.FieldValue.delete();
+      await getLedgerDocRef().update(updates);
+      showToast('已移除該成員權限');
     }
 
     async function copyCleanAppUrl() {
       const url = location.origin + location.pathname;
-      try { await navigator.clipboard.writeText(url); showToast('✅ 已複製純淨網址！傳給親友開啟就能免費獨立記帳'); }
+      try { await navigator.clipboard.writeText(url); showToast('✅ 已複製純淨網址！傳給親友開啟就能免費建立獨立帳號'); }
       catch { prompt('請手動複製純淨網址：', url); }
     }
 
     async function copySharedLedgerInviteLink() {
+      if (isAccountAuthActive()) {
+        if (!cloudCfg?.isShared || !activeSharedDocData) {
+          showToast('請先在下方建立並切換到「👥 白名單共享帳本」，再複製安全邀請連結！');
+          return;
+        }
+        if (activeSharedDocData.allowJoinByCode === false) {
+          showToast('目前此帳本已暫停加入，請先點「🔓 開放加入」');
+          return;
+        }
+        const lid = cloudCfg.ledgerId;
+        const code = activeSharedDocData.inviteCode;
+        const inviteUrl = `${location.origin}${location.pathname}?join=${encodeURIComponent(lid)}&code=${encodeURIComponent(code)}`;
+        try { await navigator.clipboard.writeText(inviteUrl); showToast(`🤝 已複製共享邀請連結（代碼：${lid}#${code}）！對方登入帳號點開即可加入`); }
+        catch { prompt('請手動複製共享邀請連結：', inviteUrl); }
+        return;
+      }
+
       if (!cloudCfg?.config || !cloudCfg?.syncKey) {
-        showToast('請先開啟「☁️ 雲端同步」才能產生共享帳本邀請連結');
+        showToast('請先登入個人帳號，再建立白名單共享帳本');
+        openMorePanel('cloud');
         return;
       }
       const curProf = getCurrentLedgerProfile();
       const payload = { config: cloudCfg.config, syncKey: cloudCfg.syncKey, ledgerName: curProf?.name || '共享帳本', ledgerEmoji: curProf?.emoji || '💑' };
       const code = 'SE3:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       const inviteUrl = `${location.origin}${location.pathname}?pair=${encodeURIComponent(code)}`;
-      try { await navigator.clipboard.writeText(inviteUrl); showToast(`🤝 已複製「${payload.ledgerName}」邀請連結！對方打開即可共同記帳`); }
+      try { await navigator.clipboard.writeText(inviteUrl); showToast(`🤝 已複製舊版共享連結！`); }
       catch { prompt('請手動複製共享邀請連結：', inviteUrl); }
+    }
+
+    async function joinSharedLedgerFromInput() {
+      const raw = (document.getElementById('joinSharedInput').value || '').trim();
+      if (!raw) { showToast('請貼上共享邀請連結或「帳本ID#邀請碼」'); return; }
+      let lid = '', code = '';
+      try {
+        if (raw.includes('join=') && raw.includes('code=')) {
+          const u = new URL(raw);
+          lid = u.searchParams.get('join') || '';
+          code = u.searchParams.get('code') || '';
+        } else if (raw.includes('#')) {
+          [lid, code] = raw.split('#').map(s => s.trim());
+        }
+      } catch {}
+      if (!lid || !code) { showToast('格式應為「帳本ID#邀請碼」或完整邀請網址'); return; }
+      await executeJoinSharedLedger(lid, code);
+      document.getElementById('joinSharedInput').value = '';
+    }
+
+    async function executeJoinSharedLedger(ledgerId, inviteCode) {
+      if (!isAccountAuthActive() || !fbDb) {
+        pendingSharedJoin = { ledgerId, inviteCode };
+        switchTab('tools');
+        openMorePanel('cloud');
+        showToast('🤝 請先登入你的 Google / Email 帳號，登入後將自動加入此共享帳本！');
+        return;
+      }
+      try {
+        const ref = fbDb.collection('shared_ledgers').doc(ledgerId);
+        const meInfo = { name: fbAuthUser.displayName || (fbAuthUser.email || '').split('@')[0] || '成員', email: fbAuthUser.email || '' };
+        const payload = {
+          members: firebase.firestore.FieldValue.arrayUnion(fbAuthUser.uid),
+          lastJoinCode: inviteCode.trim().toUpperCase(),
+          updatedAt: Date.now()
+        };
+        payload[`memberInfo.${fbAuthUser.uid}`] = meInfo;
+        await ref.update(payload);
+
+        const snap = await ref.get();
+        const d = snap.exists ? snap.data() : {};
+        const prof = {
+          id: 'led_' + Date.now(),
+          ledgerId,
+          name: d.name || '共享帳本',
+          emoji: d.emoji || '🤝',
+          isShared: true,
+          mode: 'account'
+        };
+        if (!ledgerProfiles.some(p => p.mode === 'account' && p.ledgerId === ledgerId && p.isShared)) {
+          ledgerProfiles.push(prof);
+          localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
+          await syncUserLedgersIndexToCloud();
+        }
+        const target = ledgerProfiles.find(p => p.mode === 'account' && p.ledgerId === ledgerId && p.isShared) || prof;
+        await switchToLedgerProfile(target.id, false);
+        showToast(`🎉 已通過白名單驗證，成功加入「${target.emoji} ${target.name}」！`);
+      } catch (err) {
+        showToast('加入失敗：邀請碼錯誤、已暫停加入，或尚未套用 v20 安全規則');
+      }
     }
 
     async function handleIncomingShareLink() {
       try {
         const params = new URLSearchParams(location.search);
+        const joinId = params.get('join');
+        const joinCode = params.get('code');
+        if (joinId && joinCode) {
+          history.replaceState({}, '', location.pathname);
+          if (!confirm(`收到「白名單共享帳本」邀請！\n\n要加入並同步此共享帳本嗎？（需登入個人 Google / Email 帳號）`)) return;
+          await executeJoinSharedLedger(joinId, joinCode);
+          return;
+        }
         const rawPair = params.get('pair');
         if (!rawPair) return;
         history.replaceState({}, '', location.pathname);
@@ -9196,14 +10125,15 @@
         if (!parsed.config?.apiKey || !parsed.syncKey) return;
         const lName = parsed.ledgerName || '共享帳本';
         const lEmoji = parsed.ledgerEmoji || '🤝';
-        if (!confirm(`收到共享帳本邀請：「${lEmoji} ${lName}」\n\n要立刻連線加入並同步此帳本嗎？（原本帳本可在「多帳本切換」切回）`)) return;
+        if (!confirm(`收到舊版共享帳本邀請：「${lEmoji} ${lName}」\n\n要立刻連線加入並同步此帳本嗎？`)) return;
         ensureLedgerProfilesInitialized();
         if (!ledgerProfiles.some(p => p.syncKey === parsed.syncKey)) {
           ledgerProfiles.push({ id: 'led_' + Date.now(), name: lName, emoji: lEmoji, syncKey: parsed.syncKey, config: parsed.config });
           localStorage.setItem(STORE_LEDGERS, JSON.stringify(ledgerProfiles));
         }
-        cloudCfg = { config: parsed.config, syncKey: parsed.syncKey };
+        cloudCfg = { config: parsed.config, mode: 'legacy', syncKey: parsed.syncKey };
         localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
+        localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(parsed.config));
         populateCloudInputs();
         await initCloudConnection(false);
         renderAll();
@@ -10682,7 +11612,7 @@
     function openOnboardingWizard(manual = false) {
       if (!manual) {
         if (localStorage.getItem(STORE_ONBOARD) === '1') return;
-        if (transactions.length > 0 || cloudCfg || new URLSearchParams(location.search).has('pair')) {
+        if (transactions.length > 0 || cloudCfg || new URLSearchParams(location.search).has('pair') || new URLSearchParams(location.search).has('join')) {
           localStorage.setItem(STORE_ONBOARD, '1');
           return;
         }
@@ -10706,7 +11636,7 @@
       });
     }
 
-    function finishOnboardingWizard(applyValues = true, openMigrateAfter = false) {
+    function finishOnboardingWizard(applyValues = true, openMigrateAfter = false, openAuthAfter = false) {
       if (applyValues) {
         const bVal = parseFloat(document.getElementById('wizBankBal').value);
         const cVal = parseFloat(document.getElementById('wizCashBal').value);
@@ -10723,7 +11653,10 @@
       }
       localStorage.setItem(STORE_ONBOARD, '1');
       document.getElementById('onboardingWizardModal').classList.remove('open');
-      if (openMigrateAfter) {
+      if (openAuthAfter) {
+        switchTab('tools');
+        openMorePanel('cloud');
+      } else if (openMigrateAfter) {
         switchTab('tools');
         openMorePanel('migrate');
       } else if (applyValues) {
@@ -10742,7 +11675,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v19.8';
+    const APP_VERSION = 'v20.0';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -10897,8 +11830,11 @@ ${result.info.notes || ''}
     handleIncomingShareLink();
     setTimeout(() => openOnboardingWizard(false), 450);
     window.addEventListener('load', () => {
-      if (cloudCfg) initCloudConnection(false);
-      else setCloudUI('local');
+      const effCfg = getEffectiveFirebaseConfig();
+      if (effCfg) ensureFirebaseApp(effCfg);
+      if (cloudCfg && cloudCfg.mode !== 'account') initCloudConnection(false);
+      else if (!cloudCfg) setCloudUI('local');
+      else renderAuthPanelUI();
       runDueRecurring(false);
       // Do NOT auto-overwrite cloud GAS ETF quotes with stale TWSE batch on startup
       if (!cloudCfg && etfHoldings.length) refreshAllEtfPrices(false);
