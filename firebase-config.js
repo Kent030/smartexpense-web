@@ -1,4 +1,5 @@
-// SmartExpense Pro - Public Firebase Web Config
+// ==================== SmartExpense Pro · 公開 Firebase 設定檔 ====================
+// Firebase Web Config 為公開客戶端連線參數，資料隱私與隔離由 Firebase Auth 與 firestore.rules 保障。
 window.SMARTEXPENSE_PUBLIC_FIREBASE = {
   apiKey: "AIzaSyCI4rQnAWLa3cij20kbwyk0VI92xqmyPA0",
   authDomain: "smartexpense-8ba00.firebaseapp.com",
