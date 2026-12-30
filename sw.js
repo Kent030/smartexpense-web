@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v20.0';
+const CACHE_NAME = 'smartexpense-ios-pwa-v20.1';
 const ASSETS = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-512.png', './favicon.png'];
 
 self.addEventListener('install', event => {

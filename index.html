@@ -1389,17 +1389,33 @@
       border: 2px solid rgba(255, 255, 255, 0.22);
     }
     .auth-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .btn-google {
-      background: #FFFFFF; color: #1F2937; border: 1px solid rgba(15, 23, 42, 0.14);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    .auth-mode-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg-sub); padding: 4px; border-radius: 12px;
+      margin-bottom: 12px; border: 0.5px solid var(--sep);
     }
-    .btn-google:active { opacity: 0.86; }
-    .auth-divider {
-      display: flex; align-items: center; gap: 10px;
-      margin: 12px 0; font-size: 11px; color: var(--text-muted); font-weight: 700;
+    .auth-mode-btn {
+      border: none; background: transparent; color: var(--text-sec);
+      padding: 8px 6px; border-radius: 9px; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    .auth-divider::before, .auth-divider::after {
-      content: ""; flex: 1; height: 0.5px; background: var(--sep);
+    .auth-mode-btn.active {
+      background: var(--bg-elev); color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+    .auth-pass-wrap { position: relative; display: flex; align-items: center; }
+    .auth-pass-wrap input { padding-right: 44px !important; }
+    .auth-pass-toggle {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border: none; border-radius: 9px;
+      background: transparent; color: var(--text-sec); font-size: 15px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .auth-pass-toggle:active { background: var(--bg-sub); }
+    .auth-autofill-tip {
+      margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+      background: var(--bg-sub); color: var(--text-sec);
+      font-size: 11.5px; line-height: 1.5; border: 0.5px solid var(--sep);
     }
     .auth-uid-box {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1759,7 +1775,7 @@
         <div class="more-group">
           <div class="more-group-head">
             <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v20.0</span>
+            <span class="badge blue" id="moreMenuVerBadge">v20.1</span>
           </div>
           <div class="more-list">
             <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
@@ -1808,7 +1824,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v20.0 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v20.1 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -2247,10 +2263,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v20.0</span>
+              <span class="badge blue" id="appVersionBadge">v20.1</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v20.0</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v20.1</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2294,26 +2310,46 @@
               <button type="button" class="btn btn-danger" onclick="signOutFirebaseAccount()">🚪 登出帳號（切回本機）</button>
             </div>
 
-            <!-- Logged-out Login / Sign Up View -->
+            <!-- Logged-out Pure Email Login / Sign Up Form (Face ID / Keychain Autofill Ready) -->
             <div id="authSignedOutBox">
               <div id="authNoConfigNotice" class="sync-status-card" style="display:none;border-color:rgba(245,158,11,0.4);margin-bottom:10px;line-height:1.55;">
                 尚未設定 Firebase 連線參數。請站長將 Config 填入 GitHub 上的 <strong>firebase-config.js</strong>，或展開下方「進階設定」貼上即可啟用登入。
               </div>
 
-              <button type="button" class="btn btn-google" style="margin-bottom:4px;" onclick="signInWithGoogleAccount()">
-                <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>
-                <span>使用 Google 帳號一鍵登入</span>
-              </button>
-
-              <div class="auth-divider">或使用 Email 密碼登入 / 註冊（支援所有 PWA）</div>
-
-              <div class="field"><label>Email 信箱</label><input type="email" id="authEmailInput" autocomplete="email" placeholder="you@example.com" /></div>
-              <div class="field"><label>密碼（至少 6 碼）</label><input type="password" id="authPassInput" autocomplete="current-password" placeholder="輸入密碼" /></div>
-              <div class="btn-row" style="margin-bottom:8px;">
-                <button type="button" class="btn btn-primary" onclick="signInWithEmailAccount()">登入帳號</button>
-                <button type="button" class="btn btn-soft" onclick="registerWithEmailAccount()">註冊新帳號</button>
+              <div class="auth-mode-seg" role="tablist">
+                <button type="button" class="auth-mode-btn active" id="authModeLoginBtn" onclick="setAuthFormMode('login')">🔐 登入帳號</button>
+                <button type="button" class="auth-mode-btn" id="authModeRegBtn" onclick="setAuthFormMode('register')">✨ 註冊新帳號</button>
               </div>
-              <button type="button" class="btn btn-gray" style="min-height:36px;font-size:12px;" onclick="sendAuthPasswordReset()">🔑 忘記密碼？寄送重設信</button>
+
+              <form id="authEmailForm" method="post" action="javascript:void(0)" onsubmit="handleAuthFormSubmit(event)" autocomplete="on">
+                <div class="field" id="authDisplayNameWrap" style="display:none;">
+                  <label for="authDisplayNameInput">顯示暱稱（選填）</label>
+                  <input type="text" id="authDisplayNameInput" name="nickname" autocomplete="nickname" placeholder="例：小明（方便共享帳本辨識）" />
+                </div>
+                <div class="field">
+                  <label for="authEmailInput">Email 信箱</label>
+                  <input type="email" id="authEmailInput" name="username" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="authPassInput" id="authPassLabel">密碼</label>
+                  <div class="auth-pass-wrap">
+                    <input type="password" id="authPassInput" name="password" autocomplete="current-password" minlength="6" required placeholder="輸入密碼（至少 6 碼）" />
+                    <button type="button" class="auth-pass-toggle" id="authPassEyeBtn" onclick="toggleAuthPassVisibility()" aria-label="顯示或隱藏密碼">👁️</button>
+                  </div>
+                </div>
+                <div class="field" id="authPassConfirmWrap" style="display:none;">
+                  <label for="authPassConfirmInput">再次確認密碼</label>
+                  <div class="auth-pass-wrap">
+                    <input type="password" id="authPassConfirmInput" name="confirm-password" autocomplete="new-password" minlength="6" placeholder="請再輸入一次密碼" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="margin-bottom:8px;">🔐 登入帳號</button>
+              </form>
+
+              <button type="button" class="btn btn-gray" id="authResetPassBtn" style="min-height:36px;font-size:12px;" onclick="sendAuthPasswordReset()">🔑 忘記密碼？寄送重設信</button>
+              <div class="auth-autofill-tip" id="authAutofillTip">
+                💡 支援 <strong>iPhone Face ID 鑰匙圈</strong> 與 <strong>Android 密碼自動填寫</strong>，全平台免跳轉視窗、登入一次即長駐雲端同步。
+              </div>
             </div>
           </div>
 
@@ -2347,7 +2383,7 @@
                 <label>1. Firebase Web Config（若已寫入 firebase-config.js 可免填）</label>
                 <textarea id="fbConfigInput" rows="3" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... };'></textarea>
               </div>
-              <button type="button" class="btn btn-soft" style="margin-bottom:12px;" onclick="saveFirebaseConfigOnly()">💾 僅儲存 Firebase Config（用於 Google/Email 登入）</button>
+              <button type="button" class="btn btn-soft" style="margin-bottom:12px;" onclick="saveFirebaseConfigOnly()">💾 僅儲存 Firebase Config（用於 Email 帳號登入）</button>
 
               <div style="border-top:0.5px solid var(--sep);padding-top:10px;margin-bottom:10px;">
                 <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--text-sec);">舊版相容：同步碼連線模式（未登入帳號時使用）</div>
@@ -3411,7 +3447,7 @@
           你隨時可以在「更多功能」管理電話費／水電帳單、綁定手機載具條碼或開啟雲端同步。
         </p>
         <button type="button" class="btn btn-primary" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true)">✨ 完成設定，開始記第一筆</button>
-        <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, false, true)">☁️ 登入 Google / Email 開啟雲端同步</button>
+        <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, false, true)">☁️ 登入 Email 帳號開啟雲端同步</button>
         <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="finishOnboardingWizard(true, true)">🚚 我有舊記帳 App，前往無痛搬家</button>
         <button type="button" class="btn btn-gray" onclick="goWizardStep(2)">‹ 返回修改</button>
       </div>
@@ -3976,7 +4012,7 @@ service cloud.firestore {
 
       if (signedIn && fbAuthUser) {
         const name = fbAuthUser.displayName || (fbAuthUser.email ? fbAuthUser.email.split('@')[0] : '已登入會員');
-        const email = fbAuthUser.email || 'Google 認證帳號';
+        const email = fbAuthUser.email || '已認證個人帳號';
         const avEl = document.getElementById('authAvatarBox');
         if (avEl) {
           avEl.innerHTML = fbAuthUser.photoURL
@@ -4035,7 +4071,7 @@ service cloud.firestore {
         if (badge) { badge.className = 'badge blue'; badge.textContent = '未登入'; }
         if (manualBtns) manualBtns.style.display = 'none';
         if (discBtn) discBtn.style.display = 'none';
-        if (detail) detail.innerHTML = '目前為本機離線模式。登入 Google 或 Email 帳號即可跨裝置同步，資料嚴格隔離於本人 UID。';
+        if (detail) detail.innerHTML = '目前為本機離線模式。登入 Email 帳號即可跨裝置安全同步，資料嚴格隔離於本人 UID。';
       } else if (state === 'syncing') {
         if (txt) txt.textContent = '同步中...';
         if (badge) { badge.className = 'badge amber'; badge.textContent = '連線中'; }
@@ -4088,8 +4124,8 @@ service cloud.firestore {
       if (code === 'auth/weak-password') return '密碼強度不足，請設定至少 6 碼';
       if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Email 或密碼不正確';
       if (code === 'auth/unauthorized-domain') return `請先至 Firebase Console → Authentication → Settings → Authorized domains 加入「${location.hostname}」`;
-      if (code === 'auth/operation-not-allowed') return '請先在 Firebase Console → Authentication 開啟 Google / Email 登入方式';
-      if (code === 'auth/popup-closed-by-user') return '已取消 Google 登入視窗';
+      if (code === 'auth/operation-not-allowed') return '請先在 Firebase Console → Authentication 開啟「電子郵件/密碼」登入方式';
+      if (code === 'auth/too-many-requests') return '嘗試次數過多，請稍候幾分鐘再試或點擊「忘記密碼」';
       return err?.message || '登入失敗，請稍後再試';
     }
 
@@ -4103,9 +4139,6 @@ service cloud.firestore {
       fbAuth = app.auth();
       if (!fbAuthBound) {
         fbAuthBound = true;
-        fbAuth.getRedirectResult().catch(err => {
-          if (err && err.code) showToast('登入提示：' + formatFirebaseAuthError(err));
-        });
         fbAuth.onAuthStateChanged(async user => {
           if (user && !user.isAnonymous) {
             fbAuthUser = user;
@@ -4148,35 +4181,59 @@ service cloud.firestore {
       localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(parsed));
       ensureFirebaseApp(parsed);
       renderAuthPanelUI();
-      showToast('✅ 已儲存 Firebase Config，現在可直接點上方 Google 或 Email 登入！');
+      showToast('✅ 已儲存 Firebase Config，現在可直接用上方 Email 登入或註冊！');
     }
 
-    async function signInWithGoogleAccount() {
-      const ctx = ensureFirebaseApp();
-      if (!ctx) {
-        showToast('尚未設定 Firebase Config，請展開下方「進階設定」貼上 Config');
-        const det = document.getElementById('authAdvancedDetails'); if (det) det.open = true;
-        return;
+    let authFormMode = 'login';
+
+    function setAuthFormMode(mode) {
+      authFormMode = (mode === 'register') ? 'register' : 'login';
+      const isReg = authFormMode === 'register';
+      const loginBtn = document.getElementById('authModeLoginBtn');
+      const regBtn = document.getElementById('authModeRegBtn');
+      const nameWrap = document.getElementById('authDisplayNameWrap');
+      const confWrap = document.getElementById('authPassConfirmWrap');
+      const passInp = document.getElementById('authPassInput');
+      const confInp = document.getElementById('authPassConfirmInput');
+      const passLbl = document.getElementById('authPassLabel');
+      const subBtn = document.getElementById('authSubmitBtn');
+      const resetBtn = document.getElementById('authResetPassBtn');
+      const tipEl = document.getElementById('authAutofillTip');
+
+      if (loginBtn) loginBtn.classList.toggle('active', !isReg);
+      if (regBtn) regBtn.classList.toggle('active', isReg);
+      if (nameWrap) nameWrap.style.display = isReg ? 'block' : 'none';
+      if (confWrap) confWrap.style.display = isReg ? 'block' : 'none';
+      if (passLbl) passLbl.textContent = isReg ? '設定密碼（至少 6 碼）' : '密碼';
+      if (passInp) passInp.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      if (confInp) {
+        confInp.required = isReg;
+        if (!isReg) confInp.value = '';
       }
-      try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        await ctx.auth.signInWithPopup(provider);
-        showToast('🎉 Google 帳號登入成功！');
-      } catch (err) {
-        const code = err?.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          try {
-            const provider = new firebase.auth.GoogleAuthProvider();
-            await ctx.auth.signInWithRedirect(provider);
-            return;
-          } catch (e2) {
-            showToast(formatFirebaseAuthError(e2));
-            return;
-          }
-        }
-        showToast(formatFirebaseAuthError(err));
+      if (subBtn) subBtn.textContent = isReg ? '✨ 建立帳號並登入' : '🔐 登入帳號';
+      if (resetBtn) resetBtn.style.display = isReg ? 'none' : 'flex';
+      if (tipEl) {
+        tipEl.innerHTML = isReg
+          ? '💡 註冊成功後建議點擊系統跳出的 <strong>「儲存密碼」</strong>，之後換手機可用 Face ID／指紋一鍵自動填寫。'
+          : '💡 支援 <strong>iPhone Face ID 鑰匙圈</strong> 與 <strong>Android 密碼自動填寫</strong>，全平台免跳轉視窗、登入一次即長駐雲端同步。';
       }
+    }
+
+    function toggleAuthPassVisibility() {
+      const passInp = document.getElementById('authPassInput');
+      const confInp = document.getElementById('authPassConfirmInput');
+      const eyeBtn = document.getElementById('authPassEyeBtn');
+      if (!passInp) return;
+      const show = passInp.type === 'password';
+      passInp.type = show ? 'text' : 'password';
+      if (confInp) confInp.type = show ? 'text' : 'password';
+      if (eyeBtn) eyeBtn.textContent = show ? '🙈' : '👁️';
+    }
+
+    async function handleAuthFormSubmit(ev) {
+      if (ev) ev.preventDefault();
+      if (authFormMode === 'register') await registerWithEmailAccount();
+      else await signInWithEmailAccount();
     }
 
     async function signInWithEmailAccount() {
@@ -4189,12 +4246,18 @@ service cloud.firestore {
       const email = (document.getElementById('authEmailInput').value || '').trim();
       const pass = document.getElementById('authPassInput').value || '';
       if (!email || !pass) { showToast('請輸入 Email 與密碼'); return; }
+
+      const subBtn = document.getElementById('authSubmitBtn');
+      if (subBtn) { subBtn.disabled = true; subBtn.textContent = '⏳ 登入驗證中...'; }
       try {
+        try { await ctx.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch {}
         await ctx.auth.signInWithEmailAndPassword(email, pass);
         document.getElementById('authPassInput').value = '';
         showToast('🎉 帳號登入成功！');
       } catch (err) {
         showToast(formatFirebaseAuthError(err));
+      } finally {
+        if (subBtn) { subBtn.disabled = false; setAuthFormMode(authFormMode); }
       }
     }
 
@@ -4207,16 +4270,29 @@ service cloud.firestore {
       }
       const email = (document.getElementById('authEmailInput').value || '').trim();
       const pass = document.getElementById('authPassInput').value || '';
+      const pass2 = document.getElementById('authPassConfirmInput')?.value || '';
+      const nick = (document.getElementById('authDisplayNameInput')?.value || '').trim();
       if (!email || pass.length < 6) { showToast('請輸入有效 Email 與至少 6 碼密碼'); return; }
+      if (pass2 && pass !== pass2) { showToast('兩次輸入的密碼不一致，請重新確認'); return; }
+      if (authFormMode === 'register' && pass !== pass2) { showToast('請再次輸入相同密碼以確認無誤'); return; }
+
+      const subBtn = document.getElementById('authSubmitBtn');
+      if (subBtn) { subBtn.disabled = true; subBtn.textContent = '⏳ 建立帳號中...'; }
       try {
+        try { await ctx.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch {}
         const cred = await ctx.auth.createUserWithEmailAndPassword(email, pass);
-        if (cred.user && !cred.user.displayName) {
-          try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch {}
+        const finalName = nick || email.split('@')[0];
+        if (cred.user && finalName) {
+          try { await cred.user.updateProfile({ displayName: finalName }); } catch {}
         }
         document.getElementById('authPassInput').value = '';
+        if (document.getElementById('authPassConfirmInput')) document.getElementById('authPassConfirmInput').value = '';
+        if (document.getElementById('authDisplayNameInput')) document.getElementById('authDisplayNameInput').value = '';
         showToast('🎉 帳號註冊成功並已自動登入！');
       } catch (err) {
         showToast(formatFirebaseAuthError(err));
+      } finally {
+        if (subBtn) { subBtn.disabled = false; setAuthFormMode(authFormMode); }
       }
     }
 
@@ -4409,7 +4485,7 @@ service cloud.firestore {
     }
 
     async function migrateLegacySyncKeyToAccount() {
-      if (!isAccountAuthActive() || !fbDb) { showToast('請先登入 Google 或 Email 帳號'); return; }
+      if (!isAccountAuthActive() || !fbDb) { showToast('請先登入 Email 帳號'); return; }
       const oldKey = (document.getElementById('migrateLegacyKeyInput').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!oldKey || oldKey.length < 4) { showToast('請輸入舊版帳本同步碼 (SYNC_KEY)'); return; }
       if (!confirm(`確定從舊版同步碼「${oldKey}」完整搬家到你目前登入的雲端帳本嗎？（舊資料不會被刪除，搬完可隨時核對）`)) return;
@@ -4538,7 +4614,7 @@ service cloud.firestore {
 
     async function copyPairingCode() {
       if (!cloudCfg || cloudCfg.mode === 'account') {
-        showToast('已使用個人帳號登入：在新裝置直接登入同一個 Google／Email 即可自動同步！');
+        showToast('已使用個人帳號登入：在新裝置直接登入同一組 Email 帳號即可自動同步！');
         return;
       }
       const code = 'SE3:' + btoa(unescape(encodeURIComponent(JSON.stringify(cloudCfg))));
@@ -9610,10 +9686,10 @@ service cloud.firestore {
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v20.0', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v20.1', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v20.0_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v20.1_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -9909,7 +9985,7 @@ service cloud.firestore {
       // Legacy fallback when not logged in
       let syncKey = (document.getElementById('newLedgerSyncKey')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!cloudCfg?.config) {
-        showToast('請先至「👤 帳號登入與雲端同步」登入 Google 或 Email 帳號即可無限建立帳本！');
+        showToast('請先至「👤 帳號登入與雲端同步」登入 Email 帳號即可無限建立帳本！');
         openMorePanel('cloud');
         return;
       }
@@ -10070,7 +10146,7 @@ service cloud.firestore {
         pendingSharedJoin = { ledgerId, inviteCode };
         switchTab('tools');
         openMorePanel('cloud');
-        showToast('🤝 請先登入你的 Google / Email 帳號，登入後將自動加入此共享帳本！');
+        showToast('🤝 請先登入你的 Email 帳號，登入後將自動加入此共享帳本！');
         return;
       }
       try {
@@ -10114,7 +10190,7 @@ service cloud.firestore {
         const joinCode = params.get('code');
         if (joinId && joinCode) {
           history.replaceState({}, '', location.pathname);
-          if (!confirm(`收到「白名單共享帳本」邀請！\n\n要加入並同步此共享帳本嗎？（需登入個人 Google / Email 帳號）`)) return;
+          if (!confirm(`收到「白名單共享帳本」邀請！\n\n要加入並同步此共享帳本嗎？（需登入個人 Email 帳號）`)) return;
           await executeJoinSharedLedger(joinId, joinCode);
           return;
         }
@@ -11675,7 +11751,7 @@ service cloud.firestore {
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v20.0';
+    const APP_VERSION = 'v20.1';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 

@@ -1,5 +1,5 @@
 {
-  "version": "v20.0",
+  "version": "v20.1",
   "updatedAt": "2026-12-30",
-  "notes": "大改版帳號安全升級：導入 Google 一鍵登入與 Email 註冊登入、個人 UID 嚴格權限隔離、白名單共享帳本（邀請碼核准／重設／移除成員）、免貼設定的 firebase-config.js 與一鍵舊資料無痛遷移"
+  "notes": "優化全平台登入體驗：全面移除受 iOS PWA 沙盒限制的 Google 彈窗登入，升級為支援 Face ID 鑰匙圈與 Android 自動填寫的純 Email 密碼登入／註冊表單（含顯示密碼切換、確認密碼與暱稱設定）"
 }
