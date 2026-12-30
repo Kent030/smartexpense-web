@@ -8,13 +8,13 @@
   "theme_color": "#0B0E14",
   "icons": [
     {
-      "src": "./apple-touch-icon.png",
+      "src": "./apple-touch-icon.png?v=cny2026",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512.png?v=cny2026",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

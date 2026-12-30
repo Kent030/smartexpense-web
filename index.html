@@ -9,8 +9,8 @@
   <meta name="theme-color" id="metaThemeColor" content="#0B0E14" />
   <title>SmartExpense · 智慧記帳錢包</title>
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./favicon.png?v=cny2026">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=cny2026">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
@@ -1450,22 +1450,178 @@
       max-height: 180px; overflow: auto; white-space: pre; margin-bottom: 8px;
     }
   
+  
+    /* ==================== v20.2 UI LAYOUT OVERHAUL & CNY MASCOT ==================== */
+    .topbar-left {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .topbar-mascot {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      object-fit: cover; border: 1.5px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.25); cursor: pointer;
+    }
+    .topbar-title-wrap { min-width: 0; }
+    #otaTopBtn { display: none; }
+    #otaTopBtn.has-update {
+      display: inline-flex !important;
+      animation: otaPulse 2s infinite;
+    }
+    @keyframes otaPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+    }
+
+    /* Compact Hero Card & Collapsible Details */
+    .hero-expand-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: background 0.15s ease;
+    }
+    .hero-expand-btn:active { background: rgba(255, 255, 255, 0.26); }
+    .hero-expand-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #FBBF24;
+      display: none;
+    }
+    .hero-expand-btn.has-alert .hero-expand-dot { display: inline-block; }
+    .hero-extra-drawer {
+      display: none; margin-bottom: 10px; padding-top: 2px;
+      animation: fadeIn 0.16s ease;
+    }
+    .hero-extra-drawer.open { display: block; }
+    .hero-extra-pills {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+
+    /* Structured Home Quick Actions: 3 Primary Tools + Custom Templates Strip */
+    .quick-primary-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 8px;
+    }
+    .quick-primary-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 8px; border-radius: 14px;
+      border: 0.5px solid var(--sep); background: var(--bg-elev);
+      color: var(--text); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); transition: transform 0.12s ease;
+    }
+    .quick-primary-btn:active { transform: scale(0.96); }
+    .quick-primary-btn.accent {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    .quick-strip.tpl-only { margin-bottom: 10px; padding-bottom: 2px; }
+
+    /* More Page: Profile Hero Card + 2x2 Frequent Tools Grid + Collapsible Maintenance */
+    .more-profile-card {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.16) 0%, rgba(245, 158, 11, 0.10) 55%, rgba(59, 130, 246, 0.10) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      border-radius: 20px; padding: 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .more-profile-top {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 11px;
+    }
+    .more-profile-mascot {
+      width: 54px; height: 54px; border-radius: 15px; flex-shrink: 0;
+      object-fit: cover; border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.28); cursor: pointer;
+    }
+    .more-profile-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .more-profile-btn {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 10px; border-radius: 12px; border: 0.5px solid var(--sep);
+      background: var(--bg-elev); color: var(--text); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .more-profile-btn:active { opacity: 0.8; }
+    .more-grid-2x2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 16px;
+    }
+    .more-tile {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+      padding: 13px 13px 12px; border-radius: 16px;
+      background: var(--bg-elev); border: 0.5px solid var(--sep);
+      color: var(--text); text-align: left; cursor: pointer; font-family: inherit;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .more-tile:active { transform: scale(0.97); background: var(--bg-sub); }
+    .more-tile-top {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+    }
+    .more-tile-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--bg-sub); display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .more-tile-title { font-size: 13.5px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .more-tile-sub {
+      font-size: 11.5px; font-weight: 700; color: var(--text-sec);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .more-maint-details {
+      background: var(--bg-elev); border-radius: 16px; border: 0.5px solid var(--sep);
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .more-maint-details summary {
+      padding: 14px 15px; font-size: 13.5px; font-weight: 800; color: var(--text-sec);
+      cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .more-maint-details summary::-webkit-details-marker { display: none; }
+    .more-maint-details[open] summary { border-bottom: 0.5px solid var(--sep); color: var(--text); }
+
+    /* Quick Add Modal Voice Toggle Pill */
+    .qa-voice-toggle-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 0.5px solid var(--sep);
+      background: var(--bg-sub); color: var(--text); font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .qa-voice-toggle-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+
+    /* Desktop / iPad Landscape Two-Column Layout */
+    @media (min-width: 900px) {
+      main {
+        padding: 16px max(24px, calc((100% - 1020px) / 2)) 44px;
+      }
+      .ledger-desktop-grid {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .ledger-col-side {
+        position: sticky;
+        top: 0;
+      }
+      .more-grid-2x2 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <h1 class="topbar-title" id="headerTitle">明細</h1>
-      <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
+      <img src="./apple-touch-icon.png?v=cny2026" alt="智慧錢包奶蛙" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
+      <div class="topbar-title-wrap">
+        <h1 class="topbar-title" id="headerTitle">明細</h1>
+        <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
+      </div>
     </div>
     <div class="topbar-actions">
       <button class="cloud-pill" id="cloudPill" onclick="onCloudPillClick()">
         <span class="dot"></span>
         <span id="cloudPillText">本機模式</span>
       </button>
-      <button class="icon-btn" id="otaTopBtn" onclick="onTopUpdateClick()" title="一鍵檢查並更新 App">🔄</button>
+      <button class="icon-btn" id="otaTopBtn" onclick="onTopUpdateClick()" title="發現新版本，點擊一鍵更新">🔄</button>
       <button class="icon-btn" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="隱藏/顯示金額">👁️</button>
-      <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切換深淺色">☀️</button>
     </div>
   </header>
 
@@ -1479,91 +1635,110 @@
       <button type="button" class="mini-btn ok" style="padding:8px 12px;font-size:12px;flex-shrink:0;" onclick="applySafeAppUpdate()">一鍵更新</button>
     </div>
 
-    <!-- ==================== TAB 1: LEDGER & CALENDAR (明細/月曆) ==================== -->
+    <!-- ==================== TAB 1: LEDGER & CALENDAR (明細/月曆 · v20.2 精簡雙欄版) ==================== -->
     <section id="tab-ledger" class="tab-pane active">
-      <!-- Pending Bank Auto-Synced Inbox -->
-      <div id="pendingInboxCard" class="inbox-card" style="display:none;">
-        <div class="inbox-head">
-          <div class="inbox-title">🔔 網銀自動抓到 <span id="pendingCountNum">0</span> 筆待確認動帳</div>
-          <button class="mini-btn ok" onclick="confirmAllPending()">全部確認</button>
-        </div>
-        <div style="font-size:11px;color:var(--text-sec);margin-bottom:6px;">
-          系統已從中信／台新通知信抓出動帳，確認分類按「✓」歸檔，不再漏記手續費或扣款。
-        </div>
-        <div id="pendingInboxList"></div>
-      </div>
+      <div class="ledger-desktop-grid">
+        <div class="ledger-col-side">
+          <!-- Pending Bank Auto-Synced Inbox -->
+          <div id="pendingInboxCard" class="inbox-card" style="display:none;">
+            <div class="inbox-head">
+              <div class="inbox-title">🔔 網銀自動抓到 <span id="pendingCountNum">0</span> 筆待確認動帳</div>
+              <button class="mini-btn ok" onclick="confirmAllPending()">全部確認</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-sec);margin-bottom:6px;">
+              系統已從中信／台新通知信抓出動帳，確認分類按「✓」歸檔，不再漏記手續費或扣款。
+            </div>
+            <div id="pendingInboxList"></div>
+          </div>
 
-      <!-- Upcoming 7-Day Bills Alert Card (Variable Phone/Utility + Loans + Credit Card Due) -->
-      <div id="upcomingBillsCard" class="upcoming-card" style="display:none;">
-        <div class="inbox-head" style="margin-bottom:6px;">
-          <div class="inbox-title" style="color:var(--amber);">🔔 近期／到期未繳帳單 <span class="badge amber" id="upcomingBillsBadge">0 筆</span></div>
-          <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text-sec);" onclick="switchTab('tools');openMorePanel('recurring')">管理週期</button>
-        </div>
-        <div id="upcomingBillsList"></div>
-      </div>
+          <!-- Upcoming 7-Day Bills Alert Card -->
+          <div id="upcomingBillsCard" class="upcoming-card" style="display:none;">
+            <div class="inbox-head" style="margin-bottom:6px;">
+              <div class="inbox-title" style="color:var(--amber);">🔔 近期／到期未繳帳單 <span class="badge amber" id="upcomingBillsBadge">0 筆</span></div>
+              <button type="button" class="mini-btn" style="background:var(--bg-elev);color:var(--text-sec);" onclick="switchTab('tools');openMorePanel('recurring')">管理週期</button>
+            </div>
+            <div id="upcomingBillsList"></div>
+          </div>
 
-      <!-- MOZE Home Hero Card (總餘額 + 本月收支三欄整齊排版) -->
-      <div class="hero-card">
-        <div class="hero-top">
-          <div class="month-pill">
-            <button onclick="shiftMonth(-1)" aria-label="上個月">‹</button>
-            <span id="monthLabel">2026 年 12 月</span>
-            <button onclick="shiftMonth(1)" aria-label="下個月">›</button>
+          <!-- Compact Hero Card (預設收合帳戶條與淨值，第一屏直接看明細) -->
+          <div class="hero-card">
+            <div class="hero-top">
+              <div class="month-pill">
+                <button onclick="shiftMonth(-1)" aria-label="上個月">‹</button>
+                <span id="monthLabel">2026 年 12 月</span>
+                <button onclick="shiftMonth(1)" aria-label="下個月">›</button>
+              </div>
+              <div class="view-toggle">
+                <button id="viewModeListBtn" class="active" onclick="setLedgerViewMode('list')">列表</button>
+                <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
+              </div>
+            </div>
+            <div class="hero-label">總可用餘額（銀行＋現金）· <span id="heroCountBadge">0 筆</span></div>
+            <div class="hero-bal-row">
+              <div class="hero-amount" id="heroTotalBalance" style="margin:0;cursor:pointer;" onclick="toggleHeroExtraDrawer()">$0</div>
+              <button type="button" class="hero-expand-btn" id="heroExpandBtn" onclick="toggleHeroExtraDrawer()">
+                <span class="hero-expand-dot"></span>
+                <span id="heroExpandBtnText">帳戶明細 ▾</span>
+              </button>
+            </div>
+            <div id="heroExtraDrawer" class="hero-extra-drawer">
+              <div class="hero-extra-pills">
+                <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
+                <div id="heroSafeBalWrap" style="display:none;">
+                  <button type="button" class="hero-safe-pill" id="heroSafeBalPill" style="margin:0;" onclick="scrollToUpcomingBills()">🛡️ 扣完待繳安全餘額 $0</button>
+                </div>
+              </div>
+              <div id="heroAccStrip" class="hero-acc-strip"></div>
+            </div>
+            <div class="hero-stats three">
+              <div>
+                <div class="hero-stat-label">本月收入</div>
+                <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">本月支出</div>
+                <div class="hero-stat-val" id="heroExpense" style="color:#FDA4AF">$0</div>
+              </div>
+              <div>
+                <div class="hero-stat-label">本月結餘</div>
+                <div class="hero-stat-val" id="heroBalance">$0</div>
+              </div>
+            </div>
+            <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
+              <div class="budget-head">
+                <span id="budgetLabel">本月預算 $15,000</span>
+                <span id="budgetRemain">今日可花 $0/天</span>
+              </div>
+              <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
+            </div>
           </div>
-          <div class="view-toggle">
-            <button id="viewModeListBtn" class="active" onclick="setLedgerViewMode('list')">列表</button>
-            <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
+
+          <!-- MOZE Interactive Calendar (Shown in calendar mode) -->
+          <div id="calendarViewBox" class="cal-card" style="display:none;">
+            <div class="cal-weekdays">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-selected-bar" id="calSelectedBar"></div>
           </div>
+
+          <!-- Structured Primary Quick Tools (3-col Grid) + Custom Templates Strip -->
+          <div class="quick-primary-grid">
+            <button type="button" class="quick-primary-btn accent" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
+            <button type="button" class="quick-primary-btn" onclick="openCarrierModal()">📱 載具條碼</button>
+            <button type="button" class="quick-primary-btn" onclick="openInvoiceScannerQuick()">🧾 掃發票</button>
+          </div>
+          <div class="quick-strip tpl-only" id="homeQuickStrip"></div>
         </div>
-        <div class="hero-label">總可用餘額（銀行＋現金）· <span id="heroCountBadge">0 筆</span></div>
-        <div class="hero-bal-row">
-          <div class="hero-amount" id="heroTotalBalance" style="margin:0;">$0</div>
-          <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
-        </div>
-        <div id="heroSafeBalWrap" style="display:none;">
-          <button type="button" class="hero-safe-pill" id="heroSafeBalPill" onclick="scrollToUpcomingBills()">🛡️ 扣完待繳安全餘額 $0</button>
-        </div>
-        <div id="heroAccStrip" class="hero-acc-strip"></div>
-        <div class="hero-stats three">
-          <div>
-            <div class="hero-stat-label">本月收入</div>
-            <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
+
+        <div class="ledger-col-main">
+          <div class="search-bar">
+            <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
           </div>
-          <div>
-            <div class="hero-stat-label">本月支出</div>
-            <div class="hero-stat-val" id="heroExpense" style="color:#FDA4AF">$0</div>
-          </div>
-          <div>
-            <div class="hero-stat-label">本月結餘</div>
-            <div class="hero-stat-val" id="heroBalance">$0</div>
-          </div>
-        </div>
-        <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
-          <div class="budget-head">
-            <span id="budgetLabel">本月預算 $15,000</span>
-            <span id="budgetRemain">今日可花 $0/天</span>
-          </div>
-          <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
+          <div class="chips" id="ledgerFilterChips"></div>
+          <div id="ledgerContainer"></div>
         </div>
       </div>
-
-      <!-- MOZE Interactive Calendar (Shown in calendar mode) -->
-      <div id="calendarViewBox" class="cal-card" style="display:none;">
-        <div class="cal-weekdays">
-          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-selected-bar" id="calSelectedBar"></div>
-      </div>
-
-      <!-- 1-Tap Visual Quick Actions (Customizable Templates + Core Shortcuts) -->
-      <div class="quick-strip" id="homeQuickStrip"></div>
-
-      <div class="search-bar">
-        <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
-      </div>
-      <div class="chips" id="ledgerFilterChips"></div>
-      <div id="ledgerContainer"></div>
     </section>
 
     <!-- ==================== TAB 2: ASSETS, ACCOUNTS & 統一ETF ==================== -->
@@ -1771,30 +1946,108 @@
     <section id="tab-tools" class="tab-pane">
       <!-- ==================== MOZE-STYLE GROUPED LIST MENU HOME ==================== -->
       <div id="moreMenuHome">
-        <!-- Group 1: 帳本與系統設定 -->
+        <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
+        <div class="more-profile-card">
+          <div class="more-profile-top">
+            <img src="./apple-touch-icon.png?v=cny2026" alt="智慧錢包奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v20.2</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                狀態：<span class="more-row-val accent" id="moreRowCloudStatus" style="font-size:12px;">未登入 · 本機</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                目前帳本：<strong id="moreRowLedgerStatus" style="color:var(--text);">我的個人帳本</strong>
+              </div>
+            </div>
+          </div>
+          <div class="more-profile-actions">
+            <button type="button" class="more-profile-btn" onclick="openMorePanel('cloud')">👤 帳號與雲端</button>
+            <button type="button" class="more-profile-btn" onclick="openMorePanel('ledgers')">📚 切換／共享帳本</button>
+          </div>
+        </div>
+
+        <!-- 2x2 Frequent Tools Quick-Access Grid -->
+        <div class="more-grid-2x2">
+          <button type="button" class="more-tile" onclick="openMorePanel('goals')">
+            <div class="more-tile-top">
+              <span class="more-tile-ico">🐷</span>
+              <span class="more-chev">›</span>
+            </div>
+            <div class="more-tile-title">存錢罐目標</div>
+            <div class="more-tile-sub" id="moreRowGoalStatus">0 個目標</div>
+          </button>
+          <button type="button" class="more-tile" onclick="openMorePanel('loans')">
+            <div class="more-tile-top">
+              <span class="more-tile-ico">🏦</span>
+              <span class="more-chev">›</span>
+            </div>
+            <div class="more-tile-title">貸款與分期</div>
+            <div class="more-tile-sub" id="moreRowLoanStatus">尚無貸款</div>
+          </button>
+          <button type="button" class="more-tile" onclick="openMorePanel('debts')">
+            <div class="more-tile-top">
+              <span class="more-tile-ico">🤝</span>
+              <span class="more-chev">›</span>
+            </div>
+            <div class="more-tile-title">借還款追蹤</div>
+            <div class="more-tile-sub" id="moreRowDebtStatus">尚無欠款</div>
+          </button>
+          <button type="button" class="more-tile" onclick="openMorePanel('invoice')">
+            <div class="more-tile-top">
+              <span class="more-tile-ico">🧾</span>
+              <span class="more-chev">›</span>
+            </div>
+            <div class="more-tile-title">掃描電子發票</div>
+            <div class="more-tile-sub" style="color:var(--accent);">📷 相機即時掃描</div>
+          </button>
+        </div>
+
+        <!-- Group 1: 日常記帳與載具工具 -->
         <div class="more-group">
           <div class="more-group-head">
-            <span class="more-group-head-left">👤 帳本與系統</span>
-            <span class="badge blue" id="moreMenuVerBadge">v20.1</span>
+            <span class="more-group-head-left">✨ 日常記帳與載具</span>
           </div>
           <div class="more-list">
-            <button type="button" class="more-row" onclick="openMorePanel('ledgers')">
+            <button type="button" class="more-row" onclick="openCarrierModal()">
               <span class="more-row-left">
-                <span class="more-row-icon">📚</span>
-                <span class="more-row-title">多帳本切換與共享邀請</span>
+                <span class="more-row-icon">📱</span>
+                <span class="more-row-title">手機條碼載具</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val accent" id="moreRowLedgerStatus">我的個人帳本</span>
+                <span class="more-row-val accent" id="moreRowCarrierStatus">點擊設定</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openMorePanel('cloud')">
+            <button type="button" class="more-row" onclick="openMorePanel('recurring')">
               <span class="more-row-left">
-                <span class="more-row-icon">👤</span>
-                <span class="more-row-title" id="moreRowAccountTitle">帳號登入與雲端同步</span>
+                <span class="more-row-icon">🔁</span>
+                <span class="more-row-title">固定收支 / 訂閱自動入帳</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val accent" id="moreRowCloudStatus">未登入 · 本機</span>
+                <span class="more-row-val" id="moreRowRecurringStatus">0 項規則</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('compare')">
+              <span class="more-row-left">
+                <span class="more-row-icon">⚖️</span>
+                <span class="more-row-title">單價比價與聚餐分攤</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val">實用試算</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('receipts')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🖼️</span>
+                <span class="more-row-title">收據相簿</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val" id="moreRowReceiptStatus">0 張</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1808,24 +2061,22 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openOnboardingWizard(true)">
+          </div>
+        </div>
+
+        <!-- Group 2: 外觀、隱私與版本更新 -->
+        <div class="more-group">
+          <div class="more-group-head">
+            <span class="more-group-head-left">⚙️ 系統與個人偏好</span>
+          </div>
+          <div class="more-list">
+            <button type="button" class="more-row" onclick="toggleTheme()">
               <span class="more-row-left">
-                <span class="more-row-icon">👋</span>
-                <span class="more-row-title">新手 30 秒快速設定精靈</span>
+                <span class="more-row-icon">🌙</span>
+                <span class="more-row-title">深色外觀模式</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val green">初始引導</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('ota')">
-              <span class="more-row-left">
-                <span class="more-row-icon">📲</span>
-                <span class="more-row-title">App 版本與一鍵更新</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v20.1 最新</span>
-                <span class="more-chev">›</span>
+                <span class="ios-switch on" id="moreThemeSwitch"></span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="togglePrivacyMode()">
@@ -1835,6 +2086,15 @@
               </span>
               <span class="more-row-right">
                 <span class="ios-switch" id="morePrivacySwitch"></span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="togglePinLockFromMenu()">
+              <span class="more-row-left">
+                <span class="more-row-icon">🔒</span>
+                <span class="more-row-title">App 啟動 PIN 密碼鎖</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch" id="morePinSwitch"></span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="promptCycleStartDay()">
@@ -1847,122 +2107,26 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="togglePinLockFromMenu()">
+            <button type="button" class="more-row" onclick="openMorePanel('ota')">
               <span class="more-row-left">
-                <span class="more-row-icon">🔒</span>
-                <span class="more-row-title">App 啟動 PIN 密碼鎖</span>
+                <span class="more-row-icon">📲</span>
+                <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="ios-switch" id="morePinSwitch"></span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="toggleTheme()">
-              <span class="more-row-left">
-                <span class="more-row-icon">🌙</span>
-                <span class="more-row-title">深色外觀模式</span>
-              </span>
-              <span class="more-row-right">
-                <span class="ios-switch on" id="moreThemeSwitch"></span>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Group 2: 進階記帳工具 -->
-        <div class="more-group">
-          <div class="more-group-head">
-            <span class="more-group-head-left">✨ 進階記帳工具</span>
-          </div>
-          <div class="more-list">
-            <button type="button" class="more-row" onclick="openMorePanel('goals')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🐷</span>
-                <span class="more-row-title">存錢罐目標追蹤</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val green" id="moreRowGoalStatus">0 個目標</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('loans')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🏦</span>
-                <span class="more-row-title">貸款分期本息自動計算</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowLoanStatus">尚無貸款</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('debts')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🤝</span>
-                <span class="more-row-title">借還款 / 代墊追蹤</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowDebtStatus">尚無欠款</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('recurring')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🔁</span>
-                <span class="more-row-title">固定收支 / 訂閱自動入帳</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowRecurringStatus">0 項</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('compare')">
-              <span class="more-row-left">
-                <span class="more-row-icon">⚖️</span>
-                <span class="more-row-title">單價比價與聚餐分攤</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowCompareStatus">即時匯率</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('receipts')">
-              <span class="more-row-left">
-                <span class="more-row-icon">📷</span>
-                <span class="more-row-title">收據相簿</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val" id="moreRowReceiptStatus">0 張</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v20.2 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
           </div>
         </div>
 
-        <!-- Group 3: 電子發票與網銀對帳 -->
-        <div class="more-group">
-          <div class="more-group-head">
-            <span class="more-group-head-left">🧾 電子發票與網銀對帳</span>
-          </div>
-          <div class="more-list">
-            <button type="button" class="more-row" onclick="openCarrierModal()">
-              <span class="more-row-left">
-                <span class="more-row-icon">📱</span>
-                <span class="more-row-title">手機條碼載具</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val accent" id="moreRowCarrierStatus">點擊設定</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
-            <button type="button" class="more-row" onclick="openMorePanel('invoice')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🧾</span>
-                <span class="more-row-title">台灣電子發票 QR 掃描</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val accent">📷 相機掃描</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
+        <!-- Group 3: Collapsible Data Maintenance, Migration & Backup -->
+        <details class="more-maint-details">
+          <summary>
+            <span>🧰 資料維護、對帳、分類管理與搬家備份</span>
+            <span class="more-chev">▾</span>
+          </summary>
+          <div class="more-list" style="border:none;border-radius:0;">
             <button type="button" class="more-row" onclick="openMorePanel('reconcile')">
               <span class="more-row-left">
                 <span class="more-row-icon">🔍</span>
@@ -1983,25 +2147,6 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-          </div>
-        </div>
-
-        <!-- Group 4: 分類、搬家與備份還原 -->
-        <div class="more-group">
-          <div class="more-group-head">
-            <span class="more-group-head-left">💾 分類、搬家與備份</span>
-          </div>
-          <div class="more-list">
-            <button type="button" class="more-row" onclick="openMorePanel('migrate')">
-              <span class="more-row-left">
-                <span class="more-row-icon">🚚</span>
-                <span class="more-row-title">從其他記帳 App 無痛搬家</span>
-              </span>
-              <span class="more-row-right">
-                <span class="more-row-val green">MOZE / CW / 多品牌</span>
-                <span class="more-chev">›</span>
-              </span>
-            </button>
             <button type="button" class="more-row" onclick="openMorePanel('categories')">
               <span class="more-row-left">
                 <span class="more-row-icon">🎨</span>
@@ -2019,6 +2164,26 @@
               </span>
               <span class="more-row-right">
                 <span class="more-row-val accent" id="moreRowMerchantStatus">0 條規則</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('migrate')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🚚</span>
+                <span class="more-row-title">從其他記帳 App 無痛搬家</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">MOZE / CW / 多品牌</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openOnboardingWizard(true)">
+              <span class="more-row-left">
+                <span class="more-row-icon">👋</span>
+                <span class="more-row-title">新手 30 秒快速設定精靈</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">初始引導</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -2043,7 +2208,7 @@
               </span>
             </button>
           </div>
-        </div>
+        </details>
       </div>
 
       <!-- ==================== MORE SUB-VIEW CONTAINER ==================== -->
@@ -2263,10 +2428,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v20.1</span>
+              <span class="badge blue" id="appVersionBadge">v20.2</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v20.1</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v20.2</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2864,6 +3029,7 @@
             <button type="button" class="qa-type-btn trf" id="qaTypeTrf" onclick="setQaType('transfer')">轉帳</button>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="qa-voice-toggle-btn" id="qaToggleSmartBtn" onclick="toggleQaSmartBar()" title="展開/收合一句話語音記帳">🎙️</button>
             <button type="button" id="qaDeleteBtn" style="display:none;border:none;background:var(--expense-soft);color:var(--expense);padding:5px 9px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer" onclick="deleteEditingTx()">刪除</button>
             <button type="button" class="sheet-close" onclick="closeQuickAdd()">×</button>
           </div>
@@ -4690,7 +4856,7 @@ service cloud.firestore {
     function applyTheme(theme) {
       settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      const _tBtn = document.getElementById('themeToggleBtn'); if (_tBtn) _tBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
       document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0B0E14' : '#F2F4F8');
       const swT = document.getElementById('moreThemeSwitch'); if (swT) swT.classList.toggle('on', theme === 'dark');
     }
@@ -5548,8 +5714,10 @@ service cloud.firestore {
           safeWrap.style.display = 'block';
           safePill.className = 'hero-safe-pill' + (safeAmt < 0 ? ' warn' : '');
           safePill.textContent = `🛡️ 扣待繳(${fmtMoney(unpaidUpcomingTotal)})後安全餘額 ${fmtMoney(safeAmt)} ›`;
+          const _hExpBtn = document.getElementById('heroExpandBtn'); if (_hExpBtn) _hExpBtn.classList.add('has-alert');
         } else {
           safeWrap.style.display = 'none';
+          const _hExpBtn = document.getElementById('heroExpandBtn'); if (_hExpBtn) _hExpBtn.classList.remove('has-alert');
         }
       }
       const accStrip = document.getElementById('heroAccStrip');
@@ -7024,7 +7192,8 @@ service cloud.firestore {
       qaSmartMultiPending = [];
       const sInp = document.getElementById('qaSmartInput'); if (sInp) sInp.value = '';
       const sMul = document.getElementById('qaSmartMultiBox'); if (sMul) { sMul.style.display = 'none'; sMul.innerHTML = ''; }
-      const sBar = document.getElementById('qaSmartBar'); if (sBar) sBar.style.display = tx ? 'none' : 'block';
+      const sBar = document.getElementById('qaSmartBar'); if (sBar) sBar.style.display = 'none';
+      const sTog = document.getElementById('qaToggleSmartBtn'); if (sTog) { sTog.style.display = tx ? 'none' : 'inline-flex'; sTog.classList.remove('active'); }
       const aBdg = document.getElementById('qaAutoCatBadgeWrap'); if (aBdg) { aBdg.style.display = 'none'; aBdg.innerHTML = ''; }
       qaCurrency = 'TWD';
       const fxFeeChk = document.getElementById('qaFxOverseasFee'); if (fxFeeChk) fxFeeChk.checked = false;
@@ -9686,10 +9855,10 @@ service cloud.firestore {
     }
 
     function exportBackupJSON() {
-      const payload = { app: 'SmartExpense-Pro-v20.1', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
+      const payload = { app: 'SmartExpense-Pro-v20.2', exportedAt: new Date().toISOString(), accounts, transactions, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v20.1_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v20.2_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -11147,12 +11316,24 @@ service cloud.firestore {
     }
 
     // ==================== v19.5 LOCAL ONE-LINE VOICE & TEXT QUICK PARSER ====================
+    function toggleQaSmartBar(forceOpen = null) {
+      const sBar = document.getElementById('qaSmartBar');
+      const sTog = document.getElementById('qaToggleSmartBtn');
+      if (!sBar) return;
+      const shouldOpen = forceOpen !== null ? !!forceOpen : (sBar.style.display === 'none');
+      sBar.style.display = shouldOpen ? 'block' : 'none';
+      if (sTog) sTog.classList.toggle('active', shouldOpen);
+      if (shouldOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById('qaSmartInput');
+          if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
+        }, 80);
+      }
+    }
+
     function openQuickAddVoice() {
       openQuickAdd('', 'expense');
-      setTimeout(() => {
-        const inp = document.getElementById('qaSmartInput');
-        if (inp) { inp.focus(); collapseQaKeypadForTyping(); }
-      }, 160);
+      setTimeout(() => toggleQaSmartBar(true), 120);
     }
 
     function startQaVoiceInput() {
@@ -11520,14 +11701,23 @@ service cloud.firestore {
         `<button type="button" class="quick-chip" onclick="runQuickTemplate('${t.id}')">${escapeHtml(t.emoji || '⭐')} ${escapeHtml(t.label)}${t.oneTap && t.amount > 0 ? ' $' + t.amount : ''}</button>`
       ).join('');
       strip.innerHTML = `
-        <button type="button" class="quick-chip" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
-        <button type="button" class="quick-chip" onclick="openCarrierModal()">📱 載具條碼</button>
-        <button type="button" class="quick-chip" onclick="openInvoiceScannerQuick()">🧾 掃發票</button>
         ${tplBtns}
-        <button type="button" class="quick-chip" onclick="openPayCardModal()">💳 信用卡繳費</button>
-        <button type="button" class="quick-chip" onclick="switchTab('accounts');switchAccSub('etf')">📈 ETF損益</button>
-        <button type="button" class="quick-chip" onclick="openRecurringModal()">🔁 記帳單</button>
-        <button type="button" class="quick-chip" style="border-style:dashed;color:var(--accent);" onclick="openQuickTemplateModal()">⚙️ 自訂快捷</button>`;
+        <button type="button" class="quick-chip" style="border-style:dashed;color:var(--accent);" onclick="openQuickTemplateModal()">⚙️ 自訂常用</button>`;
+    }
+
+    function applyHeroExtraDrawerState(openState) {
+      const dr = document.getElementById('heroExtraDrawer');
+      const txt = document.getElementById('heroExpandBtnText');
+      if (dr) dr.classList.toggle('open', !!openState);
+      if (txt) txt.textContent = openState ? '收合帳戶 ▴' : '帳戶明細 ▾';
+    }
+
+    function toggleHeroExtraDrawer() {
+      const dr = document.getElementById('heroExtraDrawer');
+      if (!dr) return;
+      const next = !dr.classList.contains('open');
+      applyHeroExtraDrawerState(next);
+      try { localStorage.setItem('smartexpense_v202_hero_open', next ? '1' : '0'); } catch {}
     }
 
     function runQuickTemplate(id) {
@@ -11751,7 +11941,7 @@ service cloud.firestore {
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v20.1';
+    const APP_VERSION = 'v20.2';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -11900,6 +12090,7 @@ ${result.info.notes || ''}
     loadAll();
     if (!Object.keys(merchantRules).length && transactions.length) learnMerchantsFromHistory(false);
     if (localStorage.getItem(STORE_PIN)) openPinOverlay('unlock');
+    try { applyHeroExtraDrawerState(localStorage.getItem('smartexpense_v202_hero_open') === '1'); } catch {}
     renderAll();
     fetchExchangeRates(false);
     handlePostOtaCleanup();
