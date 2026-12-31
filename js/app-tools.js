@@ -2217,10 +2217,10 @@
       const exportTxs = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
         ? await Promise.all(transactions.map(t => ReceiptDB.resolveTxForTransfer(t)))
         : transactions;
-      const payload = { app: 'SmartExpense-Pro-v2.3', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, settings, compareItems, splitState, shopCompare: (window.ShopCompare ? ShopCompare.getState() : null) };
+      const payload = { app: 'SmartExpense-Pro-v2.4', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v2.3_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `SmartExpense_v2.4_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -2242,8 +2242,8 @@
           if (Array.isArray(d.loans)) loans = d.loans;
           if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
           if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
-          if (d.shopCompare && window.ShopCompare && ShopCompare.setState) ShopCompare.setState(d.shopCompare);
-          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); if (typeof applySimpleModeUI === 'function') applySimpleModeUI(); if (typeof applyCnyModeUI === 'function') applyCnyModeUI(); }
+          if (Array.isArray(d.netWorthSnapshots)) netWorthSnapshots = d.netWorthSnapshots;
+          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
           saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
           renderAll(); showToast('備份還原成功');
         } catch { showToast('JSON 格式錯誤'); }

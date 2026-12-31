@@ -169,7 +169,7 @@
       <div class="mf-char-wrap mf-mood-${mood}">
         <div class="mf-ground-shadow"></div>
         <div class="mf-char-body ${meta.anim}">
-          <img src="./assets/milkfrog.png?v=2.3" alt="奶蛙" class="mf-char-img" draggable="false" />
+          <img src="./assets/milkfrog.png?v=2.4" alt="奶蛙" class="mf-char-img" draggable="false" />
           ${buildMoodOverlaySvg(mood, cny)}
         </div>
         ${showBadge ? `<span class="mf-mood-pill">${meta.badge}</span>` : ''}
@@ -183,6 +183,17 @@
     const safeTxt = typeof fmtMoney === 'function' ? fmtMoney(ctx.safePerDay) : `$${ctx.safePerDay}`;
     const remTxt = typeof fmtMoney === 'function' ? fmtMoney(Math.max(0, ctx.remain)) : `$${Math.max(0, ctx.remain)}`;
     const overTxt = typeof fmtMoney === 'function' ? fmtMoney(Math.abs(ctx.remain)) : `$${Math.abs(ctx.remain)}`;
+    const streakInfo = (window.AppInsights && AppInsights.calcLoggingStreak) ? AppInsights.calcLoggingStreak() : { current: 0 };
+    const streakBonus = streakInfo.current >= 2 ? `🔥 已連續記帳 ${streakInfo.current} 天，奶蛙超佩服你的自律！` : '';
+    let spBonus = '';
+    if (window.AppInsights && AppInsights.calcSamePeriodCompare && typeof getCycleDateRange === 'function') {
+      const sp = AppInsights.calcSamePeriodCompare(getCycleDateRange(viewYear, viewMonth));
+      if (sp && sp.prevSpend > 0) {
+        spBonus = sp.diff <= 0
+          ? `前 ${sp.elapsedDays} 天比上期同期省下 ${fmtMoney(Math.abs(sp.diff))}，節奏超讚 🌿`
+          : `前 ${sp.elapsedDays} 天比上期同期多花 ${fmtMoney(Math.abs(sp.diff))}，稍微留意一下喔 ⚡`;
+      }
+    }
 
     if (cny) {
       if (mood === 'fresh') {
@@ -197,7 +208,9 @@
           `恭喜發財！預算超充裕，接下來每天可花 ${safeTxt} 🧧`,
           `過年才花到預算的 ${ctx.pct}%，這麼會管錢本蛙先拜個早年 🏮`,
           `戳我肚子會招財喔～裡面裝滿今年要存的壓歲錢 🪙`,
-          `${timeHi}本週期還剩 ${ctx.remDays} 天，慢慢吃好喝好不緊張 🍵`
+          `${timeHi}本週期還剩 ${ctx.remDays} 天，慢慢吃好喝好不緊張 🍵`,
+          ...(spBonus ? [spBonus] : []),
+          ...(streakBonus ? [streakBonus] : [])
         ];
       }
       if (mood === 'steady') {
@@ -233,7 +246,9 @@
         `預算超充裕，本蛙捧肚悠哉喝茶中～每日可花 ${safeTxt} 🍵`,
         `才花到預算的 ${ctx.pct}%，這麼會存錢奶蛙好佩服！`,
         `戳我肚子幹嘛～裡面裝的都是這個月的存款啦 🐸`,
-        `${timeHi}本週期還剩 ${ctx.remDays} 天，慢慢花完全不緊張 ☀️`
+        `${timeHi}本週期還剩 ${ctx.remDays} 天，慢慢花完全不緊張 ☀️`,
+        ...(spBonus ? [spBonus] : []),
+        ...(streakBonus ? [streakBonus] : [])
       ];
     }
     if (mood === 'steady') {
@@ -386,7 +401,7 @@
     const sw = document.getElementById('moreCnyModeSwitch');
     if (sw) sw.classList.toggle('on', isCny);
 
-    const avSrc = isCny ? './assets/milkfrog-cny-avatar.png?v=2.3' : './assets/milkfrog-avatar.png?v=2.3';
+    const avSrc = isCny ? './assets/milkfrog-cny-avatar.png?v=2.4' : './assets/milkfrog-avatar.png?v=2.4';
     ['topbarMascotImg', 'moreProfileMascot', 'moreSimpleFrogIcon'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.getAttribute('src') !== avSrc) el.setAttribute('src', avSrc);

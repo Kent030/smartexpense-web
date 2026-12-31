@@ -44,12 +44,12 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.3">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.4">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/milkfrog-cny-avatar.png?v=2.3" alt="奶蛙" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
+      <img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
       <div class="topbar-title-wrap">
         <h1 class="topbar-title" id="headerTitle">明細</h1>
         <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
@@ -86,7 +86,7 @@
               <button class="mini-btn ok" onclick="confirmAllPending()">全部確認</button>
             </div>
             <div style="font-size:11px;color:var(--text-sec);margin-bottom:6px;">
-              系統已從中信／台新通知信抓出動帳，確認分類按「✓」歸檔，不再漏記手續費或扣款。
+              系統已從銀行動帳通知信抓出紀錄，確認分類按「✓」歸檔，不再漏記手續費或扣款。
             </div>
             <div id="pendingInboxList"></div>
           </div>
@@ -100,7 +100,10 @@
             <div id="upcomingBillsList"></div>
           </div>
 
-          <!-- 奶蛙暖系互動主卡片（v2.0 瘦身版：一眼看花費＋奶蛙預算反應） -->
+          <!-- 💳 信用卡繳款日前 3 天浮動提醒（平常隱藏，僅到期前 3 天顯示） -->
+          <div id="cardDueFloatCard" class="card-due-float" style="display:none;"></div>
+
+          <!-- 奶蛙暖系互動主卡片（v2.4：一眼看花費＋時間刻度＋奶蛙互動） -->
           <div class="hero-card" id="homeHeroCard" data-mood="fresh">
             <div class="hero-top">
               <div class="month-pill">
@@ -141,7 +144,7 @@
                 <span id="budgetLabel">本月預算 $15,000</span>
                 <span id="budgetRemain">每日可花 $0</span>
               </div>
-              <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
+              <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div><div class="budget-time-marker" id="budgetTimeMarker" style="display:none;" title="今日週期時間進度"></div></div>
             </div>
 
             <!-- 可收合詳情抽屜（帳戶明細、收支三欄、含ETF淨值、月曆切換） -->
@@ -161,7 +164,8 @@
                 </div>
               </div>
               <div class="hero-extra-pills">
-                <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
+                <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="openNetWorthTrendShortcut()">含ETF淨值 $0 ›</button>
+                <button type="button" class="hero-net-pill" id="heroFixedSummaryPill" style="display:none;" onclick="switchTab('reports');switchReportSub('analytics')">🛡️ 固定開銷 $0 ›</button>
                 <div id="heroSafeBalWrap" style="display:none;">
                   <button type="button" class="hero-safe-pill" id="heroSafeBalPill" style="margin:0;" onclick="scrollToUpcomingBills()">🛡️ 扣完待繳安全餘額 $0</button>
                 </div>
@@ -203,10 +207,7 @@
 
           <!-- 展開才顯示：一句話語音記帳 ＋ 快捷模板（平時收合保持乾淨） -->
           <div class="mf-quick-extras-drawer" id="homeQuickExtrasDrawer" style="display:none;">
-            <div class="btn-row" style="margin-bottom:8px;">
-              <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12.5px;" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
-              <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12.5px;" onclick="openShopCompareQuick()">🛒 網購比價評估</button>
-            </div>
+            <button type="button" class="btn btn-soft" style="min-height:38px;font-size:13px;margin-bottom:8px;" onclick="openQuickAddVoice()">🎙️ 一句話語音／文字記帳</button>
             <div class="quick-strip tpl-only" id="homeQuickStrip" style="margin-bottom:0;"></div>
           </div>
         </div>
@@ -242,7 +243,7 @@
         <div class="hero-card asset">
           <div class="hero-top">
             <span class="hero-label">總資產淨值（Net Worth）</span>
-            <button type="button" class="hero-action-btn" onclick="openAccountModal()">＋ 新增帳戶</button>
+            <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="hero-action-btn" onclick="openNetWorthTrendShortcut()">📈 趨勢</button><button type="button" class="hero-action-btn" onclick="openAccountModal()">＋ 新增</button></div>
           </div>
           <div class="hero-amount" id="netWorthVal">$0</div>
           <div class="hero-stats three">
@@ -309,9 +310,11 @@
 
     <!-- ==================== TAB 3: REPORTS, BUDGETS & EXPIRY ==================== -->
     <section id="tab-reports" class="tab-pane">
-      <div class="seg">
-        <button class="seg-btn active" id="repSegAnalytics" onclick="switchReportSub('analytics')">📊 收支分析</button>
-        <button class="seg-btn" id="repSegBudgets" onclick="switchReportSub('budgets')">🎯 分類預算</button>
+      <div class="seg seg-4">
+        <button class="seg-btn active" id="repSegAnalytics" onclick="switchReportSub('analytics')">📊 收支</button>
+        <button class="seg-btn" id="repSegNetworth" onclick="switchReportSub('networth')">📈 淨資產</button>
+        <button class="seg-btn" id="repSegAnnual" onclick="switchReportSub('annual')">✨ 年度回顧</button>
+        <button class="seg-btn" id="repSegBudgets" onclick="switchReportSub('budgets')">🎯 預算</button>
       </div>
 
       <!-- Report Sub 1: Multi-Scope Analytics (Single Month / Yearly / Custom Range / #Tag Project) -->
@@ -359,7 +362,8 @@
               <button class="chip" id="repTypeInc" onclick="repChartType='income';renderReports()" style="padding:4px 10px">收入</button>
             </div>
           </div>
-          <div id="repScopeSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;"></div>
+          <div id="repScopeSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;"></div>
+          <div id="repSamePeriodBox" class="same-period-bar" style="display:none;"></div>
           <div class="donut-wrap" id="donutArea"></div>
           <div id="repCatBars"></div>
         </div>
@@ -367,6 +371,14 @@
         <div class="card" id="repTagDetailCard" style="display:none;">
           <div class="card-header"><h2 class="card-title" id="repTagDetailTitle">標籤明細</h2></div>
           <div id="repTagDetailList"></div>
+        </div>
+
+        <div class="card" id="repFixedRadarCard" style="display:none;">
+          <div class="card-header">
+            <h2 class="card-title">🛡️ 本期固定支出透視</h2>
+            <span class="badge amber" id="repFixedRadarBadge">佔預算 0%</span>
+          </div>
+          <div id="repFixedRadarBody"></div>
         </div>
 
         <div class="card" id="repTop10Card">
@@ -404,7 +416,52 @@
         </div>
       </div>
 
-      <!-- Report Sub 2: Moneybook-Style Multi-Budget Cards & Card Reward Caps -->
+      <!-- Report Sub 2: 📈 Net Worth History Trend (v2.4) -->
+      <div id="rep-networth" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📈 淨資產歷史趨勢</h2>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="mini-btn ok" onclick="recordCurrentNwSnapshot()">📸 記錄本月</button>
+              <button type="button" class="mini-btn edit" onclick="openNwSnapshotModal()">✏️ 補登</button>
+            </div>
+          </div>
+          <div class="chips" style="margin-bottom:10px;">
+            <button type="button" class="chip active" id="nwRange_6" onclick="setNwRange('6')">近 6 月</button>
+            <button type="button" class="chip" id="nwRange_12" onclick="setNwRange('12')">近 12 月</button>
+            <button type="button" class="chip" id="nwRange_all" onclick="setNwRange('all')">全部</button>
+          </div>
+          <div id="nwKpiRow" class="nw-kpi-row"></div>
+          <div id="nwChartArea" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card" id="nwSelectedDetail"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🗂️ 各月快照紀錄</h2>
+            <span style="font-size:11px;color:var(--text-sec);">點擊查看或補登實測值</span>
+          </div>
+          <div id="nwHistoryList"></div>
+        </div>
+      </div>
+
+      <!-- Report Sub 3: ✨ Annual Financial Wrapped (v2.4) -->
+      <div id="rep-annual" style="display:none;">
+        <div class="card" style="padding:10px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text-sec)">✨ 年度財務總回顧</span>
+            <div class="month-pill" style="background:var(--bg-sub);color:var(--text);">
+              <button type="button" style="color:var(--text)" onclick="shiftAnnualYear(-1)">‹</button>
+              <span id="annualYearLabel">2026 年</span>
+              <button type="button" style="color:var(--text)" onclick="shiftAnnualYear(1)">›</button>
+            </div>
+          </div>
+        </div>
+        <div id="annualWrappedContainer"></div>
+      </div>
+
+      <!-- Report Sub 4: Multi-Budget Cards & Card Reward Caps -->
       <div id="rep-budgets" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -438,11 +495,12 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/milkfrog-cny-avatar.png?v=2.3" alt="奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.3</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.4</span>
+                <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 狀態：<span class="more-row-val accent" id="moreRowCloudStatus" style="font-size:12px;">未登入 · 本機</span>
@@ -500,6 +558,16 @@
             <span class="more-group-head-left">✨ 日常記帳與載具</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="openAnnualWrappedShortcut()">
+              <span class="more-row-left">
+                <span class="more-row-icon">✨</span>
+                <span class="more-row-title">年度財務總回顧（圖卡海報）</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">Wrapped</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="openCarrierModal()">
               <span class="more-row-left">
                 <span class="more-row-icon">📱</span>
@@ -532,11 +600,11 @@
             </button>
             <button type="button" class="more-row" onclick="openMorePanel('compare')">
               <span class="more-row-left">
-                <span class="more-row-icon">🛒</span>
-                <span class="more-row-title">網購比價・單價・分攤</span>
+                <span class="more-row-icon">⚖️</span>
+                <span class="more-row-title">單價比價與聚餐分攤</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val green">奶蛙剁手評估</span>
+                <span class="more-row-val">實用試算</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -580,7 +648,7 @@
             </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon"><img src="./assets/milkfrog-cny-avatar.png?v=2.3" alt="奶蛙" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
+                <span class="more-row-icon"><img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
                 <span class="more-row-title">奶蛙極簡介面（瘦身模式）</span>
               </span>
               <span class="more-row-right">
@@ -630,7 +698,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.3 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.4 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -959,10 +1027,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v2.3</span>
+              <span class="badge blue" id="appVersionBadge">v2.4</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.3</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.4</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1223,154 +1291,60 @@
 
         <!-- Panel 5: Smart Compare & Group Split -->
         <div class="more-panel" id="more-panel-compare" style="display:none;">
-          <!-- 3-Way Slim Segmented Switch: 網購實付比價 / 超市單價 / 聚餐分攤 -->
-          <div class="seg" style="margin-bottom:12px;">
-            <button type="button" class="seg-btn active" id="cmpSegShop" onclick="switchCompareSub('shop')">🛒 網購比價</button>
-            <button type="button" class="seg-btn" id="cmpSegUnit" onclick="switchCompareSub('unit')">⚖️ 單價比價</button>
-            <button type="button" class="seg-btn" id="cmpSegSplit" onclick="switchCompareSub('split')">👥 聚餐分攤</button>
+          <div id="fxStatusBanner" class="api-status warn">
+            <span id="fxStatusText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">匯率狀態：初始化中...</span>
+            <button type="button" class="mini-btn" style="background:rgba(255,255,255,0.16);color:inherit;" onclick="fetchExchangeRates(true)">刷新</button>
           </div>
 
-          <!-- SUB 1: 🛒 網購實付價比價機 ＋ 一鍵查價 ＋ 奶蛙剁手評估 (NEW in v2.3) -->
-          <div id="cmp-sub-shop">
-            <!-- Step 1: 商品名稱 ＋ 一鍵跳轉各電商查價 -->
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">🔍 想買什麼？一鍵跳轉查價</h2>
-                <span class="badge green">v2.3 實付比價</span>
-              </div>
-              <div class="field" style="margin-bottom:8px;">
-                <input type="text" id="shopProductName" placeholder="輸入商品名（例：惡魔防摔殼、AirPods Pro）" oninput="onShopProductInput()" />
-              </div>
-              <div class="shop-jump-grid" id="shopJumpChips"></div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">⚖️ 智慧比價（含條碼查詢 API）</h2></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <input type="text" id="barcodeInput" placeholder="條碼查詢（例：4710088412133）" style="flex:2" />
+              <button class="btn btn-soft" style="flex:1" onclick="lookupBarcode()">查商品</button>
             </div>
-
-            <!-- Step 2: 實付價計算與加入比較 -->
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">🧮 算實付到手價（含運費・券・卡回饋）</h2>
-                <button type="button" class="mini-btn del" onclick="clearShopOffers()">清空</button>
-              </div>
-
-              <div class="chips" id="shopChannelPresets" style="margin-bottom:10px;"></div>
-
-              <div class="form-grid">
-                <div class="field"><label>平台 / 賣場</label><input type="text" id="shopChannelName" placeholder="例：蝦皮 / momo" oninput="updateShopLivePreview()" /></div>
-                <div class="field"><label>商品標價 (TWD) *</label><input type="number" id="shopListPrice" inputmode="decimal" placeholder="例：899" oninput="updateShopLivePreview()" /></div>
-              </div>
-
-              <div class="form-grid">
-                <div class="field">
-                  <label>運費（$0 免運）</label>
-                  <input type="number" id="shopShipping" inputmode="decimal" value="0" placeholder="0" oninput="updateShopLivePreview()" />
-                  <div class="shop-mini-pills">
-                    <button type="button" class="shop-mini-pill" onclick="setShopShipQuick(0)">免運</button>
-                    <button type="button" class="shop-mini-pill" onclick="setShopShipQuick(45)">$45</button>
-                    <button type="button" class="shop-mini-pill" onclick="setShopShipQuick(60)">$60</button>
-                  </div>
-                </div>
-                <div class="field">
-                  <label>折價券 / 折扣</label>
-                  <input type="hidden" id="shopDiscountMode" value="amount" />
-                  <input type="number" id="shopDiscountVal" inputmode="decimal" placeholder="例：100（折$100）" oninput="updateShopLivePreview()" />
-                  <div class="shop-mini-pills">
-                    <button type="button" class="shop-mini-pill active" id="shopDiscModeAmt" onclick="setShopDiscountMode('amount')">折 $ 元</button>
-                    <button type="button" class="shop-mini-pill" id="shopDiscModePct" onclick="setShopDiscountMode('percent')">打 折(92)</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-grid">
-                <div class="field" style="margin-bottom:6px;">
-                  <label>💳 付款帳戶（連動回饋）</label>
-                  <select id="shopAccSelect" onchange="onShopAccountChange()"></select>
-                </div>
-                <div class="field" style="margin-bottom:6px;">
-                  <label>刷卡回饋 (%) ／ 平台幣 ($)</label>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                    <input type="number" id="shopCashbackRate" inputmode="decimal" step="0.1" placeholder="%" oninput="updateShopLivePreview()" />
-                    <input type="number" id="shopExtraRebate" inputmode="decimal" placeholder="蝦/mo幣" oninput="updateShopLivePreview()" />
-                  </div>
-                </div>
-              </div>
-              <div id="shopCardCapHint" style="font-size:11px;color:var(--text-sec);margin-bottom:10px;"></div>
-
-              <div id="shopLivePreview" class="shop-live-preview" style="display:none;"></div>
-
-              <button type="button" class="btn btn-primary" onclick="addShopOffer()">＋ 加入實付比價排行</button>
+            <div id="barcodeResult" style="font-size:12px;color:var(--text-sec);margin-bottom:8px;"></div>
+            <div class="field"><label>品名</label><input type="text" id="cmpName" placeholder="例如：鮮奶 936ml" /></div>
+            <div class="form-grid">
+              <div class="field"><label>售價</label><input type="number" id="cmpPrice" inputmode="decimal" placeholder="89" /></div>
+              <div class="field"><label>幣別</label><select id="cmpCurrency"><option value="TWD">TWD</option><option value="JPY">JPY</option><option value="USD">USD</option><option value="KRW">KRW</option><option value="EUR">EUR</option></select></div>
             </div>
-
-            <!-- Step 3: 🐸 奶蛙剁手評估卡片 -->
-            <div id="shopMilkFrogVerdict" class="card mf-impulse-card" style="display:none;"></div>
-
-            <!-- Step 4: 實付價排行榜 -->
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">🏆 實付到手價排行</h2>
-                <span style="font-size:11px;color:var(--text-sec);">點擊卡片可切換奶蛙評估</span>
-              </div>
-              <div id="shopOfferList"></div>
+            <div class="form-grid">
+              <div class="field"><label>容量/數量</label><input type="number" id="cmpQty" inputmode="decimal" placeholder="936" /></div>
+              <div class="field"><label>單位</label><select id="cmpUnit"><option value="ml">ml</option><option value="g">g</option><option value="入">入/個</option></select></div>
             </div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button class="btn btn-primary" onclick="addCompareItem()">加入比較</button>
+              <button class="btn btn-gray" onclick="clearCompareItems()">清空</button>
+            </div>
+            <div id="compareResultList"></div>
           </div>
 
-          <!-- SUB 2: ⚖️ 原有超市單價比價（含條碼查詢與多幣別） -->
-          <div id="cmp-sub-unit" style="display:none;">
-            <div id="fxStatusBanner" class="api-status warn">
-              <span id="fxStatusText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">匯率狀態：初始化中...</span>
-              <button type="button" class="mini-btn" style="background:rgba(255,255,255,0.16);color:inherit;" onclick="fetchExchangeRates(true)">刷新</button>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">👥 合購分攤與 LINE 收款文案</h2></div>
+            <div class="field"><label>活動名稱</label><input type="text" id="splitTitle" oninput="saveSplitState()" /></div>
+            <div class="member-chips" id="memberChips"></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <input type="text" id="newMemberInput" placeholder="新增成員" style="flex:2" />
+              <button class="btn btn-soft" style="flex:1" onclick="addSplitMember()">＋ 成員</button>
             </div>
-
-            <div class="card">
-              <div class="card-header"><h2 class="card-title">⚖️ 超市單價比價（含條碼查詢）</h2></div>
-              <div class="btn-row" style="margin-bottom:10px;">
-                <input type="text" id="barcodeInput" placeholder="條碼查詢（例：4710088412133）" style="flex:2" />
-                <button class="btn btn-soft" style="flex:1" onclick="lookupBarcode()">查商品</button>
-              </div>
-              <div id="barcodeResult" style="font-size:12px;color:var(--text-sec);margin-bottom:8px;"></div>
-              <div class="field"><label>品名</label><input type="text" id="cmpName" placeholder="例如：鮮奶 936ml" /></div>
-              <div class="form-grid">
-                <div class="field"><label>售價</label><input type="number" id="cmpPrice" inputmode="decimal" placeholder="89" /></div>
-                <div class="field"><label>幣別</label><select id="cmpCurrency"><option value="TWD">TWD</option><option value="JPY">JPY</option><option value="USD">USD</option><option value="KRW">KRW</option><option value="EUR">EUR</option></select></div>
-              </div>
-              <div class="form-grid">
-                <div class="field"><label>容量/數量</label><input type="number" id="cmpQty" inputmode="decimal" placeholder="936" /></div>
-                <div class="field"><label>單位</label><select id="cmpUnit"><option value="ml">ml</option><option value="g">g</option><option value="入">入/個</option></select></div>
-              </div>
-              <div class="btn-row" style="margin-bottom:10px;">
-                <button class="btn btn-primary" onclick="addCompareItem()">加入比較</button>
-                <button class="btn btn-gray" onclick="clearCompareItems()">清空</button>
-              </div>
-              <div id="compareResultList"></div>
+            <div class="form-grid">
+              <div class="field"><label>品項</label><input type="text" id="splitItemName" placeholder="例：烤雞" /></div>
+              <div class="field"><label>金額</label><input type="number" id="splitItemAmount" inputmode="decimal" placeholder="500" /></div>
             </div>
-          </div>
-
-          <!-- SUB 3: 👥 合購分攤與 LINE 收款文案 -->
-          <div id="cmp-sub-split" style="display:none;">
-            <div class="card">
-              <div class="card-header"><h2 class="card-title">👥 合購分攤與 LINE 收款文案</h2></div>
-              <div class="field"><label>活動名稱</label><input type="text" id="splitTitle" oninput="saveSplitState()" /></div>
-              <div class="member-chips" id="memberChips"></div>
-              <div class="btn-row" style="margin-bottom:10px;">
-                <input type="text" id="newMemberInput" placeholder="新增成員" style="flex:2" />
-                <button class="btn btn-soft" style="flex:1" onclick="addSplitMember()">＋ 成員</button>
-              </div>
-              <div class="form-grid">
-                <div class="field"><label>品項</label><input type="text" id="splitItemName" placeholder="例：烤雞" /></div>
-                <div class="field"><label>金額</label><input type="number" id="splitItemAmount" inputmode="decimal" placeholder="500" /></div>
-              </div>
-              <div class="field"><label>墊付人</label><select id="splitPayer"></select></div>
-              <div class="field"><label>平分成員</label><div id="splitParticipants" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
-              <button class="btn btn-primary" onclick="addSplitExpense()">加入分攤</button>
-              <div id="splitExpenseList" style="margin:10px 0;"></div>
-              <div class="field"><label>收款帳號備註</label><input type="text" id="splitBankNote" placeholder="銀行代碼-帳號 / LINE Pay" oninput="renderSplit()" /></div>
-              <div class="line-box" id="lineSummaryText"></div>
-              <div class="btn-row">
-                <button class="btn btn-green" onclick="copyLineSummary()">📋 複製文案</button>
-                <button class="btn btn-soft" onclick="recordMySplitShare()">存入記帳</button>
-              </div>
+            <div class="field"><label>墊付人</label><select id="splitPayer"></select></div>
+            <div class="field"><label>平分成員</label><div id="splitParticipants" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+            <button class="btn btn-primary" onclick="addSplitExpense()">加入分攤</button>
+            <div id="splitExpenseList" style="margin:10px 0;"></div>
+            <div class="field"><label>收款帳號備註</label><input type="text" id="splitBankNote" placeholder="銀行代碼-帳號 / LINE Pay" oninput="renderSplit()" /></div>
+            <div class="line-box" id="lineSummaryText"></div>
+            <div class="btn-row">
+              <button class="btn btn-green" onclick="copyLineSummary()">📋 複製文案</button>
+              <button class="btn btn-soft" onclick="recordMySplitShare()">存入記帳</button>
             </div>
           </div>
         </div>
 
+        <!-- Panel 6: Bank Statement Diff Reconciler -->
         <div class="more-panel" id="more-panel-reconcile" style="display:none;">
           <div class="card">
             <div class="card-header">
@@ -1741,7 +1715,7 @@
                 <span id="qaCatLabel">飲食</span>
                 <span class="qa-hero-sub-pill" id="qaSubcatLabel">午餐</span>
               </div>
-              <div class="qa-hero-acc-line" id="qaHeroAccLine">🏦 中信簽帳卡 · 今天</div>
+              <div class="qa-hero-acc-line" id="qaHeroAccLine">🏦 主力帳戶 · 今天</div>
             </div>
           </div>
           <div class="calc-nums">
@@ -1758,7 +1732,7 @@
         <div class="qa-smart-bar" id="qaSmartBar">
           <div class="qa-smart-row">
             <button type="button" class="qa-mic-btn" id="qaMicBtn" onclick="startQaVoiceInput()" title="語音記帳">🎙️</button>
-            <input type="text" id="qaSmartInput" class="qa-smart-input" placeholder="說或打：晚餐狀元香185中信（頓號可多筆）" onfocus="collapseQaKeypadForTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault();parseQaSmartInput();}" />
+            <input type="text" id="qaSmartInput" class="qa-smart-input" placeholder="說或打：晚餐便當120信用卡（頓號可多筆）" onfocus="collapseQaKeypadForTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault();parseQaSmartInput();}" />
             <button type="button" class="qa-smart-go" onclick="parseQaSmartInput()">帶入</button>
           </div>
           <div id="qaSmartMultiBox" class="qa-smart-multi" style="display:none;"></div>
@@ -1970,8 +1944,11 @@
           <button type="button" class="k-btn" onclick="kpPress('0')">0</button>
           <button type="button" class="k-btn" onclick="kpPress('.')">.</button>
           <button type="button" class="k-btn op" onclick="kpPress('*')">×</button>
-          <button type="button" class="k-btn op" onclick="kpPress('C')">AC</button>
-          <button type="button" class="k-btn op" onclick="kpPress('=')">＝</button>
+          <div class="kp-bottom-ops">
+            <button type="button" class="k-btn op" onclick="kpPress('C')">AC</button>
+            <button type="button" class="k-btn op" onclick="kpPress('/')">÷</button>
+            <button type="button" class="k-btn op" onclick="kpPress('=')">＝</button>
+          </div>
           <button type="button" class="k-btn save" id="qaSaveBtn" onclick="saveQuickAdd()">儲存支出</button>
         </div>
       </div>
@@ -1987,7 +1964,7 @@
         <button class="sheet-close" onclick="closePayCardModal()">×</button>
       </div>
       <p style="font-size:12px;color:var(--text-sec);margin:0 0 12px;line-height:1.5;">
-        自動建立兩筆連動轉帳：<strong>① 中信簽帳 ➔ 台新簽帳</strong>、<strong>② 台新簽帳 ➔ 信用卡繳費</strong>，讓台新維持 $0 且信用卡待繳歸零。
+        支援單筆「銀行 ➔ 信用卡」直接繳費，或兩段式「主力銀行 ➔ 中轉帳戶 ➔ 信用卡」自動連動轉帳，讓信用卡待繳一鍵歸零。
       </p>
       <div id="pcDueHint" class="sync-status-card" style="margin-bottom:10px;"></div>
       <div class="form-grid">
@@ -2007,7 +1984,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h2 class="sheet-title" id="etfModalTitle">新增統一證券 ETF</h2>
+        <h2 class="sheet-title" id="etfModalTitle">新增台股 / ETF</h2>
         <button class="sheet-close" onclick="closeEtfModal()">×</button>
       </div>
       <input type="hidden" id="etfEditId" />
@@ -2020,7 +1997,7 @@
         <div class="field"><label>成交均價（元/股）*</label><input type="number" id="etfAvgCost" inputmode="decimal" step="0.01" placeholder="35.60" /></div>
       </div>
       <div class="field">
-        <label>實際投資成本（選填，可直接照抄統一證券「投資成本」含買進手續費）</label>
+        <label>實際投資成本（選填，可直接照抄券商 App「投資成本」含買進手續費）</label>
         <input type="number" id="etfActualCost" inputmode="numeric" placeholder="例：37632（留空則依 股數×均價 自動計算）" />
       </div>
       <div class="form-grid">
@@ -2326,7 +2303,7 @@
         <button class="sheet-close" onclick="closeAccountModal()">×</button>
       </div>
       <input type="hidden" id="accEditId" />
-      <div class="field"><label>帳戶名稱 *</label><input type="text" id="accName" placeholder="例如：中信簽帳卡" /></div>
+      <div class="field"><label>帳戶名稱 *</label><input type="text" id="accName" placeholder="例如：主力銀行活存、常用信用卡" /></div>
       <div class="form-grid">
         <div class="field">
           <label>帳戶類別</label>
@@ -2340,7 +2317,7 @@
         <div class="field">
           <label>代表色</label>
           <select id="accColor">
-            <option value="#0D9488">中信青綠</option><option value="#E11D48">台新紅</option>
+            <option value="#0D9488">青綠色</option><option value="#E11D48">玫瑰紅</option>
             <option value="#2563EB">質感藍</option><option value="#10B981">翡翠綠</option>
             <option value="#F59E0B">琥珀橘</option><option value="#8B5CF6">曜石紫</option>
           </select>
@@ -2373,6 +2350,31 @@
     </div>
   </div>
 
+  <!-- ==================== NET WORTH SNAPSHOT MODAL (v2.4) ==================== -->
+  <div class="modal-backdrop" id="nwSnapshotModal" onclick="if(event.target===this) closeNwSnapshotModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">📸 記錄／補登淨資產快照</h2>
+        <button class="sheet-close" onclick="closeNwSnapshotModal()">×</button>
+      </div>
+      <div class="field"><label>記錄月份 *</label><input type="month" id="nwSnapYm" /></div>
+      <div class="form-grid">
+        <div class="field"><label>銀行與現金 (TWD)</label><input type="number" id="nwSnapCash" inputmode="decimal" placeholder="0" oninput="updateNwModalPreview()" /></div>
+        <div class="field"><label>台股 / ETF 淨值</label><input type="number" id="nwSnapEtf" inputmode="decimal" placeholder="0" oninput="updateNwModalPreview()" /></div>
+      </div>
+      <div class="field"><label>信用卡待繳與貸款負債 (TWD)</label><input type="number" id="nwSnapDebt" inputmode="decimal" placeholder="0" oninput="updateNwModalPreview()" /></div>
+      <div class="sync-status-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:12.5px;color:var(--text-sec);">試算淨資產</span>
+        <strong id="nwSnapPreviewVal" style="font-size:18px;color:var(--income);">$0</strong>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="saveNwSnapshotModal()">儲存快照</button>
+        <button type="button" class="btn btn-danger" id="nwSnapDelBtn" style="display:none;flex:0.45;" onclick="deleteNwSnapshotModal()">刪除</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== BUDGET MODAL ==================== -->
   <div class="modal-backdrop" id="budgetModal" onclick="if(event.target===this) closeBudgetModal()">
     <div class="sheet">
@@ -2389,14 +2391,14 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
-  <script src="./js/receipt-db.js?v=2.3"></script>
-  <script src="./js/sync-queue.js?v=2.3"></script>
-  <script src="./js/milkfrog-ui.js?v=2.3"></script>
-  <script src="./js/shop-compare.js?v=2.3"></script>
-  <script src="./js/app-core.js?v=2.3"></script>
-  <script src="./js/app-ledger.js?v=2.3"></script>
-  <script src="./js/app-quickadd.js?v=2.3"></script>
-  <script src="./js/app-tools.js?v=2.3"></script>
-  <script src="./js/app-features.js?v=2.3"></script>
+  <script src="./js/receipt-db.js?v=2.4"></script>
+  <script src="./js/sync-queue.js?v=2.4"></script>
+  <script src="./js/milkfrog-ui.js?v=2.4"></script>
+  <script src="./js/app-insights.js?v=2.4"></script>
+  <script src="./js/app-core.js?v=2.4"></script>
+  <script src="./js/app-ledger.js?v=2.4"></script>
+  <script src="./js/app-quickadd.js?v=2.4"></script>
+  <script src="./js/app-tools.js?v=2.4"></script>
+  <script src="./js/app-features.js?v=2.4"></script>
 </body>
 </html>

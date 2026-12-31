@@ -710,8 +710,28 @@
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : 'var(--accent)');
+
+      // 📍 預算條「今天時間進度線」
+      const timeMarker = document.getElementById('budgetTimeMarker');
+      if (timeMarker) {
+        if (todayS >= curCycle.startStr && todayS <= curCycle.endStr) {
+          const elapsedDays = Math.max(1, Math.round((todayDt - curCycle.start) / 86400000) + 1);
+          const timePct = Math.min(98, Math.max(2, Math.round((elapsedDays / totalCycleDays) * 100)));
+          timeMarker.style.display = 'block';
+          timeMarker.style.left = `${timePct}%`;
+          timeMarker.title = `週期時間進度 ${timePct}%（第 ${elapsedDays}/${totalCycleDays} 天）`;
+        } else {
+          timeMarker.style.display = 'none';
+        }
+      }
+
       if (window.MilkFrogUI && MilkFrogUI.updateMood) {
         MilkFrogUI.updateMood(expSum, incSum, budget, remain, safePerDay, monthTx.length, homeCashBank, remDays);
+      }
+      if (window.AppInsights) {
+        AppInsights.renderCardDueBanner();
+        AppInsights.renderFixedExpenseRadar();
+        AppInsights.renderStreakUI();
       }
 
       renderCalendarView(monthTx);
@@ -1093,14 +1113,14 @@
         hintEl.innerHTML = `💡 目前待繳金額：<strong style="color:var(--expense)">${fmtMoneyRaw(cc.currentDue)}</strong>（無未到期分期）`;
       }
     }
-    function openPayCardModal() {
+    function openPayCardModal(targetCardId = '') {
       const opts = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
       document.getElementById('pcSourceAcc').innerHTML = opts;
       document.getElementById('pcMidAcc').innerHTML = opts;
       document.getElementById('pcCardAcc').innerHTML = opts;
-      const ctbc = accounts.find(a => /中信/.test(a.name)) || accounts[0];
+      const ctbc = accounts.find(a => /中信/.test(a.name)) || accounts.find(a => a.group === 'bank') || accounts[0];
       const taishin = accounts.find(a => /台新/.test(a.name) && a.group !== 'credit') || accounts[1] || accounts[0];
-      const card = accounts.find(a => a.group === 'credit') || accounts[accounts.length - 1];
+      const card = (targetCardId && accounts.find(a => a.id === targetCardId)) || accounts.find(a => a.group === 'credit') || accounts[accounts.length - 1];
       if (ctbc) document.getElementById('pcSourceAcc').value = ctbc.id;
       if (taishin) document.getElementById('pcMidAcc').value = taishin.id;
       if (card) document.getElementById('pcCardAcc').value = card.id;
@@ -1177,7 +1197,7 @@
 
       const container = document.getElementById('etfListContainer');
       if (!stats.items.length) {
-        container.innerHTML = '<div class="card empty-state">尚未新增統一證券 ETF<br>點擊上方「＋ 新增統一 ETF」開始每小時追蹤損益</div>';
+        container.innerHTML = '<div class="card empty-state">尚未新增台股 / ETF 持股<br>點擊上方「＋ 新增台股 / ETF」即可追蹤即時損益與配息</div>';
         return;
       }
       container.innerHTML = stats.items.map(it => {
@@ -1223,7 +1243,7 @@
     function openEtfModal(id = '') {
       const h = id ? etfHoldings.find(x => x.id === id) : null;
       document.getElementById('etfEditId').value = h ? h.id : '';
-      document.getElementById('etfModalTitle').textContent = h ? `編輯 ${h.symbol}` : '新增統一證券 ETF';
+      document.getElementById('etfModalTitle').textContent = h ? `編輯 ${h.symbol}` : '新增台股 / ETF';
       document.getElementById('etfSymbol').value = h ? h.symbol : '';
       document.getElementById('etfName').value = h ? (h.name || '') : '';
       document.getElementById('etfShares').value = h ? h.shares : '';
@@ -1303,7 +1323,7 @@
       if (accId) {
         const tx = {
           id: 'etfbuy_' + Date.now(), type: 'expense', amount: Math.floor(newBuyCost) + buyFee,
-          category: '其他', subcat: '雜項支出', title: `統一證券買進 ${h.symbol} (${addShares}股)`,
+          category: '其他', subcat: '雜項支出', title: `台股買進 ${h.symbol} (${addShares}股)`,
           accountId: accId, date: todayStr(), status: 'confirmed', tags: ['定期定額'],
           note: `成交價 $${buyPrice} · 手續費 $${buyFee} · 新均價 $${h.avgCost}`, photo: '', updatedAt: Date.now()
         };
@@ -1336,7 +1356,7 @@
         id: 'etfdiv_' + Date.now(), type: 'income', amount: amt,
         category: '回饋投資', subcat: 'ETF配息', title: `${h.symbol} 現金股利入帳`,
         accountId: accId, date, status: 'confirmed', tags: ['配息'],
-        note: '統一證券 ETF 配息', photo: '', updatedAt: Date.now()
+        note: '台股 / ETF 配息', photo: '', updatedAt: Date.now()
       };
       transactions.unshift(tx); saveAllData(true); syncTxUpsertToCloud(tx);
       closeEtfDivModal(); renderAll();
@@ -1635,6 +1655,10 @@
       srEl.textContent = `${saveRate}%`;
       srEl.style.color = saveRate >= 20 ? 'var(--income)' : (saveRate >= 0 ? 'var(--amber)' : 'var(--expense)');
       renderLocalReportInsights({ scopeExp, scopeInc, saveRate, daysSpan, scopedAll, prevExpForMom });
+      if (window.AppInsights) {
+        AppInsights.renderSamePeriodCompareBox(getCycleDateRange(viewYear, viewMonth));
+        AppInsights.renderFixedExpenseRadar();
+      }
 
       const targetTx = scopedAll.filter(t => t.type === repChartType);
       const total = targetTx.reduce((s, t) => s + Number(t.amount || 0), 0);

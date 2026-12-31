@@ -19,6 +19,7 @@
     const STORE_PIN       = 'smartexpense_v18_pin_hash';
     const STORE_MERCHANTS = 'smartexpense_v195_merchant_rules';
     const STORE_TEMPLATES = 'smartexpense_v196_quick_templates';
+    const STORE_NW_SNAPS  = 'smartexpense_v24_nw_snapshots';
     const STORE_ONBOARD   = 'smartexpense_v196_onboarded';
     const STORE_LEGACY_KEY = 'smartexpense_v20_last_legacy_key';
     const STORE_FB_CONFIG  = 'smartexpense_v20_fb_config';
@@ -90,6 +91,7 @@
     let qaSmartMultiPending = [];
     let qaVoiceRec = null;
     let quickTemplates = [];
+    let netWorthSnapshots = [];
     let qaCurrency = 'TWD';
     let dismissedBillKeys = {};
 
@@ -942,6 +944,7 @@ service cloud.firestore {
           if (Array.isArray(d.loans)) loans = d.loans;
           if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
           if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
+          if (Array.isArray(d.netWorthSnapshots)) netWorthSnapshots = d.netWorthSnapshots;
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
@@ -1027,6 +1030,7 @@ service cloud.firestore {
         if (Array.isArray(d.loans)) loans = d.loans;
         if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
         if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
+          if (Array.isArray(d.netWorthSnapshots)) netWorthSnapshots = d.netWorthSnapshots;
 
         const existingMap = new Map(transactions.map(t => [t.id, t]));
         let copiedTx = 0;
@@ -1081,7 +1085,7 @@ service cloud.firestore {
       try {
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, updatedAt: Date.now()
         }, { merge: true });
         if (window.OfflineSyncQueue) OfflineSyncQueue.markMetaDone();
         cloudLastSync = nowTimeStr();
@@ -1174,7 +1178,7 @@ service cloud.firestore {
         if (snap.meta) {
           await ref.set({
             accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-            recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
+            recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, updatedAt: Date.now()
           }, { merge: true });
           OfflineSyncQueue.markMetaDone();
           syncedCount++;
@@ -1217,7 +1221,7 @@ service cloud.firestore {
         setCloudUI('syncing');
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
-          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, updatedAt: Date.now()
+          recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, updatedAt: Date.now()
         }, { merge: true });
         for (let i = 0; i < transactions.length; i += 400) {
           const slice = transactions.slice(i, i + 400);
@@ -1289,6 +1293,7 @@ service cloud.firestore {
         localStorage.setItem(STORE_LOANS, JSON.stringify(loans));
         localStorage.setItem(STORE_MERCHANTS, JSON.stringify(merchantRules));
         localStorage.setItem(STORE_TEMPLATES, JSON.stringify(quickTemplates));
+        localStorage.setItem(STORE_NW_SNAPS, JSON.stringify(netWorthSnapshots));
       } catch { showToast('本機空間不足，請先匯出 JSON 備份'); }
     }
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
@@ -1331,6 +1336,7 @@ service cloud.firestore {
       try { const lp = JSON.parse(localStorage.getItem(STORE_LEDGERS) || 'null'); ledgerProfiles = Array.isArray(lp) ? lp : []; } catch { ledgerProfiles = []; }
       try { const mr = JSON.parse(localStorage.getItem(STORE_MERCHANTS) || '{}'); merchantRules = (mr && typeof mr === 'object') ? mr : {}; } catch { merchantRules = {}; }
       try { const qt = JSON.parse(localStorage.getItem(STORE_TEMPLATES) || 'null'); quickTemplates = (Array.isArray(qt) && qt.length) ? qt : buildDefaultQuickTemplates(); } catch { quickTemplates = buildDefaultQuickTemplates(); }
+      try { const nws = JSON.parse(localStorage.getItem(STORE_NW_SNAPS) || 'null'); netWorthSnapshots = Array.isArray(nws) ? nws : []; } catch { netWorthSnapshots = []; }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
       saveLocalOnly();
     }
@@ -1386,12 +1392,18 @@ service cloud.firestore {
       renderAccounts(); renderEtfPortfolio();
     }
     function switchReportSub(sub) {
-      const target = (sub === 'budgets') ? 'budgets' : 'analytics';
-      ['analytics', 'budgets'].forEach(k => {
-        document.getElementById('rep-' + k).style.display = k === target ? 'block' : 'none';
-        document.getElementById('repSeg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === target);
+      const allowed = ['analytics', 'networth', 'annual', 'budgets'];
+      const target = allowed.includes(sub) ? sub : 'analytics';
+      allowed.forEach(k => {
+        const pane = document.getElementById('rep-' + k);
+        const btn = document.getElementById('repSeg' + k[0].toUpperCase() + k.slice(1));
+        if (pane) pane.style.display = k === target ? 'block' : 'none';
+        if (btn) btn.classList.toggle('active', k === target);
       });
-      renderReports(); renderCategoryBudgets();
+      if (target === 'analytics') renderReports();
+      else if (target === 'budgets') renderCategoryBudgets();
+      else if (target === 'networth' && window.AppInsights) AppInsights.renderNetWorthTrend();
+      else if (target === 'annual' && window.AppInsights) AppInsights.renderAnnualWrapped();
     }
     const MORE_PANEL_TITLES = {
       ledgers:    '📚 多帳本切換與共享',
@@ -1401,7 +1413,7 @@ service cloud.firestore {
       ota:        '📲 App 版本與一鍵更新',
       debts:      '🤝 借還款 / 代墊追蹤',
       recurring:  '🔁 固定收支與訂閱',
-      compare:    '🛒 網購比價・單價・分攤',
+      compare:    '⚖️ 單價比價與聚餐分攤',
       reconcile:  '🔍 網銀帳單抓漏對帳',
       dedup:      '🧹 重複明細清理',
       invoice:    '🧾 台灣電子發票 QR',

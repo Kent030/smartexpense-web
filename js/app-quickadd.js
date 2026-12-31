@@ -131,6 +131,31 @@
         const balLabel = a.group === 'credit'
           ? (bal < 0 ? `已刷 ${fmtMoney(Math.abs(bal))}` : '已繳清')
           : fmtMoney(bal);
+        let cardHintHtml = '';
+        if (a.group === 'credit') {
+          const hints = [];
+          const rate = Number(a.cashbackRate || 0);
+          const cap = Number(a.cashbackCap || 0);
+          if (rate > 0) {
+            if (cap > 0) {
+              const cyc = getCycleDateRange(viewYear, viewMonth);
+              const used = transactions.filter(t => t.type === 'expense' && t.accountId === a.id && isTxInCycle(t, cyc)).reduce((s, t) => s + Number(t.amount || 0), 0);
+              const remCap = Math.max(0, cap - used);
+              hints.push(remCap > 0 ? `🎁剩${fmtMoney(remCap)}` : '🎁已滿額');
+            } else {
+              hints.push(`🎁${rate}%`);
+            }
+          }
+          const bDay = parseInt(a.billingDay || 0, 10);
+          if (bDay >= 1 && bDay <= 28) {
+            const todayD = new Date().getDate();
+            const daysSinceBill = (todayD - bDay + 31) % 31;
+            const daysToBill = daysUntilBillingDay(bDay);
+            if (daysSinceBill >= 0 && daysSinceBill <= 3) hints.push('✨剛結帳');
+            else if (daysToBill <= 3) hints.push(`⏳${daysToBill}天結帳`);
+          }
+          if (hints.length) cardHintHtml = `<div class="qa-acc-hint">${hints.join(' · ')}</div>`;
+        }
         const styleStr = isActive ? `border-color:${color};background:${color}1F;` : '';
         return `
           <button type="button" class="qa-acc-card ${isActive ? 'active' : ''}" style="${styleStr}" onclick="selectQaAccount('${escapeHtml(a.id)}')">
@@ -138,6 +163,7 @@
             <div class="qa-acc-text">
               <div class="qa-acc-name">${escapeHtml(a.name)}</div>
               <div class="qa-acc-bal">${balLabel}</div>
+              ${cardHintHtml}
             </div>
           </button>`;
       }).join('');
@@ -689,6 +715,13 @@
         payload.category = qaCategory; payload.subcat = qaSubcat;
         payload.accountId = accId;
         payload.title = titleInput || qaSubcat || qaCategory;
+      }
+      if (!id && qaType !== 'transfer' && window.AppInsights && AppInsights.findPossibleDuplicateTx) {
+        const dup = AppInsights.findPossibleDuplicateTx(qaType, amount, date, payload.accountId);
+        if (dup) {
+          const okDup = confirm(`🐸 奶蛙防呆提醒：${date} 同帳戶已有一筆相同金額 ${fmtMoneyRaw(amount)}（${dup.title || dup.category}）的紀錄。\n\n確定這不是重複記帳、仍要儲存嗎？`);
+          if (!okDup) return;
+        }
       }
       if (qaType !== 'transfer' && titleInput) learnMerchantRule(titleInput, qaType, qaCategory, qaSubcat, payload.accountId);
       if (id) { const idx = transactions.findIndex(t => t.id === id); if (idx >= 0) transactions[idx] = payload; }

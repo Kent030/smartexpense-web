@@ -147,7 +147,7 @@
             settings,
             etfHoldings: [], etfPrices: {}, bankReportedBal: {},
             recurringRules: [], categoryBudgets: {}, customCats: { expense: [], income: [] },
-            debts: [], savingGoals: [], loans: [], merchantRules: {}, quickTemplates: buildDefaultQuickTemplates(),
+            debts: [], savingGoals: [], loans: [], merchantRules: {}, quickTemplates: buildDefaultQuickTemplates(), netWorthSnapshots: [],
             updatedAt: Date.now()
           });
         }
@@ -517,7 +517,7 @@
         if (ch === 'bnpl_app') prov.placeholder = '例：二十一世紀、銀角零卡、樂分期';
         else if (ch === 'paper') prov.placeholder = '例：7-11條碼繳費、機車行紙本';
         else if (ch === 'bank_loan') prov.placeholder = '例：中信信貸、台灣銀行學貸';
-        else prov.placeholder = '例：台新信用卡、中信信用卡';
+        else prov.placeholder = '例：主力信用卡、銀行信貸';
       }
       if (ch === 'bank_loan') setLoanCalcMode('rate');
     }
@@ -1942,11 +1942,17 @@
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderMoreMenuStatuses(); renderShortcutBuilderPanel(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); if (window.ShopCompare && ShopCompare.render) ShopCompare.render(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderShortcutBuilderPanel(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
       renderLedger(); renderAccounts(); renderEtfPortfolio(); renderReports(); renderCategoryBudgets(); renderTools();
+      if (window.AppInsights) {
+        const nwPane = document.getElementById('rep-networth');
+        const anPane = document.getElementById('rep-annual');
+        if (nwPane && nwPane.style.display !== 'none') AppInsights.renderNetWorthTrend();
+        if (anPane && anPane.style.display !== 'none') AppInsights.renderAnnualWrapped();
+      }
     }
 
 
@@ -2039,8 +2045,11 @@
         sub = (allCats[0].subs && allCats[0].subs[0]) || '';
       }
 
-      // Mode A: Instant background auto-save (auto=1 and valid amount)
-      if (isAuto && amount > 0 && type !== 'transfer') {
+      // Mode A: Instant background auto-save (auto=1 and valid amount, with duplicate guard!)
+      const apDup = (!isTest && amount > 0 && type !== 'transfer' && window.AppInsights && AppInsights.findPossibleDuplicateTx)
+        ? AppInsights.findPossibleDuplicateTx(type, amount, dateVal, accId)
+        : null;
+      if (isAuto && amount > 0 && type !== 'transfer' && !apDup) {
         const finalTitle = title || sub || cat || 'Apple Pay 消費';
         const tx = {
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -2193,7 +2202,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.3';
+    const APP_VERSION = 'v2.4';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
