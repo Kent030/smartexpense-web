@@ -1718,7 +1718,7 @@
       const dr = document.getElementById('heroExtraDrawer');
       const txt = document.getElementById('heroExpandBtnText');
       if (dr) dr.classList.toggle('open', !!openState);
-      if (txt) txt.textContent = openState ? '收合帳戶 ▴' : '帳戶明細 ▾';
+      if (txt) txt.textContent = openState ? '收合 ▴' : '詳情 ▾';
     }
 
     function toggleHeroExtraDrawer() {
@@ -2193,7 +2193,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v21.1';
+    const APP_VERSION = 'v2.0';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 

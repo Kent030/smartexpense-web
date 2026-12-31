@@ -66,7 +66,7 @@
     let recurringRules = [];
     let categoryBudgets = {}; // { '飲食': 8000, ... }
     let customCats = { expense: [], income: [] };
-    let settings = { theme: 'dark', monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
+    let settings = { theme: 'light', simpleMode: true, heroMetric: 'expense', v2CozyInit: true, monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
     let debts = [];
@@ -915,7 +915,19 @@ service cloud.firestore {
           if (cloudCfg?.isShared) activeSharedDocData = d;
           suppressRemoteWrite = true;
           if (Array.isArray(d.accounts) && d.accounts.length) accounts = d.accounts;
-          if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
+          if (d.settings) {
+            const needV2Cozy = !d.settings.v2CozyInit && localStorage.getItem('smartexpense_v2_cozy_init') === '1';
+            settings = { ...settings, ...d.settings };
+            if (needV2Cozy) {
+              settings.theme = 'light';
+              settings.simpleMode = true;
+              settings.heroMetric = settings.heroMetric || 'expense';
+              settings.v2CozyInit = true;
+              setTimeout(() => { if (!suppressRemoteWrite) syncMetaToCloud(); }, 400);
+            }
+            applyTheme(settings.theme); applyPrivacyUI();
+            if (typeof applySimpleModeUI === 'function') applySimpleModeUI();
+          }
           if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
           if (d.etfPrices && typeof d.etfPrices === 'object') etfPrices = { ...etfPrices, ...d.etfPrices };
           if (d.bankReportedBal && typeof d.bankReportedBal === 'object') bankReportedBal = { ...bankReportedBal, ...d.bankReportedBal };
@@ -989,7 +1001,19 @@ service cloud.firestore {
         }
         const d = oldMetaSnap.exists ? oldMetaSnap.data() : {};
         if (Array.isArray(d.accounts) && d.accounts.length) accounts = d.accounts;
-        if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
+        if (d.settings) {
+            const needV2Cozy = !d.settings.v2CozyInit && localStorage.getItem('smartexpense_v2_cozy_init') === '1';
+            settings = { ...settings, ...d.settings };
+            if (needV2Cozy) {
+              settings.theme = 'light';
+              settings.simpleMode = true;
+              settings.heroMetric = settings.heroMetric || 'expense';
+              settings.v2CozyInit = true;
+              setTimeout(() => { if (!suppressRemoteWrite) syncMetaToCloud(); }, 400);
+            }
+            applyTheme(settings.theme); applyPrivacyUI();
+            if (typeof applySimpleModeUI === 'function') applySimpleModeUI();
+          }
         if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
         if (d.etfPrices && typeof d.etfPrices === 'object') etfPrices = { ...etfPrices, ...d.etfPrices };
         if (d.bankReportedBal && typeof d.bankReportedBal === 'object') bankReportedBal = { ...bankReportedBal, ...d.bankReportedBal };
@@ -1269,7 +1293,17 @@ service cloud.firestore {
 
     function loadAll() {
       try { const st = JSON.parse(localStorage.getItem(STORE_SETTINGS) || 'null'); if (st) settings = { ...settings, ...st }; } catch {}
+      try {
+        if (!localStorage.getItem('smartexpense_v2_cozy_init')) {
+          settings.theme = 'light';
+          settings.simpleMode = true;
+          settings.heroMetric = 'expense';
+          settings.v2CozyInit = true;
+          localStorage.setItem('smartexpense_v2_cozy_init', '1');
+        }
+      } catch {}
       applyTheme(settings.theme); applyPrivacyUI();
+      if (typeof applySimpleModeUI === 'function') applySimpleModeUI();
       try { const a = JSON.parse(localStorage.getItem(STORE_ACCOUNTS) || 'null'); accounts = (Array.isArray(a) && a.length) ? a : buildUniversalDefaultAccounts(); } catch { accounts = buildUniversalDefaultAccounts(); }
       try { const t = localStorage.getItem(STORE_TX); transactions = t ? JSON.parse(t) : []; } catch { transactions = []; }
       if (window.ReceiptDB && ReceiptDB.hydrateAll) {
@@ -1302,7 +1336,7 @@ service cloud.firestore {
       settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       const _tBtn = document.getElementById('themeToggleBtn'); if (_tBtn) _tBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0B0E14' : '#F2F4F8');
+      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#1A1815' : '#FAF6EE');
       const swT = document.getElementById('moreThemeSwitch'); if (swT) swT.classList.toggle('on', theme === 'dark');
     }
     function toggleTheme() { applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); saveAllData(true); }
@@ -1318,7 +1352,7 @@ service cloud.firestore {
 
     // ==================== NAVIGATION ====================
     const TAB_META = {
-      ledger:   ['明細', '極速流水與月曆 · 網銀自動收件匣'],
+      ledger:   ['奶蛙記帳', '溫柔記帳 · 陪你存錢'],
       accounts: ['資產與帳戶', '資產總覽 · 銀行卡片 · 台股 ETF'],
       reports:  ['統計報表', '多維報表 · Top 10 · 多重預算'],
       tools:    ['更多功能', '雲端同步 · 進階工具 · 備份設定']

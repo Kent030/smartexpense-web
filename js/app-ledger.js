@@ -697,11 +697,14 @@
       const remDays = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? Math.max(1, daysInMon - now.getDate() + 1) : daysInMon;
       const safePerDay = remain > 0 ? Math.floor(remain / remDays) : 0;
 
-      document.getElementById('budgetLabel').textContent = `本月預算 ${fmtMoney(budget)} (${pct}%)`;
-      document.getElementById('budgetRemain').textContent = remain >= 0 ? `剩餘日均 ${fmtMoney(safePerDay)}/天` : `已超支 ${fmtMoney(-remain)}`;
+      document.getElementById('budgetLabel').textContent = `本月預算 ${fmtMoney(budget)} · 已用 ${pct}%`;
+      document.getElementById('budgetRemain').textContent = remain >= 0 ? `每日可花 ${fmtMoney(safePerDay)}` : `已超支 ${fmtMoney(-remain)}`;
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
-      bar.style.background = pct >= 100 ? '#FB7185' : (pct >= 80 ? '#FBBF24' : '#34D399');
+      bar.style.background = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : 'var(--accent)');
+      if (window.MilkFrogUI && MilkFrogUI.updateMood) {
+        MilkFrogUI.updateMood(expSum, incSum, budget, remain, safePerDay, monthTx.length, homeCashBank);
+      }
 
       renderCalendarView(monthTx);
 
@@ -715,6 +718,12 @@
       }).join('');
 
       const kw = (document.getElementById('ledgerSearch').value || '').trim().toLowerCase();
+      const sBtn = document.getElementById('ledgerSearchToggleBtn');
+      if (sBtn) {
+        const hasFilter = !!(kw || ledgerFilter !== '全部');
+        sBtn.classList.toggle('active', hasFilter || (document.getElementById('ledgerSearchDrawer')?.style.display === 'block'));
+        sBtn.textContent = hasFilter ? '🔍 篩選中' : '🔍 搜尋篩選';
+      }
       let list = selectedCalDate ? monthTx.filter(t => t.date === selectedCalDate) : monthTx;
       if (ledgerFilter === '支出') list = list.filter(t => t.type === 'expense');
       else if (ledgerFilter === '收入') list = list.filter(t => t.type === 'income');
@@ -738,7 +747,7 @@
 
       const container = document.getElementById('ledgerContainer');
       if (!list.length) {
-        container.innerHTML = '<div class="card empty-state">目前沒有符合條件的明細<br>點下方中間「＋」按鈕 3 秒記一筆</div>';
+        container.innerHTML = (window.MilkFrogUI && MilkFrogUI.getEmptyHtml) ? MilkFrogUI.getEmptyHtml() : '<div class="card empty-state">目前沒有符合條件的明細<br>點下方中間「＋ 記一筆」按鈕 3 秒記一筆</div>';
         return;
       }
 

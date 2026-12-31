@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SmartExpense" />
-  <meta name="theme-color" id="metaThemeColor" content="#0B0E14" />
+  <meta name="theme-color" id="metaThemeColor" content="#FAF6EE" />
   <title>SmartExpense · 智慧記帳錢包</title>
     <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./favicon.png?v=cny2026">
@@ -43,7 +43,7 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=21.1">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.0">
 </head>
 <body>
   <header class="topbar">
@@ -99,28 +99,66 @@
             <div id="upcomingBillsList"></div>
           </div>
 
-          <!-- Compact Hero Card (預設收合帳戶條與淨值，第一屏直接看明細) -->
-          <div class="hero-card">
+          <!-- 奶蛙暖系互動主卡片（v2.0 瘦身版：一眼看花費＋奶蛙預算反應） -->
+          <div class="hero-card" id="homeHeroCard" data-mood="fresh">
             <div class="hero-top">
               <div class="month-pill">
                 <button onclick="shiftMonth(-1)" aria-label="上個月">‹</button>
                 <span id="monthLabel">2026 年 12 月</span>
                 <button onclick="shiftMonth(1)" aria-label="下個月">›</button>
               </div>
-              <div class="view-toggle">
-                <button id="viewModeListBtn" class="active" onclick="setLedgerViewMode('list')">列表</button>
-                <button id="viewModeCalBtn" onclick="setLedgerViewMode('calendar')">月曆</button>
-              </div>
-            </div>
-            <div class="hero-label">總可用餘額（銀行＋現金）· <span id="heroCountBadge">0 筆</span></div>
-            <div class="hero-bal-row">
-              <div class="hero-amount" id="heroTotalBalance" style="margin:0;cursor:pointer;" onclick="toggleHeroExtraDrawer()">$0</div>
               <button type="button" class="hero-expand-btn" id="heroExpandBtn" onclick="toggleHeroExtraDrawer()">
                 <span class="hero-expand-dot"></span>
-                <span id="heroExpandBtnText">帳戶明細 ▾</span>
+                <span id="heroExpandBtnText">詳情 ▾</span>
               </button>
             </div>
+
+            <!-- 核心焦點：單一大數字 ＋ 互動式奶蛙角色 -->
+            <div class="mf-hero-main">
+              <div class="mf-hero-left">
+                <div class="mf-primary-label">
+                  <span id="heroPrimaryLabel">本月已花費</span>
+                  <span style="opacity:0.65;">·</span>
+                  <span id="heroCountBadge">0 筆</span>
+                </div>
+                <div class="mf-primary-amount" id="heroPrimaryValue" onclick="toggleHeroPrimaryMetric()" title="點擊切換「本月已花 / 可用餘額」">$0</div>
+                <button type="button" class="mf-sub-pill" id="heroSubMetricPill" onclick="toggleHeroPrimaryMetric()">可用餘額 $0 ⇄</button>
+                <span id="heroTotalBalance" style="display:none;">$0</span>
+              </div>
+              <button type="button" class="mf-stage-btn" id="milkFrogStage" onclick="pokeMilkFrog()" aria-label="戳一下奶蛙互動" title="點我跟奶蛙互動"></button>
+            </div>
+
+            <!-- 奶蛙狀態互動氣泡 -->
+            <div class="mf-speech-bubble" onclick="pokeMilkFrog()">
+              <span class="mf-speech-tag">奶蛙說</span>
+              <span id="milkFrogSpeech" style="flex:1;min-width:0;">新的一個月開始啦！點下方「＋ 記一筆」吧 ✨</span>
+            </div>
+
+            <!-- 溫潤圓角預算條 -->
+            <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
+              <div class="budget-head">
+                <span id="budgetLabel">本月預算 $15,000</span>
+                <span id="budgetRemain">每日可花 $0</span>
+              </div>
+              <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
+            </div>
+
+            <!-- 可收合詳情抽屜（帳戶明細、收支三欄、含ETF淨值、月曆切換） -->
             <div id="heroExtraDrawer" class="hero-extra-drawer">
+              <div class="hero-stats three" style="margin-bottom:8px;">
+                <div>
+                  <div class="hero-stat-label">本月收入</div>
+                  <div class="hero-stat-val hero-stat-val-inc" id="heroIncome">$0</div>
+                </div>
+                <div>
+                  <div class="hero-stat-label">本月支出</div>
+                  <div class="hero-stat-val hero-stat-val-exp" id="heroExpense">$0</div>
+                </div>
+                <div>
+                  <div class="hero-stat-label">本月結餘</div>
+                  <div class="hero-stat-val" id="heroBalance">$0</div>
+                </div>
+              </div>
               <div class="hero-extra-pills">
                 <button type="button" class="hero-net-pill" id="heroNetWorthPill" onclick="switchTab('accounts')">含ETF淨值 $0 ›</button>
                 <div id="heroSafeBalWrap" style="display:none;">
@@ -128,27 +166,12 @@
                 </div>
               </div>
               <div id="heroAccStrip" class="hero-acc-strip"></div>
-            </div>
-            <div class="hero-stats three">
-              <div>
-                <div class="hero-stat-label">本月收入</div>
-                <div class="hero-stat-val" id="heroIncome" style="color:#6EE7B7">$0</div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                <div class="view-toggle" style="background:var(--hero-sub-box);border:1px solid var(--hero-pill-border);">
+                  <button id="viewModeListBtn" class="active" style="color:var(--hero-text);" onclick="setLedgerViewMode('list')">列表</button>
+                  <button id="viewModeCalBtn" style="color:var(--hero-text);" onclick="setLedgerViewMode('calendar')">月曆</button>
+                </div>
               </div>
-              <div>
-                <div class="hero-stat-label">本月支出</div>
-                <div class="hero-stat-val" id="heroExpense" style="color:#FDA4AF">$0</div>
-              </div>
-              <div>
-                <div class="hero-stat-label">本月結餘</div>
-                <div class="hero-stat-val" id="heroBalance">$0</div>
-              </div>
-            </div>
-            <div class="budget-wrap" onclick="switchTab('reports');switchReportSub('budgets')">
-              <div class="budget-head">
-                <span id="budgetLabel">本月預算 $15,000</span>
-                <span id="budgetRemain">今日可花 $0/天</span>
-              </div>
-              <div class="budget-track"><div class="budget-fill" id="budgetBarFill" style="width:0%"></div></div>
             </div>
           </div>
 
@@ -161,20 +184,43 @@
             <div class="cal-selected-bar" id="calSelectedBar"></div>
           </div>
 
-          <!-- Structured Primary Quick Tools (3-col Grid) + Custom Templates Strip -->
-          <div class="quick-primary-grid">
-            <button type="button" class="quick-primary-btn accent" onclick="openQuickAddVoice()">🎙️ 一句話記帳</button>
-            <button type="button" class="quick-primary-btn" onclick="openCarrierModal()">📱 載具條碼</button>
-            <button type="button" class="quick-primary-btn" onclick="openInvoiceScannerQuick()">🧾 掃發票</button>
+          <!-- 瘦身 3 鍵日常工具列（一眼就懂：載具 / 掃發票 / 語音快捷） -->
+          <div class="mf-quick-bar">
+            <button type="button" class="mf-quick-btn" onclick="openCarrierModal()">
+              <span class="mf-q-ico">📱</span>
+              <span>載具條碼</span>
+            </button>
+            <button type="button" class="mf-quick-btn" onclick="openInvoiceScannerQuick()">
+              <span class="mf-q-ico">🧾</span>
+              <span>掃發票</span>
+            </button>
+            <button type="button" class="mf-quick-btn" id="homeQuickExtrasBtn" onclick="toggleHomeQuickExtras()">
+              <span class="mf-q-ico">⚡</span>
+              <span>快捷／語音</span>
+            </button>
           </div>
-          <div class="quick-strip tpl-only" id="homeQuickStrip"></div>
+
+          <!-- 展開才顯示：一句話語音記帳 ＋ 快捷模板（平時收合保持乾淨） -->
+          <div class="mf-quick-extras-drawer" id="homeQuickExtrasDrawer" style="display:none;">
+            <button type="button" class="btn btn-soft" style="min-height:38px;font-size:13px;margin-bottom:8px;" onclick="openQuickAddVoice()">🎙️ 一句話語音／文字記帳</button>
+            <div class="quick-strip tpl-only" id="homeQuickStrip" style="margin-bottom:0;"></div>
+          </div>
         </div>
 
         <div class="ledger-col-main">
-          <div class="search-bar">
-            <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
+          <div class="mf-ledger-head">
+            <span class="mf-ledger-head-title">📒 近期消費明細</span>
+            <div class="mf-ledger-head-tools">
+              <button type="button" class="mf-tiny-pill" id="ledgerCalQuickBtn" onclick="toggleLedgerCalQuickBtn()">📅 月曆</button>
+              <button type="button" class="mf-tiny-pill" id="ledgerSearchToggleBtn" onclick="toggleLedgerSearchDrawer()">🔍 搜尋篩選</button>
+            </div>
           </div>
-          <div class="chips" id="ledgerFilterChips"></div>
+          <div id="ledgerSearchDrawer" style="display:none;margin-bottom:8px;">
+            <div class="search-bar">
+              <input type="text" class="search-input" id="ledgerSearch" placeholder="🔍 搜尋品項、分類、#標籤、帳戶..." oninput="renderLedger()" />
+            </div>
+            <div class="chips" id="ledgerFilterChips"></div>
+          </div>
           <div id="ledgerContainer"></div>
         </div>
       </div>
@@ -392,7 +438,7 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v21.1</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.0</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 狀態：<span class="more-row-val accent" id="moreRowCloudStatus" style="font-size:12px;">未登入 · 本機</span>
@@ -409,7 +455,7 @@
         </div>
 
         <!-- 2x2 Frequent Tools Quick-Access Grid -->
-        <div class="more-grid-2x2">
+        <div class="more-grid-2x2" id="moreProGrid2x2">
           <button type="button" class="more-tile" onclick="openMorePanel('goals')">
             <div class="more-tile-top">
               <span class="more-tile-ico">🐷</span>
@@ -519,13 +565,22 @@
             <span class="more-group-head-left">⚙️ 系統與個人偏好</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="toggleSimpleMode()">
+              <span class="more-row-left">
+                <span class="more-row-icon">🐸</span>
+                <span class="more-row-title">奶蛙極簡介面（瘦身模式）</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch on" id="moreSimpleModeSwitch"></span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="toggleTheme()">
               <span class="more-row-left">
                 <span class="more-row-icon">🌙</span>
-                <span class="more-row-title">深色外觀模式</span>
+                <span class="more-row-title">暖炭深色模式</span>
               </span>
               <span class="more-row-right">
-                <span class="ios-switch on" id="moreThemeSwitch"></span>
+                <span class="ios-switch" id="moreThemeSwitch"></span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="togglePrivacyMode()">
@@ -562,7 +617,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v21.1 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.0 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -576,6 +631,20 @@
             <span class="more-chev">▾</span>
           </summary>
           <div class="more-list" style="border:none;border-radius:0;">
+            <div id="moreSimpleProShortcut">
+              <button type="button" class="more-row" onclick="openMorePanel('goals')">
+                <span class="more-row-left"><span class="more-row-icon">🐷</span><span class="more-row-title">存錢罐目標</span></span>
+                <span class="more-row-right"><span class="more-chev">›</span></span>
+              </button>
+              <button type="button" class="more-row" onclick="openMorePanel('loans')">
+                <span class="more-row-left"><span class="more-row-icon">🏦</span><span class="more-row-title">貸款與分期</span></span>
+                <span class="more-row-right"><span class="more-chev">›</span></span>
+              </button>
+              <button type="button" class="more-row" onclick="openMorePanel('debts')">
+                <span class="more-row-left"><span class="more-row-icon">🤝</span><span class="more-row-title">借還款追蹤</span></span>
+                <span class="more-row-right"><span class="more-chev">›</span></span>
+              </button>
+            </div>
             <button type="button" class="more-row" onclick="openMorePanel('reconcile')">
               <span class="more-row-left">
                 <span class="more-row-icon">🔍</span>
@@ -877,10 +946,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v21.1</span>
+              <span class="badge blue" id="appVersionBadge">v2.0</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v21.1</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.0</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1380,7 +1449,7 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">🍎 Apple Pay / iPhone 捷徑一秒記帳</h2>
-              <span class="badge green">v21.1 新功能</span>
+              <span class="badge green">Apple Pay 聯動</span>
             </div>
             <p style="font-size:12.5px;color:var(--text-sec);line-height:1.6;margin-bottom:12px;">
               透過 URL 深度連結搭配 iPhone 內建「捷徑 ➔ 自動化 ➔ 交易」，每次感應 Apple Pay 刷卡後會自動帶入<strong>金額、商家名稱、卡片帳戶與智慧分類</strong>，離線時也會自動進入待補推佇列、有網路即同步上雲端。
@@ -1520,9 +1589,12 @@
     </button>
     <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
-      <span>資產/ETF</span>
+      <span>錢包</span>
     </button>
-    <div class="fab-wrap"><button class="fab-btn" onclick="openQuickAdd()" aria-label="快速記帳">＋</button></div>
+    <div class="fab-wrap">
+      <button class="fab-btn" onclick="openQuickAdd()" aria-label="快速記帳">＋</button>
+      <span class="fab-caption">記一筆</span>
+    </div>
     <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
       <span>報表</span>
@@ -2210,12 +2282,13 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
-  <script src="./js/receipt-db.js?v=21.1"></script>
-  <script src="./js/sync-queue.js?v=21.1"></script>
-  <script src="./js/app-core.js?v=21.1"></script>
-  <script src="./js/app-ledger.js?v=21.1"></script>
-  <script src="./js/app-quickadd.js?v=21.1"></script>
-  <script src="./js/app-tools.js?v=21.1"></script>
-  <script src="./js/app-features.js?v=21.1"></script>
+  <script src="./js/receipt-db.js?v=2.0"></script>
+  <script src="./js/sync-queue.js?v=2.0"></script>
+  <script src="./js/milkfrog-ui.js?v=2.0"></script>
+  <script src="./js/app-core.js?v=2.0"></script>
+  <script src="./js/app-ledger.js?v=2.0"></script>
+  <script src="./js/app-quickadd.js?v=2.0"></script>
+  <script src="./js/app-tools.js?v=2.0"></script>
+  <script src="./js/app-features.js?v=2.0"></script>
 </body>
 </html>

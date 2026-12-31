@@ -1,15 +1,16 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v21.1';
+const CACHE_NAME = 'smartexpense-ios-pwa-v2.0';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=21.1',
-  './js/receipt-db.js?v=21.1',
-  './js/sync-queue.js?v=21.1',
-  './js/app-core.js?v=21.1',
-  './js/app-ledger.js?v=21.1',
-  './js/app-quickadd.js?v=21.1',
-  './js/app-tools.js?v=21.1',
-  './js/app-features.js?v=21.1',
+  './assets/styles.css?v=2.0',
+  './js/receipt-db.js?v=2.0',
+  './js/sync-queue.js?v=2.0',
+  './js/milkfrog-ui.js?v=2.0',
+  './js/app-core.js?v=2.0',
+  './js/app-ledger.js?v=2.0',
+  './js/app-quickadd.js?v=2.0',
+  './js/app-tools.js?v=2.0',
+  './js/app-features.js?v=2.0',
   './firebase-config.js',
   './manifest.webmanifest',
   './apple-touch-icon.png?v=cny2026',
@@ -21,7 +22,6 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
       await cache.addAll(ASSETS);
-      // Pre-cache jsQR for 100% offline Taiwan e-invoice scanning when online
       try {
         await cache.add('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js');
       } catch {}
@@ -47,7 +47,6 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Cache-first for offline jsQR CDN bundle
   if (url.href.includes('jsqr@1.4.0/dist/jsQR.min.js')) {
     event.respondWith(
       caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
@@ -63,13 +62,11 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== location.origin) return;
 
-  // Never cache version.json so OTA version checks are always fresh
   if (url.pathname.endsWith('/version.json') || url.searchParams.has('_ota')) {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
   }
 
-  // Network-first with no-store for HTML navigations; fallback to cache when offline
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   event.respondWith(
     fetch(event.request, isNav ? { cache: 'no-store' } : undefined)
