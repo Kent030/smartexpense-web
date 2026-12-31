@@ -1,25 +1,25 @@
-const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.5.1';
+const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.5.2';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=2.5.1',
-  './assets/capybara.png?v=2.5.1',
-  './assets/capybara-avatar.png?v=2.5.1',
-  './assets/capybara-cny-avatar.png?v=2.5.1',
-  './js/receipt-db.js?v=2.5.1',
-  './js/sync-queue.js?v=2.5.1',
-  './js/capybara-ui.js?v=2.5.1',
-  './js/app-insights.js?v=2.5.1',
-  './js/app-core.js?v=2.5.1',
-  './js/app-ledger.js?v=2.5.1',
-  './js/app-quickadd.js?v=2.5.1',
-  './js/app-tools.js?v=2.5.1',
-  './js/app-features.js?v=2.5.1',
+  './assets/styles.css?v=2.5.2',
+  './assets/capybara.png?v=2.5.2',
+  './assets/capybara-avatar.png?v=2.5.2',
+  './assets/capybara-cny-avatar.png?v=2.5.2',
+  './js/receipt-db.js?v=2.5.2',
+  './js/sync-queue.js?v=2.5.2',
+  './js/capybara-ui.js?v=2.5.2',
+  './js/app-insights.js?v=2.5.2',
+  './js/app-core.js?v=2.5.2',
+  './js/app-ledger.js?v=2.5.2',
+  './js/app-quickadd.js?v=2.5.2',
+  './js/app-tools.js?v=2.5.2',
+  './js/app-features.js?v=2.5.2',
   './firebase-config.js',
   './manifest.webmanifest',
-  './apple-touch-icon.png?v=2.5.1',
-  './icon-512.png?v=2.5.1',
-  './favicon.png?v=2.5.1'
+  './apple-touch-icon.png?v=2.5.2',
+  './icon-512.png?v=2.5.2',
+  './favicon.png?v=2.5.2'
 ];
 
 self.addEventListener('install', event => {

@@ -1948,7 +1948,7 @@
       -webkit-backdrop-filter: none !important;
       padding: calc(var(--safe-top) + 10px) 14px 10px;
     }
-    html.ios-pwa-translucent .topbar {
+    html.ios-pwa-standalone .topbar {
       padding-top: calc(var(--safe-top) + 30px) !important;
       padding-bottom: 9px;
     }
