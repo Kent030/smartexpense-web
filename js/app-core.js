@@ -1336,7 +1336,7 @@ service cloud.firestore {
       settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       const _tBtn = document.getElementById('themeToggleBtn'); if (_tBtn) _tBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#1A1815' : '#FAF6EE');
+      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#1B1814' : '#FDF9F0');
       const swT = document.getElementById('moreThemeSwitch'); if (swT) swT.classList.toggle('on', theme === 'dark');
     }
     function toggleTheme() { applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); saveAllData(true); }

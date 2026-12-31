@@ -4,8 +4,8 @@
   "description": "極速視覺化記帳、MOZE 條列選單、麻布多預算看板、信用卡回饋上限、借還款追蹤與台股 ETF 損益",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FAF6EE",
-  "theme_color": "#FAF6EE",
+  "background_color": "#FDF9F0",
+  "theme_color": "#FDF9F0",
   "icons": [
     {
       "src": "./apple-touch-icon.png?v=cny2026",
