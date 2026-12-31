@@ -688,22 +688,30 @@
       document.getElementById('heroExpense').textContent = fmtMoney(expSum);
       document.getElementById('heroIncome').textContent = fmtMoney(incSum);
 
-      // Budget + Safe daily spend
+      // Budget + Safe daily spend (精準依自訂結算週期 curCycle.start ~ curCycle.end 計算剩餘天數)
       const budget = Number(settings.monthlyBudget || 15000);
       const pct = budget > 0 ? Math.min(100, Math.round((expSum / budget) * 100)) : 0;
       const remain = budget - expSum;
-      const now = new Date();
-      const daysInMon = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const remDays = (viewYear === now.getFullYear() && viewMonth === now.getMonth()) ? Math.max(1, daysInMon - now.getDate() + 1) : daysInMon;
+      const todayS = todayStr();
+      const todayDt = parseLocalDate(todayS) || new Date();
+      const totalCycleDays = Math.max(1, Math.round((curCycle.end - curCycle.start) / 86400000) + 1);
+      let remDays = totalCycleDays;
+      if (todayS >= curCycle.startStr && todayS <= curCycle.endStr) {
+        remDays = Math.max(1, Math.round((curCycle.end - todayDt) / 86400000) + 1);
+      } else if (todayS > curCycle.endStr) {
+        remDays = 1;
+      }
       const safePerDay = remain > 0 ? Math.floor(remain / remDays) : 0;
 
-      document.getElementById('budgetLabel').textContent = `本月預算 ${fmtMoney(budget)} · 已用 ${pct}%`;
-      document.getElementById('budgetRemain').textContent = remain >= 0 ? `每日可花 ${fmtMoney(safePerDay)}` : `已超支 ${fmtMoney(-remain)}`;
+      document.getElementById('budgetLabel').textContent = `預算 ${fmtMoney(budget)} · 已用 ${pct}%`;
+      document.getElementById('budgetRemain').textContent = remain >= 0
+        ? `剩餘 ${fmtMoney(remain)} · 剩 ${remDays} 天`
+        : `已超支 ${fmtMoney(-remain)}`;
       const bar = document.getElementById('budgetBarFill');
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--amber)' : 'var(--accent)');
       if (window.MilkFrogUI && MilkFrogUI.updateMood) {
-        MilkFrogUI.updateMood(expSum, incSum, budget, remain, safePerDay, monthTx.length, homeCashBank);
+        MilkFrogUI.updateMood(expSum, incSum, budget, remain, safePerDay, monthTx.length, homeCashBank, remDays);
       }
 
       renderCalendarView(monthTx);
@@ -883,7 +891,17 @@
         totalPnl += pnl;
         totalDiv += divReceived;
 
-        const displayName = (pxObj.name && /[\u4e00-\u9fff]/.test(pxObj.name)) ? pxObj.name : (h.name || pxObj.name || '');
+        const TW_ETF_NAMES = {
+          '0050': '元大台灣50', '0056': '元大高股息', '00878': '國泰永續高股息',
+          '00919': '群益台灣精選高息', '00929': '復華台灣科技優息', '006208': '富邦台50',
+          '00713': '元大台灣高息低波', '00940': '元大台灣價值高息', '0052': '富邦科技',
+          '00692': '富邦公司治理', '00850': '元大臺灣ESG永續', '00900': '富邦特選高股息30',
+          '00939': '統一台灣高息動能', '00915': '凱基優選高股息30', '00757': '統一FANG+',
+          '00679B': '元大美債20年', '00687B': '國泰20年美債', '2330': '台積電'
+        };
+        const rawSym = String(h.symbol || '').trim().toUpperCase();
+        const rawName = (pxObj.name && /[\u4e00-\u9fff]/.test(pxObj.name)) ? pxObj.name : (h.name || pxObj.name || '');
+        const displayName = (rawName && rawName.trim().toUpperCase() !== rawSym) ? rawName.trim() : (TW_ETF_NAMES[rawSym] || '');
         const quoteSrc = pxObj.updatedAt || '';
         return {
           ...h, curPrice, prevClose, rawCost, investCost, hasActualCost,
@@ -961,13 +979,13 @@
       const pEtf = Math.round((etfStats.totalNetVal / grossAssets) * 100);
       const pCash = Math.max(0, 100 - pBank - pEtf);
       document.getElementById('assetAllocBar').innerHTML = `
-        <div class="alloc-seg" style="width:${pBank}%;background:#34D399"></div>
-        <div class="alloc-seg" style="width:${pEtf}%;background:#818CF8"></div>
-        <div class="alloc-seg" style="width:${pCash}%;background:#FBBF24"></div>`;
+        <div class="alloc-seg" style="width:${pBank}%;background:#6EE7B7"></div>
+        <div class="alloc-seg" style="width:${pEtf}%;background:#FDE68A"></div>
+        <div class="alloc-seg" style="width:${pCash}%;background:#FFFDF8"></div>`;
       document.getElementById('assetAllocLegend').innerHTML = `
-        <span><span class="alloc-dot" style="background:#34D399"></span>銀行活存 ${pBank}%</span>
-        <span><span class="alloc-dot" style="background:#818CF8"></span>台股 ETF ${pEtf}%</span>
-        <span><span class="alloc-dot" style="background:#FBBF24"></span>現金/票證 ${pCash}%</span>`;
+        <span><span class="alloc-dot" style="background:#6EE7B7"></span>銀行活存 ${pBank}%</span>
+        <span><span class="alloc-dot" style="background:#FDE68A"></span>台股 ETF ${pEtf}%</span>
+        <span><span class="alloc-dot" style="background:#FFFDF8"></span>現金/票證 ${pCash}%</span>`;
 
       const groups = ['bank', 'credit', 'cash', 'ewallet'];
       document.getElementById('accountsContainer').innerHTML = groups.map(g => {
@@ -985,7 +1003,7 @@
             const usedPct = Math.min(100, Math.round((cc.totalUsed / Math.max(1, limit)) * 100));
             const remBill = daysUntilBillingDay(Number(a.billingDay || 0));
             meta = cc.futureUnbilled > 0
-              ? `本期應繳 ${fmtMoney(cc.currentDue)} · 未到期分期 ${fmtMoney(cc.futureUnbilled)} · 額度 ${usedPct}%`
+              ? `本期應繳 ${fmtMoney(cc.currentDue)} · 額度使用 ${usedPct}%`
               : `已刷 ${fmtMoney(cc.totalUsed)} / 額度 ${fmtMoney(limit)} (${usedPct}%)`;
             balMainText = cc.currentDue > 0 ? fmtMoney(-cc.currentDue) : fmtMoney(0);
             if (cc.futureUnbilled > 0) {
@@ -1146,8 +1164,9 @@
       const roiEl = document.getElementById('etfTotalRoiVal');
       pnlEl.textContent = fmtMoney(stats.totalPnl, true);
       roiEl.textContent = `${stats.totalRoi >= 0 ? '+' : ''}${stats.totalRoi.toFixed(2)}%${stats.totalDiv > 0 ? ' · 息' + fmtMoney(stats.totalDiv) : ''}`;
-      const pnlColor = stats.totalPnl >= 0 ? '#FDA4AF' : '#6EE7B7';
+      const pnlColor = stats.totalPnl >= 0 ? '#FFE4B5' : '#86EFAC';
       pnlEl.style.color = pnlColor; roiEl.style.color = pnlColor;
+      roiEl.classList.add('etf-hero-pill-val');
       document.getElementById('etfFeeToggleBtn').textContent = `含稅費：${includeFee ? '開' : '關'}`;
 
       const times = Object.values(etfPrices).map(p => p.updatedAt).filter(Boolean).sort().reverse();
@@ -1577,7 +1596,7 @@
         daysSpan = Math.max(1, new Set(scopedAll.map(t => t.date)).size);
       }
 
-      document.getElementById('repMonthTitle').textContent = `${titlePrefix}${repChartType === 'expense' ? '支出' : '收入'}分析`;
+      document.getElementById('repMonthTitle').textContent = `${titlePrefix} ${repChartType === 'expense' ? '支出' : '收入'}分析`;
 
       const scopeExp = scopedAll.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const scopeInc = scopedAll.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -1802,11 +1821,11 @@
             </div>`;
         }).join('');
       } else {
-        listHtml += '<div class="sync-status-card" style="margin-bottom:10px;">尚未設定個別分類預算，點下方分類即可建立麻布風格預算卡片。</div>';
+        listHtml += '<div class="sync-status-card" style="margin-bottom:10px;">尚未設定個別分類預算喔～點下方分類就能讓奶蛙幫你盯緊每個分類的預算！</div>';
       }
 
       if (unbudgeted.length) {
-        listHtml += `<div style="font-size:11.5px;font-weight:700;color:var(--text-sec);margin:10px 0 7px;">＋ 點選分類加入預算卡片</div><div class="chips" style="margin-bottom:0;">` +
+        listHtml += `<div style="font-size:11.5px;font-weight:700;color:var(--text-sec);margin:10px 0 7px;">＋ 點選分類加入預算卡片</div><div class="chips budget-add-chips">` +
           unbudgeted.map(c => {
             const spent = spentByCat[c.id] || 0;
             return `<button type="button" class="chip" onclick="promptCategoryBudget('${escapeHtml(c.id)}')">${c.emoji} ${escapeHtml(c.id)}${spent > 0 ? ' (' + fmtMoney(spent) + ')' : ''}</button>`;

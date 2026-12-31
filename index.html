@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SmartExpense" />
-  <meta name="theme-color" id="metaThemeColor" content="#FDF9F0" />
+  <meta name="theme-color" id="metaThemeColor" content="#FDF7EE" />
   <title>SmartExpense · 智慧記帳錢包</title>
     <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./favicon.png?v=cny2026">
@@ -25,6 +25,7 @@
         var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (isStandalone && isIOS) {
+          document.documentElement.classList.add('ios-pwa-standalone');
           var isLandscape = window.innerWidth > window.innerHeight;
           var physH = isLandscape
             ? Math.min(window.screen.width, window.screen.height)
@@ -43,12 +44,12 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.1">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.2">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/milkfrog-avatar.png?v=2.1" alt="奶蛙" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
+      <img src="./assets/milkfrog-cny-avatar.png?v=2.2" alt="奶蛙" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
       <div class="topbar-title-wrap">
         <h1 class="topbar-title" id="headerTitle">明細</h1>
         <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
@@ -130,7 +131,7 @@
 
             <!-- 奶蛙狀態互動氣泡 -->
             <div class="mf-speech-bubble" onclick="pokeMilkFrog()">
-              <span class="mf-speech-tag">奶蛙說</span>
+              <span class="mf-speech-tag" id="milkFrogSpeechTag">🧧 奶蛙賀歲</span>
               <span id="milkFrogSpeech" style="flex:1;min-width:0;">新的一個月開始啦！點下方「＋ 記一筆」吧 ✨</span>
             </div>
 
@@ -434,11 +435,11 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/milkfrog-avatar.png?v=2.1" alt="奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/milkfrog-cny-avatar.png?v=2.2" alt="奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.1</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.2</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 狀態：<span class="more-row-val accent" id="moreRowCloudStatus" style="font-size:12px;">未登入 · 本機</span>
@@ -565,9 +566,18 @@
             <span class="more-group-head-left">⚙️ 系統與個人偏好</span>
           </div>
           <div class="more-list">
+            <button type="button" class="more-row" onclick="toggleCnyMode()">
+              <span class="more-row-left">
+                <span class="more-row-icon">🧧</span>
+                <span class="more-row-title">新春過年限定主題</span>
+              </span>
+              <span class="more-row-right">
+                <span class="ios-switch on" id="moreCnyModeSwitch"></span>
+              </span>
+            </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon">🐸</span>
+                <span class="more-row-icon"><img src="./assets/milkfrog-cny-avatar.png?v=2.2" alt="奶蛙" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
                 <span class="more-row-title">奶蛙極簡介面（瘦身模式）</span>
               </span>
               <span class="more-row-right">
@@ -617,7 +627,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.1 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.2 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -946,10 +956,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v2.1</span>
+              <span class="badge blue" id="appVersionBadge">v2.2</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.1</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.2</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2282,13 +2292,13 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
-  <script src="./js/receipt-db.js?v=2.1"></script>
-  <script src="./js/sync-queue.js?v=2.1"></script>
-  <script src="./js/milkfrog-ui.js?v=2.1"></script>
-  <script src="./js/app-core.js?v=2.1"></script>
-  <script src="./js/app-ledger.js?v=2.1"></script>
-  <script src="./js/app-quickadd.js?v=2.1"></script>
-  <script src="./js/app-tools.js?v=2.1"></script>
-  <script src="./js/app-features.js?v=2.1"></script>
+  <script src="./js/receipt-db.js?v=2.2"></script>
+  <script src="./js/sync-queue.js?v=2.2"></script>
+  <script src="./js/milkfrog-ui.js?v=2.2"></script>
+  <script src="./js/app-core.js?v=2.2"></script>
+  <script src="./js/app-ledger.js?v=2.2"></script>
+  <script src="./js/app-quickadd.js?v=2.2"></script>
+  <script src="./js/app-tools.js?v=2.2"></script>
+  <script src="./js/app-features.js?v=2.2"></script>
 </body>
 </html>
