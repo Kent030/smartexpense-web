@@ -2104,3 +2104,97 @@
       background: rgba(54, 24, 20, 0.94);
       border-color: rgba(245, 195, 66, 0.45);
     }
+
+
+    /* ==================== v2.3 網購實付價比價機 & 奶蛙剁手評估 ==================== */
+    .shop-jump-grid {
+      display: flex; flex-wrap: wrap; gap: 7px;
+    }
+    .shop-jump-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 7px 11px; border-radius: 999px;
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      color: var(--text); font-size: 12px; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .shop-jump-btn:active { transform: scale(0.95); }
+    .shop-jump-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .shop-mini-pills {
+      display: flex; gap: 5px; margin-top: 6px;
+    }
+    .shop-mini-pill {
+      flex: 1; padding: 4px 6px; border-radius: 8px;
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      color: var(--text-sec); font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; text-align: center;
+    }
+    .shop-mini-pill.active {
+      background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+    }
+
+    .shop-live-preview {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; margin-bottom: 10px;
+      background: var(--bg-sub); border: 1px dashed var(--hero-pill-border);
+      font-size: 12.5px; color: var(--text);
+    }
+
+    .shop-offer-card { cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease; }
+    .shop-offer-card:active { transform: scale(0.99); }
+
+    /* 奶蛙剁手評估卡片 */
+    .mf-impulse-card {
+      border: 1.5px solid var(--hero-pill-border) !important;
+      background: var(--hero-bg) !important;
+    }
+    .mf-impulse-card.tone-warn {
+      border-color: rgba(212, 132, 24, 0.42) !important;
+    }
+    .mf-impulse-card.tone-danger {
+      border-color: rgba(204, 92, 78, 0.48) !important;
+    }
+    .mf-impulse-top {
+      display: flex; align-items: center; gap: 11px; margin-bottom: 9px;
+    }
+    .mf-impulse-avatar {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      object-fit: cover; border: 2px solid var(--accent);
+      background: #FFF4DC; box-shadow: 0 3px 10px rgba(154, 62, 42, 0.16);
+    }
+    .mf-impulse-badge {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    }
+    .mf-impulse-badge.tone-safe   { background: var(--income-soft); color: var(--income); }
+    .mf-impulse-badge.tone-mid    { background: var(--accent-soft); color: var(--accent); }
+    .mf-impulse-badge.tone-warn   { background: var(--amber-soft);  color: var(--amber); }
+    .mf-impulse-badge.tone-danger { background: var(--expense-soft); color: var(--expense); }
+
+    .mf-impulse-speech {
+      background: var(--hero-sub-box);
+      border: 1px solid var(--hero-pill-border);
+      border-radius: 13px; padding: 9px 11px;
+      font-size: 12.5px; font-weight: 700; line-height: 1.5;
+      color: var(--hero-text); margin-bottom: 10px;
+    }
+    .mf-impulse-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .mf-im-box {
+      background: var(--hero-sub-box);
+      border: 1px solid var(--hero-pill-border);
+      border-radius: 11px; padding: 7px 6px; text-align: center;
+    }
+    .mf-im-lbl { font-size: 10px; color: var(--text-sec); font-weight: 700; }
+    .mf-im-val { font-size: 12.5px; font-weight: 900; color: var(--hero-text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .mf-impulse-track {
+      display: flex; height: 9px; border-radius: 999px; overflow: hidden;
+      background: var(--hero-track-bg); gap: 1px;
+    }
+    .mf-impulse-fill-base { height: 100%; background: var(--accent); opacity: 0.55; transition: width 0.3s ease; }
+    .mf-impulse-fill-add  { height: 100%; transition: width 0.3s ease; }
+    .mf-impulse-fill-add.tone-safe   { background: var(--income); }
+    .mf-impulse-fill-add.tone-mid    { background: var(--accent); }
+    .mf-impulse-fill-add.tone-warn   { background: var(--amber); }
+    .mf-impulse-fill-add.tone-danger { background: var(--expense); }

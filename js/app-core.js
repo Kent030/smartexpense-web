@@ -1401,7 +1401,7 @@ service cloud.firestore {
       ota:        '📲 App 版本與一鍵更新',
       debts:      '🤝 借還款 / 代墊追蹤',
       recurring:  '🔁 固定收支與訂閱',
-      compare:    '⚖️ 單價比價與聚餐分攤',
+      compare:    '🛒 網購比價・單價・分攤',
       reconcile:  '🔍 網銀帳單抓漏對帳',
       dedup:      '🧹 重複明細清理',
       invoice:    '🧾 台灣電子發票 QR',

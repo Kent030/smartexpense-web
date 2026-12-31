@@ -1942,7 +1942,7 @@
     function renderTools() {
       const sel = document.getElementById('csvTargetAccount');
       sel.innerHTML = accounts.map(a => `<option value="${a.id}">${GROUP_META[a.group].emoji} ${escapeHtml(a.name)}</option>`).join('');
-      renderMoreMenuStatuses(); renderShortcutBuilderPanel(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
+      renderMoreMenuStatuses(); renderShortcutBuilderPanel(); renderMerchantRulesPanel(); renderLedgerProfiles(); renderSavingGoals(); renderLoans(); renderMigrateBrandGrid(); renderDebts(); renderRecurringList(); if (window.ShopCompare && ShopCompare.render) ShopCompare.render(); renderCompare(); renderSplit(); renderCustomCatList(); renderReceipts();
       setCloudUI(cloudStatus, cloudErrorMsg);
     }
     function renderAll() {
@@ -2193,7 +2193,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.2';
+    const APP_VERSION = 'v2.3';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 

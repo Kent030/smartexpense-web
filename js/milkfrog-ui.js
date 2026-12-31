@@ -169,7 +169,7 @@
       <div class="mf-char-wrap mf-mood-${mood}">
         <div class="mf-ground-shadow"></div>
         <div class="mf-char-body ${meta.anim}">
-          <img src="./assets/milkfrog.png?v=2.2" alt="奶蛙" class="mf-char-img" draggable="false" />
+          <img src="./assets/milkfrog.png?v=2.3" alt="奶蛙" class="mf-char-img" draggable="false" />
           ${buildMoodOverlaySvg(mood, cny)}
         </div>
         ${showBadge ? `<span class="mf-mood-pill">${meta.badge}</span>` : ''}
@@ -386,7 +386,7 @@
     const sw = document.getElementById('moreCnyModeSwitch');
     if (sw) sw.classList.toggle('on', isCny);
 
-    const avSrc = isCny ? './assets/milkfrog-cny-avatar.png?v=2.2' : './assets/milkfrog-avatar.png?v=2.2';
+    const avSrc = isCny ? './assets/milkfrog-cny-avatar.png?v=2.3' : './assets/milkfrog-avatar.png?v=2.3';
     ['topbarMascotImg', 'moreProfileMascot', 'moreSimpleFrogIcon'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.getAttribute('src') !== avSrc) el.setAttribute('src', avSrc);
