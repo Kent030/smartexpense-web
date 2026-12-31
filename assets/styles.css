@@ -1946,9 +1946,9 @@
       background: var(--bg) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      padding: calc(var(--safe-top) + 12px) 14px 10px;
+      padding: calc(var(--safe-top) + 10px) 14px 10px;
     }
-    html.ios-pwa-standalone .topbar {
+    html.ios-pwa-translucent .topbar {
       padding-top: calc(var(--safe-top) + 30px) !important;
       padding-bottom: 9px;
     }
