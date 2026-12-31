@@ -67,7 +67,7 @@
     let recurringRules = [];
     let categoryBudgets = {}; // { '飲食': 8000, ... }
     let customCats = { expense: [], income: [] };
-    let settings = { theme: 'light', simpleMode: true, cnyMode: true, heroMetric: 'expense', v2CozyInit: true, monthlyBudget: 15000, lastAccountId: 'acc_ctbc', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
+    let settings = { theme: 'light', simpleMode: true, cnyMode: false, heroMetric: 'expense', v2CozyInit: true, monthlyBudget: 15000, lastAccountId: 'acc_bank1', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
     let debts = [];
@@ -1345,8 +1345,8 @@ service cloud.firestore {
       settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       const _tBtn = document.getElementById('themeToggleBtn'); if (_tBtn) _tBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-      const _cnyOn = settings.cnyMode !== false;
-      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? (_cnyOn ? '#1C1514' : '#1B1814') : (_cnyOn ? '#FDF7EE' : '#FDF9F0'));
+      const _cnyOn = settings.cnyMode === true;
+      document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? (_cnyOn ? '#1C1514' : '#1A1715') : (_cnyOn ? '#FDF7EE' : '#FAF6F0'));
       const swT = document.getElementById('moreThemeSwitch'); if (swT) swT.classList.toggle('on', theme === 'dark');
     }
     function toggleTheme() { applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); saveAllData(true); }
@@ -1362,7 +1362,7 @@ service cloud.firestore {
 
     // ==================== NAVIGATION ====================
     const TAB_META = {
-      ledger:   ['奶蛙記帳', '🧧 新春納福 · 陪你存錢'],
+      ledger:   ['橘豚記帳', '穩穩記帳 · 慢慢變有錢'],
       accounts: ['資產與帳戶', '資產總覽 · 銀行卡片 · 台股 ETF'],
       reports:  ['統計報表', '多維報表 · Top 10 · 多重預算'],
       tools:    ['更多功能', '雲端同步 · 進階工具 · 備份設定']
@@ -1379,7 +1379,7 @@ service cloud.firestore {
       document.getElementById('tab-' + tab).classList.add('active');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('headerTitle').textContent = TAB_META[tab][0];
-      document.getElementById('headerSub').textContent = (tab === 'ledger' && settings.cnyMode === false) ? '溫柔記帳 · 陪你存錢' : TAB_META[tab][1];
+      document.getElementById('headerSub').textContent = (tab === 'ledger' && settings.cnyMode === true) ? '🧧 大吉大利 · 橘豚陪你存錢' : TAB_META[tab][1];
       if (tab === 'tools') closeMorePanel(true);
       scrollAppToTop();
       renderAll();
@@ -1422,7 +1422,8 @@ service cloud.firestore {
       receipts:   '📷 收據相簿',
       shortcuts:  '🍎 Apple Pay / iPhone 捷徑',
       migrate:    '🚚 無痛搬家（多品牌匯入）',
-      backup:     '📦 備份還原與帳戶範本'
+      backup:     '📦 備份還原與帳戶範本',
+      privacy:    '🛡️ 隱私安全・意見回饋・帳號管理'
     };
 
     function openMorePanel(panelKey) {

@@ -719,7 +719,7 @@
       if (!id && qaType !== 'transfer' && window.AppInsights && AppInsights.findPossibleDuplicateTx) {
         const dup = AppInsights.findPossibleDuplicateTx(qaType, amount, date, payload.accountId);
         if (dup) {
-          const okDup = confirm(`🐸 奶蛙防呆提醒：${date} 同帳戶已有一筆相同金額 ${fmtMoneyRaw(amount)}（${dup.title || dup.category}）的紀錄。\n\n確定這不是重複記帳、仍要儲存嗎？`);
+          const okDup = confirm(`🍊 橘豚防呆提醒：${date} 同帳戶已有一筆相同金額 ${fmtMoneyRaw(amount)}（${dup.title || dup.category}）的紀錄。\n\n確定這不是重複記帳、仍要儲存嗎？`);
           if (!okDup) return;
         }
       }

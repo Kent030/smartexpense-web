@@ -938,7 +938,7 @@
       const cBtn = document.getElementById('pinCancelBtn');
       if (mode === 'unlock') {
         t.textContent = '輸入 4 碼密碼解鎖';
-        s.textContent = 'SmartExpense 隱私保護';
+        s.textContent = '橘豚記帳 隱私保護';
         cBtn.style.visibility = 'hidden';
       } else if (mode === 'set1') {
         t.textContent = '設定 4 碼啟動密碼';
@@ -1367,7 +1367,7 @@
         rec.maxAlternatives = 1;
         qaVoiceRec = rec;
         if (btn) btn.classList.add('listening');
-        showToast('🎙️ 請說出消費（例：晚餐狀元香185中信）');
+        showToast('🎙️ 請說出消費（例：晚餐便當120信用卡）');
         rec.onresult = ev => {
           const spoken = ev.results?.[0]?.[0]?.transcript || '';
           if (spoken && inp) {
@@ -1520,7 +1520,7 @@
 
     function parseQaSmartInput() {
       const raw = (document.getElementById('qaSmartInput')?.value || '').trim();
-      if (!raw) { showToast('請輸入或說出消費內容（例：晚餐狀元香185中信）'); return; }
+      if (!raw) { showToast('請輸入或說出消費內容（例：晚餐便當120信用卡）'); return; }
 
       // Split into segments if user entered multiple items separated by 、 / ， / , / ； / ; / newline / 還有
       const segments = raw.split(/[、，,;；\n]+|(?:\s+還有\s+|\s+另外\s+)/).map(x => x.trim()).filter(Boolean);
@@ -2102,7 +2102,7 @@
       updateCalcDisplay();
       syncQaDateVisuals();
       updateQaMoreBadge();
-      showToast(isApplePay ? '🍎 已帶入 Apple Pay 交易，確認無誤點「儲存」即可！' : '⚡ 已帶入捷徑記帳資料');
+      showToast(apDup ? `🍊 疑似重複記帳（同日已有 ${fmtMoneyRaw(amount)}）：已改開確認視窗，確認後再儲存！` : (isApplePay ? '🍎 已帶入 Apple Pay 交易，確認無誤點「儲存」即可！' : '⚡ 已帶入捷徑記帳資料'));
       return true;
     }
 
@@ -2202,7 +2202,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.4';
+    const APP_VERSION = 'v2.5';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -2357,7 +2357,8 @@ ${result.info.notes || ''}
     handlePostOtaCleanup();
     handleIncomingShareLink();
     handleQuickUrlParams();
-    setTimeout(() => openOnboardingWizard(false), 450);
+    if (window.CapybaraUI) { CapybaraUI.initInAppBrowserGuide(); CapybaraUI.syncDemoBannerUI(); }
+      setTimeout(() => openOnboardingWizard(false), 450);
     window.addEventListener('load', () => {
       const effCfg = getEffectiveFirebaseConfig();
       if (effCfg) ensureFirebaseApp(effCfg);

@@ -1,43 +1,43 @@
 :root, [data-theme="light"] {
-      /* 正宗黃色奶蛙暖系奶油白（v2.1：奶油燕麥底 × 蜂蜜焦糖黃 × 嫩綠眼眸點綴） */
-      --bg: #FDF9F0;
+      /* 橘豚記帳 JuTun v2.5 · 燕麥暖奶 × 溫潤蜜橘（全年齡層耐看舒眼暖色系） */
+      --bg: #FAF6F0;
       --bg-elev: #FFFFFF;
-      --bg-sub: #F6EFE0;
-      --bg-hover: #EDE2CC;
-      --bg-glass: rgba(253, 249, 240, 0.92);
-      --tab-glass: rgba(255, 253, 248, 0.96);
-      --text: #332B21;
-      --text-sec: #7D6F5D;
-      --text-muted: #A69784;
-      --sep: rgba(140, 108, 56, 0.13);
-      --accent: #C78415;
-      --accent-soft: rgba(235, 174, 48, 0.16);
-      --hero-bg: linear-gradient(145deg, #FFFDF7 0%, #FFF6DC 56%, #FCEBC2 100%);
-      --asset-hero-bg: linear-gradient(140deg, #9F6D18 0%, #BF8622 55%, #D99F32 100%);
-      --etf-hero-bg: linear-gradient(140deg, #6E5840 0%, #8E7152 55%, #AD8C68 100%);
-      --hero-text: #332919;
-      --hero-pill-bg: rgba(199, 132, 21, 0.13);
-      --hero-pill-border: rgba(199, 132, 21, 0.25);
-      --hero-sub-box: rgba(255, 255, 255, 0.76);
-      --hero-track-bg: rgba(199, 132, 21, 0.18);
-      --expense: #CC5C4E;
-      --expense-soft: rgba(204, 92, 78, 0.12);
-      --income: #4E8C5B;
-      --income-soft: rgba(78, 140, 91, 0.13);
-      --transfer: #4F80A8;
-      --transfer-soft: rgba(79, 128, 168, 0.13);
-      --amber: #D48418;
-      --amber-soft: rgba(212, 132, 24, 0.15);
-      --purple: #8B6BB8;
-      --purple-soft: rgba(139, 107, 184, 0.13);
+      --bg-sub: #F3ECE1;
+      --bg-hover: #E9DEC9;
+      --bg-glass: rgba(250, 246, 240, 0.94);
+      --tab-glass: rgba(255, 253, 249, 0.96);
+      --text: #352921;
+      --text-sec: #7E6E61;
+      --text-muted: #A8988A;
+      --sep: rgba(138, 102, 68, 0.13);
+      --accent: #D97824;
+      --accent-soft: rgba(217, 120, 36, 0.14);
+      --hero-bg: linear-gradient(145deg, #FFFDF9 0%, #FFF4E4 56%, #FCE5C8 100%);
+      --asset-hero-bg: linear-gradient(140deg, #8A582C 0%, #B07238 55%, #CF8F4B 100%);
+      --etf-hero-bg: linear-gradient(140deg, #5B4337 0%, #7A5B4B 55%, #9E7964 100%);
+      --hero-text: #36261A;
+      --hero-pill-bg: rgba(217, 120, 36, 0.12);
+      --hero-pill-border: rgba(217, 120, 36, 0.24);
+      --hero-sub-box: rgba(255, 255, 255, 0.78);
+      --hero-track-bg: rgba(217, 120, 36, 0.16);
+      --expense: #C9564A;
+      --expense-soft: rgba(201, 86, 74, 0.12);
+      --income: #45855A;
+      --income-soft: rgba(69, 133, 90, 0.13);
+      --transfer: #4D7EA6;
+      --transfer-soft: rgba(77, 126, 166, 0.13);
+      --amber: #D9822B;
+      --amber-soft: rgba(217, 130, 43, 0.15);
+      --purple: #886BB2;
+      --purple-soft: rgba(136, 107, 178, 0.13);
       --tw-up: #D4584C;
       --tw-up-soft: rgba(212, 88, 76, 0.13);
-      --tw-down: #4E8C5B;
-      --tw-down-soft: rgba(78, 140, 91, 0.13);
-      --keypad-bg: #F5EEE0;
+      --tw-down: #45855A;
+      --tw-down-soft: rgba(69, 133, 90, 0.13);
+      --keypad-bg: #F3ECE1;
       --key-bg: #FFFFFF;
-      --key-op: #F7E9C8;
-      --shadow: 0 6px 22px rgba(132, 98, 42, 0.08);
+      --key-op: #F8E8D4;
+      --shadow: 0 6px 22px rgba(128, 86, 44, 0.08);
       --radius: 20px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -45,27 +45,27 @@
     }
 
     [data-theme="dark"] {
-      /* 正宗奶蛙暖炭可可深色模式（暗底配柔亮蜂蜜奶蛙黃，超溫暖零藍光） */
-      --bg: #1B1814;
-      --bg-elev: #25211B;
-      --bg-sub: #302B23;
-      --bg-hover: #3D362C;
-      --bg-glass: rgba(27, 24, 20, 0.92);
-      --tab-glass: rgba(35, 31, 25, 0.96);
-      --text: #F7F1E5;
-      --text-sec: #B6A894;
-      --text-muted: #847766;
-      --sep: rgba(255, 238, 198, 0.10);
-      --accent: #F0BC42;
-      --accent-soft: rgba(240, 188, 66, 0.17);
-      --hero-bg: linear-gradient(145deg, #2A241A 0%, #362D1D 56%, #443822 100%);
-      --asset-hero-bg: linear-gradient(140deg, #433218 0%, #5B431F 55%, #755628 100%);
-      --etf-hero-bg: linear-gradient(140deg, #3A2C22 0%, #523D2F 55%, #6B503D 100%);
-      --hero-text: #FAF4E6;
-      --hero-pill-bg: rgba(255, 240, 200, 0.12);
-      --hero-pill-border: rgba(255, 240, 200, 0.20);
+      /* 橘豚記帳 JuTun v2.5 · 暖炭可可深色模式（柔亮蜜橘金，久看不累零藍光） */
+      --bg: #1A1715;
+      --bg-elev: #25201D;
+      --bg-sub: #312A25;
+      --bg-hover: #3F3630;
+      --bg-glass: rgba(26, 23, 21, 0.94);
+      --tab-glass: rgba(35, 30, 27, 0.96);
+      --text: #F7F1EA;
+      --text-sec: #B9A99B;
+      --text-muted: #86776B;
+      --sep: rgba(255, 234, 208, 0.10);
+      --accent: #F2A452;
+      --accent-soft: rgba(242, 164, 82, 0.17);
+      --hero-bg: linear-gradient(145deg, #2B231D 0%, #382C22 56%, #473628 100%);
+      --asset-hero-bg: linear-gradient(140deg, #47301C 0%, #614126 55%, #7E5532 100%);
+      --etf-hero-bg: linear-gradient(140deg, #3A2A22 0%, #523B30 55%, #6B4D3E 100%);
+      --hero-text: #FAF3EB;
+      --hero-pill-bg: rgba(255, 234, 204, 0.12);
+      --hero-pill-border: rgba(255, 234, 204, 0.20);
       --hero-sub-box: rgba(0, 0, 0, 0.24);
-      --hero-track-bg: rgba(255, 240, 200, 0.17);
+      --hero-track-bg: rgba(255, 234, 204, 0.17);
       --expense: #E88478;
       --expense-soft: rgba(232, 132, 120, 0.16);
       --income: #76C488;
@@ -2222,3 +2222,64 @@
       color: var(--accent); font-size: 11.5px; font-weight: 900;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+
+
+    /* ==================== v2.5 橘豚記帳品牌色溫・公測防呆條・示範模式・隱私頁 ==================== */
+    .fab-btn {
+      background: linear-gradient(135deg, #EA8B35 0%, #CA6818 100%) !important;
+      box-shadow: 0 8px 20px rgba(202, 104, 24, 0.34) !important;
+    }
+    .topbar-mascot, .more-profile-mascot {
+      border-color: rgba(217, 120, 36, 0.45);
+      background: #FFF3E0;
+    }
+    .mf-speech-tag {
+      background: linear-gradient(135deg, #E58630 0%, #C96A1B 100%);
+      color: #FFFDF8;
+    }
+    [data-theme="light"] .hero-card[data-mood="fresh"],
+    [data-theme="light"] .hero-card[data-mood="chill"] {
+      background: linear-gradient(145deg, #FFFDF9 0%, #FFF4E4 56%, #FCE5C8 100%);
+      border-color: rgba(217, 120, 36, 0.24);
+    }
+    [data-theme="light"] .hero-card[data-mood="steady"] {
+      background: linear-gradient(145deg, #FFFDF9 0%, #FFF6E0 56%, #FBE9C4 100%);
+      border-color: rgba(217, 136, 36, 0.28);
+    }
+
+    /* IG / FB / LINE 內建瀏覽器防呆引導條 */
+    .iab-banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 16px; margin-bottom: 10px;
+      background: linear-gradient(135deg, rgba(217, 120, 36, 0.14) 0%, rgba(242, 184, 72, 0.16) 100%);
+      border: 1px solid rgba(217, 120, 36, 0.34);
+      color: var(--text);
+    }
+    .iab-banner-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* 示範體驗模式頂部提示條 */
+    .demo-mode-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 14px; margin-bottom: 10px;
+      background: linear-gradient(135deg, rgba(69, 133, 90, 0.13) 0%, rgba(217, 120, 36, 0.12) 100%);
+      border: 1px dashed rgba(69, 133, 90, 0.42);
+      font-size: 12px; font-weight: 800; color: var(--text);
+    }
+
+    /* 新手歡迎精靈原創頭像 */
+    .wiz-hero-avatar {
+      width: 78px; height: 78px; border-radius: 22px; object-fit: cover;
+      display: block; margin: 2px auto 10px;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 8px 20px rgba(217, 120, 36, 0.22);
+      background: #FFF3E0;
+    }
+
+    /* 隱私安全與安裝教學清單 */
+    .privacy-pillar {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 11px; border-radius: 13px; background: var(--bg-sub);
+      margin-bottom: 8px; font-size: 12.5px; line-height: 1.5;
+    }
+    .privacy-pillar:last-child { margin-bottom: 0; }
+    .privacy-pillar-ico { font-size: 18px; flex-shrink: 0; margin-top: 1px; }

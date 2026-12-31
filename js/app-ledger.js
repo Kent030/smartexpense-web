@@ -1845,7 +1845,7 @@
             </div>`;
         }).join('');
       } else {
-        listHtml += '<div class="sync-status-card" style="margin-bottom:10px;">尚未設定個別分類預算喔～點下方分類就能讓奶蛙幫你盯緊每個分類的預算！</div>';
+        listHtml += '<div class="sync-status-card" style="margin-bottom:10px;">尚未設定個別分類預算喔～點下方分類就能讓橘豚幫你盯緊每個分類的預算！</div>';
       }
 
       if (unbudgeted.length) {

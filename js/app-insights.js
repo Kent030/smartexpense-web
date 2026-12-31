@@ -679,12 +679,12 @@
 
     let persona = { badge: '🌱 記帳新芽', desc: '開始記錄每一筆花費，就是掌握財富的第一步！' };
     if (yearTxs.length >= 10) {
-      if (saveRate >= 35) persona = { badge: '💎 穩健存錢王', desc: `全年存下 ${saveRate}% 收入，理財紀律連奶蛙都佩服！` };
+      if (saveRate >= 35) persona = { badge: '💎 穩健存錢王', desc: `全年存下 ${saveRate}% 收入，理財紀律連橘豚都佩服！` };
       else if (hasEtf && etfStats.totalNetVal >= 50000) persona = { badge: '📈 複利投資家', desc: '邊記帳邊累積資產，讓複利替你默默加班！' };
       else if (topCats[0] && topCats[0].id === '飲食' && topCats[0].pct >= 38) persona = { badge: '🍔 美食鑑賞家', desc: '吃好喝好是人生動力，每一口美味都有紀錄！' };
       else if (topCats[0] && topCats[0].id === '購物' && topCats[0].pct >= 35) persona = { badge: '🛍️ 質感生活家', desc: '懂得挑選喜歡的好物，新的一年一起把預算守更穩！' };
       else if (activeDays >= 60) persona = { badge: '🔥 記帳自律達人', desc: `全年共有 ${activeDays} 天留下足跡，超強財務掌控力！` };
-      else persona = { badge: '🐸 奶蛙理財夥伴', desc: '穩定記錄日常點滴，對每分錢的去向瞭若指掌！' };
+      else persona = { badge: '🍊 橘豚理財夥伴', desc: '穩定記錄日常點滴，對每分錢的去向瞭若指掌！' };
     }
 
     const streak = calcLoggingStreak();
@@ -723,7 +723,7 @@
     }
 
     const cnyOn = (window.MilkFrogUI && MilkFrogUI.isCnyActive) ? MilkFrogUI.isCnyActive() : false;
-    const avSrc = cnyOn ? './assets/milkfrog-cny-avatar.png?v=2.4' : './assets/milkfrog-avatar.png?v=2.4';
+    const avSrc = cnyOn ? './assets/capybara-cny-avatar.png?v=2.5' : './assets/capybara-avatar.png?v=2.5';
 
     const maxM = Math.max(1000, ...d.monthly.flatMap(m => [m.inc, m.exp]));
     const barsSvg = d.monthly.map((m, i) => {
@@ -773,7 +773,7 @@
     body.innerHTML = `
       <div class="card an-hero-card">
         <div class="an-hero-top">
-          <img src="${avSrc}" alt="奶蛙" class="an-hero-avatar" />
+          <img src="${avSrc}" alt="橘豚" class="an-hero-avatar" />
           <div style="flex:1;min-width:0;">
             <span class="badge green" style="margin-bottom:4px;">${d.persona.badge}</span>
             <div style="font-size:17px;font-weight:900;color:var(--hero-text);">${d.year} 年度財務總回顧</div>
@@ -841,7 +841,7 @@
     const topCatLine = d.topCats[0] ? `${d.topCats[0].meta.emoji} ${d.topCats[0].id}（${fmtMoneyRaw(d.topCats[0].amt)} · ${d.topCats[0].pct}%）` : '無';
     const topMerLine = d.topByFreq[0] ? `${d.topByFreq[0].name}（光顧 ${d.topByFreq[0].count} 次）` : '無';
     const lines = [
-      `🐸 奶蛙記帳 · ${d.year} 年度財務回顧`,
+      `🍊 橘豚記帳 · ${d.year} 年度財務回顧`,
       `🏆 年度稱號：${d.persona.badge}`,
       `━━━━━━━━━━━━━━`,
       `💰 全年收入：${fmtMoneyRaw(d.totalInc)}`,
@@ -884,7 +884,7 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    const accent = cny ? '#C83E32' : '#C78415';
+    const accent = cny ? '#C83E32' : '#D97824';
     const textDark = '#33261E';
     const textSec = '#7E6A5A';
 
@@ -897,7 +897,7 @@
 
     ctx.fillStyle = accent;
     ctx.font = 'bold 28px -apple-system, "PingFang TC", sans-serif';
-    ctx.fillText(cny ? '🧧 奶蛙記帳 · 新春年度財務回顧' : '✨ 奶蛙記帳 · 年度財務回顧', 60, 96);
+    ctx.fillText(cny ? '🧧 橘豚記帳 · 新春年度財務回顧' : '✨ 橘豚記帳 · 年度財務回顧', 60, 96);
 
     ctx.fillStyle = textDark;
     ctx.font = '900 66px -apple-system, "PingFang TC", sans-serif';
@@ -960,13 +960,13 @@
 
     ctx.fillStyle = textSec;
     ctx.font = 'bold 20px -apple-system, "PingFang TC", sans-serif';
-    ctx.fillText('SmartExpense · 奶蛙記帳', 60, 1340);
+    ctx.fillText('JuTun · 橘豚記帳', 60, 1340);
 
     const finalizeDownload = () => {
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MilkFrog_Wrapped_${d.year}.png`;
+      a.download = `JuTun_Wrapped_${d.year}.png`;
       a.click();
       showToast(`🖼️ 已輸出 ${d.year} 年度回顧圖卡（PNG）！`);
     };
@@ -988,7 +988,7 @@
       finalizeDownload();
     };
     img.onerror = finalizeDownload;
-    img.src = cny ? './assets/milkfrog-cny-avatar.png?v=2.4' : './assets/milkfrog-avatar.png?v=2.4';
+    img.src = cny ? './assets/capybara-cny-avatar.png?v=2.5' : './assets/capybara-avatar.png?v=2.5';
   }
 
   function openNetWorthTrendShortcut() {

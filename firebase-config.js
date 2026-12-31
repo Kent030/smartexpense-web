@@ -8,3 +8,6 @@ window.SMARTEXPENSE_PUBLIC_FIREBASE = {
   messagingSenderId: "612618840779",
   appId: "1:612618840779:web:0efd16c7f769ee9492c94e"
 };
+
+// 可選填：你的意見回饋表單或 Discord 邀請連結（留空時點擊回饋會自動複製回饋範本）
+window.JUTUN_FEEDBACK_URL = "";

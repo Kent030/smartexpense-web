@@ -2209,7 +2209,7 @@
       const csvText = '\uFEFF' + lines.join('\r\n');
       const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_明細報表_${todayStr()}.csv`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `橘豚記帳_明細報表_${todayStr()}.csv`; a.click(); URL.revokeObjectURL(u);
       showToast(`📊 已匯出 ${sorted.length} 筆明細 CSV（Excel 開啟不亂碼）`);
     }
 
@@ -2217,10 +2217,10 @@
       const exportTxs = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
         ? await Promise.all(transactions.map(t => ReceiptDB.resolveTxForTransfer(t)))
         : transactions;
-      const payload = { app: 'SmartExpense-Pro-v2.4', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
+      const payload = { app: 'JuTun-Bookkeeping-v2.5', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `SmartExpense_v2.4_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `JuTun_v2.5_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {

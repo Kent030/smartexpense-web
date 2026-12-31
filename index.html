@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SmartExpense" />
-  <meta name="theme-color" id="metaThemeColor" content="#FDF7EE" />
-  <title>SmartExpense · 智慧記帳錢包</title>
+  <meta name="apple-mobile-web-app-title" content="橘豚記帳" />
+  <meta name="theme-color" id="metaThemeColor" content="#FAF6F0" />
+  <title>橘豚記帳 · 穩穩記帳，慢慢變有錢</title>
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./favicon.png?v=cny2026">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=cny2026">
+  <link rel="icon" type="image/png" href="./favicon.png?v=2.5">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.5">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
@@ -44,15 +44,15 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.4">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.5">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="智慧錢包" />
+      <img src="./assets/capybara-avatar.png?v=2.5" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
       <div class="topbar-title-wrap">
-        <h1 class="topbar-title" id="headerTitle">明細</h1>
-        <div class="topbar-sub" id="headerSub">極速記帳 · 智慧同步 · 資產總覽</div>
+        <h1 class="topbar-title" id="headerTitle">橘豚記帳</h1>
+        <div class="topbar-sub" id="headerSub">穩穩記帳 · 慢慢變有錢</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -66,6 +66,26 @@
   </header>
 
   <main id="appMainScroll">
+    <!-- 📱 IG / FB / LINE 內建瀏覽器防呆引導條（僅在社群內建瀏覽器自動顯示） -->
+    <div id="inAppBrowserBanner" class="iab-banner" style="display:none;">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12.5px;font-weight:900;" id="iabBannerTitle">⚠️ 偵測到社群內建瀏覽器</div>
+        <div style="font-size:11px;color:var(--text-sec);margin-top:2px;line-height:1.45;">
+          點右上角 <strong>⋯</strong> ➔ 用 <strong>Safari / Chrome</strong> 開啟並「加入主畫面」，帳目資料才不會遺失喔！
+        </div>
+      </div>
+      <div class="iab-banner-actions">
+        <button type="button" class="mini-btn edit" onclick="openInstallGuideModal()">教學</button>
+        <button type="button" class="mini-btn" style="background:var(--bg-sub);color:var(--text-sec);" onclick="dismissInAppBrowserBanner()">✕</button>
+      </div>
+    </div>
+
+    <!-- 🧪 示範體驗模式頂部提示條 -->
+    <div id="demoModeBanner" class="demo-mode-banner" style="display:none;">
+      <span>🧪 正在逛「示範帳目體驗模式」</span>
+      <button type="button" class="mini-btn ok" onclick="exitDemoPreviewMode()">✨ 清空並記自己的帳</button>
+    </div>
+
     <!-- Global OTA Update Banner (Auto-detects new version on GitHub Pages) -->
     <div id="updateBanner" class="update-banner">
       <div style="min-width:0;flex:1;">
@@ -103,7 +123,7 @@
           <!-- 💳 信用卡繳款日前 3 天浮動提醒（平常隱藏，僅到期前 3 天顯示） -->
           <div id="cardDueFloatCard" class="card-due-float" style="display:none;"></div>
 
-          <!-- 奶蛙暖系互動主卡片（v2.4：一眼看花費＋時間刻度＋奶蛙互動） -->
+          <!-- 橘豚暖系互動主卡片（v2.4：一眼看花費＋時間刻度＋橘豚互動） -->
           <div class="hero-card" id="homeHeroCard" data-mood="fresh">
             <div class="hero-top">
               <div class="month-pill">
@@ -117,7 +137,7 @@
               </button>
             </div>
 
-            <!-- 核心焦點：單一大數字 ＋ 互動式奶蛙角色 -->
+            <!-- 核心焦點：單一大數字 ＋ 互動式橘豚角色 -->
             <div class="mf-hero-main">
               <div class="mf-hero-left">
                 <div class="mf-primary-label">
@@ -129,12 +149,12 @@
                 <button type="button" class="mf-sub-pill" id="heroSubMetricPill" onclick="toggleHeroPrimaryMetric()">可用餘額 $0 ⇄</button>
                 <span id="heroTotalBalance" style="display:none;">$0</span>
               </div>
-              <button type="button" class="mf-stage-btn" id="milkFrogStage" onclick="pokeMilkFrog()" aria-label="戳一下奶蛙互動" title="點我跟奶蛙互動"></button>
+              <button type="button" class="mf-stage-btn" id="milkFrogStage" onclick="pokeCapybara()" aria-label="戳一下橘豚互動" title="點我跟橘豚互動"></button>
             </div>
 
-            <!-- 奶蛙狀態互動氣泡 -->
+            <!-- 橘豚狀態互動氣泡 -->
             <div class="mf-speech-bubble" onclick="pokeMilkFrog()">
-              <span class="mf-speech-tag" id="milkFrogSpeechTag">🧧 奶蛙賀歲</span>
+              <span class="mf-speech-tag" id="milkFrogSpeechTag">🍊 橘豚說</span>
               <span id="milkFrogSpeech" style="flex:1;min-width:0;">新的一個月開始啦！點下方「＋ 記一筆」吧 ✨</span>
             </div>
 
@@ -495,11 +515,11 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/capybara-avatar.png?v=2.5" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.4</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.5</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -640,16 +660,16 @@
             <button type="button" class="more-row" onclick="toggleCnyMode()">
               <span class="more-row-left">
                 <span class="more-row-icon">🧧</span>
-                <span class="more-row-title">新春過年限定主題</span>
+                <span class="more-row-title">新春大吉紅金主題</span>
               </span>
               <span class="more-row-right">
-                <span class="ios-switch on" id="moreCnyModeSwitch"></span>
+                <span class="ios-switch" id="moreCnyModeSwitch"></span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon"><img src="./assets/milkfrog-cny-avatar.png?v=2.4" alt="奶蛙" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
-                <span class="more-row-title">奶蛙極簡介面（瘦身模式）</span>
+                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.5" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
+                <span class="more-row-title">橘豚極簡介面（瘦身模式）</span>
               </span>
               <span class="more-row-right">
                 <span class="ios-switch on" id="moreSimpleModeSwitch"></span>
@@ -698,7 +718,27 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.4 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.5 最新</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openInstallGuideModal()">
+              <span class="more-row-left">
+                <span class="more-row-icon">📱</span>
+                <span class="more-row-title">加到手機桌面當 App 用</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val">安裝教學</span>
+                <span class="more-chev">›</span>
+              </span>
+            </button>
+            <button type="button" class="more-row" onclick="openMorePanel('privacy')">
+              <span class="more-row-left">
+                <span class="more-row-icon">🛡️</span>
+                <span class="more-row-title">隱私安全・意見回饋・帳號管理</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val green">安心保障</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1027,10 +1067,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v2.4</span>
+              <span class="badge blue" id="appVersionBadge">v2.5</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.4</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.5</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1463,7 +1503,7 @@
           <div class="card">
             <div class="card-header"><h2 class="card-title">＋ 手動新增關鍵字規則</h2></div>
             <div class="form-grid">
-              <div class="field"><label>商家 / 關鍵字 *</label><input type="text" id="mruleKeywordInput" placeholder="例：狀元香、中油、房租" /></div>
+              <div class="field"><label>商家 / 關鍵字 *</label><input type="text" id="mruleKeywordInput" placeholder="例：星巴克、中油、房租" /></div>
               <div class="field"><label>收支類型</label><select id="mruleTypeSelect" onchange="populateMerchantRuleCatOptions()"><option value="expense">支出</option><option value="income">收入</option></select></div>
             </div>
             <div class="form-grid">
@@ -1576,7 +1616,7 @@
               </div>
               <div class="shortcut-step-item">
                 <span class="shortcut-step-num">4</span>
-                <div>最後加入動作「<strong>打開 URL</strong>」並按完成！下次用 Apple Pay 感應付款，手機就會立刻跳進 SmartExpense Pro 自動填妥金額、商家、卡片與分類。</div>
+                <div>最後加入動作「<strong>打開 URL</strong>」並按完成！下次用 Apple Pay 感應付款，手機就會立刻跳進 橘豚記帳自動填妥金額、商家、卡片與分類。</div>
               </div>
             </div>
 
@@ -1654,8 +1694,47 @@
             </div>
             <div style="font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:6px;">快速套用帳戶範本（適合新使用者或家人朋友）</div>
             <button type="button" class="btn btn-soft" style="margin-bottom:8px;" onclick="applyUniversalBankPreset()">🏦 套用大眾通用帳戶組</button>
-            <button type="button" class="btn btn-gray" style="margin-bottom:12px;" onclick="applyPersonalBankPreset()">⚡ 套用雙銀行中轉帳戶組</button>
             <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ 清空本機明細</button>
+          </div>
+        </div>
+        <!-- Panel: 🛡️ Privacy, Feedback & Account Deletion (v2.5 Public Beta) -->
+        <div class="more-panel" id="more-panel-privacy" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🛡️ 橘豚記帳 · 資料隱私與安全承諾</h2>
+              <span class="badge green">公開測試版</span>
+            </div>
+            <div class="privacy-pillar">
+              <span class="privacy-pillar-ico">📱</span>
+              <div><strong>未登入 100% 存於自己手機</strong><br>不登入帳號也能使用絕大多數功能，所有帳目僅儲存在你的瀏覽器本機空間，不會上傳任何伺服器。</div>
+            </div>
+            <div class="privacy-pillar">
+              <span class="privacy-pillar-ico">🔒</span>
+              <div><strong>登入雲端採用個人 UID 權限隔離</strong><br>雲端同步使用 Google Firebase 加密傳輸與安全規則（<code>users/{uid}</code>），只有本人帳號能存取，開發者與其他用戶皆無法讀取或串看你的資料。</div>
+            </div>
+            <div class="privacy-pillar">
+              <span class="privacy-pillar-ico">📦</span>
+              <div><strong>資料自主權，隨時可匯出或永久刪除</strong><br>你可以隨時匯出 CSV Excel 報表與完整 JSON 備份帶走；若不再使用，也可於下方一鍵永久刪除雲端帳號與所有雲端資料。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">💬 意見回饋與許願池</h2></div>
+            <p style="font-size:12.5px;color:var(--text-sec);margin:0 0 10px;line-height:1.55;">
+              歡迎告訴開發者你想許願的新功能，或回報遇到的畫面／操作問題，幫助橘豚記帳越變越好用！
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="openFeedbackChannel()">💬 傳送意見回饋</button>
+              <button type="button" class="btn btn-soft" onclick="startDemoPreviewMode()">🧪 體驗示範帳目</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">⚠️ 帳號與資料永久刪除</h2></div>
+            <p style="font-size:12px;color:var(--text-sec);margin:0 0 10px;line-height:1.5;">
+              若你已登入雲端帳號並希望徹底移除所有雲端紀錄與登入帳號，可點擊下方按鈕執行不可逆之永久刪除（建議先匯出備份）。
+            </p>
+            <button type="button" class="btn btn-danger" onclick="deleteCloudAccountPermanently()">🗑️ 永久刪除雲端帳號與所有資料</button>
           </div>
         </div>
       </div>
@@ -2252,16 +2331,18 @@
         <span class="wizard-dot" id="wizDot3"></span>
       </div>
 
-      <!-- Step 1: Welcome & Initial Balances -->
+      <!-- Step 1: Welcome & Initial Balances (v2.5 橘豚公測歡迎頁) -->
       <div id="wizStep1">
-        <h2 class="sheet-title" style="text-align:center;margin-bottom:6px;">👋 歡迎使用 SmartExpense</h2>
-        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 14px;line-height:1.55;">
-          30 秒完成初始設定，馬上開始掌握真實可用餘額！<br>（所有資料預設存在你自己的手機，安全零費用）
+        <img src="./assets/capybara-avatar.png?v=2.5" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
+        <h2 class="sheet-title" style="text-align:center;margin-bottom:5px;">🍊 歡迎來到「橘豚記帳」</h2>
+        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 12px;line-height:1.55;">
+          30 秒設定即可掌握真實餘額與每日可花金額<br>（資料預設僅存你手機本機，安全免費零廣告）
         </p>
+        <button type="button" class="btn btn-soft" style="margin-bottom:12px;min-height:42px;font-size:13px;" onclick="startDemoPreviewMode()">✨ 先載入示範帳目逛逛（免填資料）</button>
         <div class="field"><label>🏦 主力銀行目前可用餘額 (TWD)</label><input type="number" id="wizBankBal" inputmode="decimal" placeholder="例：35000（可稍後再填）" /></div>
         <div class="field"><label>💵 手邊現金錢包金額 (TWD)</label><input type="number" id="wizCashBal" inputmode="decimal" placeholder="例：2000" /></div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gray" style="flex:0.55" onclick="finishOnboardingWizard(false)">先略過</button>
+          <button type="button" class="btn btn-gray" style="flex:0.75" onclick="finishOnboardingWizard(false)">先逛逛再設定</button>
           <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">下一步 ›</button>
         </div>
       </div>
@@ -2391,14 +2472,40 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
-  <script src="./js/receipt-db.js?v=2.4"></script>
-  <script src="./js/sync-queue.js?v=2.4"></script>
-  <script src="./js/milkfrog-ui.js?v=2.4"></script>
-  <script src="./js/app-insights.js?v=2.4"></script>
-  <script src="./js/app-core.js?v=2.4"></script>
-  <script src="./js/app-ledger.js?v=2.4"></script>
-  <script src="./js/app-quickadd.js?v=2.4"></script>
-  <script src="./js/app-tools.js?v=2.4"></script>
-  <script src="./js/app-features.js?v=2.4"></script>
+  <!-- ==================== INSTALL TO HOME SCREEN GUIDE MODAL (v2.5) ==================== -->
+  <div class="modal-backdrop" id="installGuideModal" onclick="if(event.target===this) closeInstallGuideModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">📱 把「橘豚記帳」加到手機桌面</h2>
+        <button class="sheet-close" onclick="closeInstallGuideModal()">×</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-sec);margin:0 0 12px;line-height:1.55;">
+        加入桌面後就像真正的原生 App 一樣全螢幕秒開、支援離線記帳，也不怕社群內建瀏覽器清掉本機資料！
+      </p>
+      <div class="privacy-pillar">
+        <span class="privacy-pillar-ico">🍎</span>
+        <div><strong>iPhone（Safari）安裝 3 步驟</strong><br>① 若從 IG / LINE 點入，先點右上角 <strong>⋯</strong> 選「<strong>在 Safari 開啟</strong>」<br>② 點底部中間的「<strong>分享按鈕 ⬆️</strong>」<br>③ 往下滑點「<strong>加入主畫面</strong>」➔ 右上角「新增」完成！</div>
+      </div>
+      <div class="privacy-pillar">
+        <span class="privacy-pillar-ico">🤖</span>
+        <div><strong>Android（Chrome）安裝 2 步驟</strong><br>① 用 Chrome 開啟本頁，點右上角「<strong>⋮</strong>」選單<br>② 點「<strong>加到主畫面 / 安裝應用程式</strong>」即可完成！</div>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-soft" onclick="copyCurrentAppUrl()">📋 複製網址貼到瀏覽器</button>
+        <button type="button" class="btn btn-primary" style="flex:0.65;" onclick="closeInstallGuideModal()">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/receipt-db.js?v=2.5"></script>
+  <script src="./js/sync-queue.js?v=2.5"></script>
+  <script src="./js/capybara-ui.js?v=2.5"></script>
+  <script src="./js/app-insights.js?v=2.5"></script>
+  <script src="./js/app-core.js?v=2.5"></script>
+  <script src="./js/app-ledger.js?v=2.5"></script>
+  <script src="./js/app-quickadd.js?v=2.5"></script>
+  <script src="./js/app-tools.js?v=2.5"></script>
+  <script src="./js/app-features.js?v=2.5"></script>
 </body>
 </html>

@@ -1,20 +1,20 @@
 {
-  "name": "SmartExpense · 智慧記帳錢包",
-  "short_name": "SmartExpense",
-  "description": "極速視覺化記帳、MOZE 條列選單、麻布多預算看板、信用卡回饋上限、借還款追蹤與台股 ETF 損益",
+  "name": "橘豚記帳 · 穩穩記帳，慢慢變有錢",
+  "short_name": "橘豚記帳",
+  "description": "溫潤治癒的頂橘水豚記帳 App：極速記帳、預算時間進度、信用卡回饋提醒、台股 ETF 損益、淨資產趨勢與年度財務回顧",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FDF7EE",
-  "theme_color": "#FDF7EE",
+  "background_color": "#FAF6F0",
+  "theme_color": "#FAF6F0",
   "icons": [
     {
-      "src": "./apple-touch-icon.png?v=cny2026",
+      "src": "./apple-touch-icon.png?v=2.5",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=cny2026",
+      "src": "./icon-512.png?v=2.5",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

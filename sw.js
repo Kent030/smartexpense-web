@@ -1,25 +1,25 @@
-const CACHE_NAME = 'smartexpense-ios-pwa-v2.4';
+const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.5';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=2.4',
-  './assets/milkfrog.png?v=2.4',
-  './assets/milkfrog-avatar.png?v=2.4',
-  './assets/milkfrog-cny-avatar.png?v=2.4',
-  './js/receipt-db.js?v=2.4',
-  './js/sync-queue.js?v=2.4',
-  './js/milkfrog-ui.js?v=2.4',
-  './js/app-insights.js?v=2.4',
-  './js/app-core.js?v=2.4',
-  './js/app-ledger.js?v=2.4',
-  './js/app-quickadd.js?v=2.4',
-  './js/app-tools.js?v=2.4',
-  './js/app-features.js?v=2.4',
+  './assets/styles.css?v=2.5',
+  './assets/capybara.png?v=2.5',
+  './assets/capybara-avatar.png?v=2.5',
+  './assets/capybara-cny-avatar.png?v=2.5',
+  './js/receipt-db.js?v=2.5',
+  './js/sync-queue.js?v=2.5',
+  './js/capybara-ui.js?v=2.5',
+  './js/app-insights.js?v=2.5',
+  './js/app-core.js?v=2.5',
+  './js/app-ledger.js?v=2.5',
+  './js/app-quickadd.js?v=2.5',
+  './js/app-tools.js?v=2.5',
+  './js/app-features.js?v=2.5',
   './firebase-config.js',
   './manifest.webmanifest',
-  './apple-touch-icon.png?v=cny2026',
-  './icon-512.png?v=cny2026',
-  './favicon.png?v=cny2026'
+  './apple-touch-icon.png?v=2.5',
+  './icon-512.png?v=2.5',
+  './favicon.png?v=2.5'
 ];
 
 self.addEventListener('install', event => {
