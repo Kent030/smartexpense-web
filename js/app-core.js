@@ -636,6 +636,7 @@ service cloud.firestore {
             localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
             localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(cfg));
             await bindUserProfileAndLedger(false);
+            if (window.DevAnalytics) DevAnalytics.maybePingOnStateChange();
             if (pendingSharedJoin) {
               const p = pendingSharedJoin;
               pendingSharedJoin = null;
@@ -1282,6 +1283,7 @@ service cloud.firestore {
         localStorage.setItem(STORE_TX, JSON.stringify(_storableTxs));
         localStorage.setItem(STORE_ACCOUNTS, JSON.stringify(accounts));
         localStorage.setItem(STORE_SETTINGS, JSON.stringify(settings));
+        if (window.DevAnalytics) DevAnalytics.maybePingOnStateChange();
         localStorage.setItem(STORE_ETF, JSON.stringify(etfHoldings));
         localStorage.setItem(STORE_ETF_PX, JSON.stringify(etfPrices));
         localStorage.setItem(STORE_BANK_BAL, JSON.stringify(bankReportedBal));

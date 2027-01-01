@@ -46,5 +46,32 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/shared_ledgers/$(ledgerId)).data.members;
       }
     }
+
+    // 3. 匿名活躍統計（所有人可寫入不含個資之每日簽到；僅開發者本人可讀取與清理）
+    // ⚠️ 請將下方 Email 換成你登入橘豚記帳的帳號 Email（或進 App 隱藏儀表板點「一鍵複製專屬規則」自動帶入）
+    match /telemetry_devices/{deviceId} {
+      allow read, delete: if request.auth != null
+        && request.auth.token.email in ['把這裡換成你登入橘豚記帳的Email@gmail.com'];
+
+      allow create, update: if deviceId.matches('^dev_[a-zA-Z0-9_-]{8,32}$')
+        && request.resource.data.keys().hasOnly([
+          'firstSeen', 'lastSeen', 'source', 'uiMode',
+          'signedIn', 'isPwa', 'hasTx', 'isDemo',
+          'platform', 'version', 'updatedAt'
+        ])
+        && request.resource.data.firstSeen is string
+        && request.resource.data.lastSeen is string
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 24
+        && request.resource.data.uiMode in ['simple', 'pro']
+        && request.resource.data.signedIn is bool
+        && request.resource.data.isPwa is bool
+        && request.resource.data.hasTx is bool
+        && request.resource.data.isDemo is bool
+        && request.resource.data.platform in ['ios', 'android', 'desktop']
+        && request.resource.data.version is string
+        && request.resource.data.version.size() <= 16
+        && request.resource.data.updatedAt is number;
+    }
   }
 }

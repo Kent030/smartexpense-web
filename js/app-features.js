@@ -2202,7 +2202,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.6';
+    const APP_VERSION = 'v2.6.1';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -2363,6 +2363,7 @@ ${result.info.notes || ''}
     window.addEventListener('load', () => {
       const effCfg = getEffectiveFirebaseConfig();
       if (effCfg) ensureFirebaseApp(effCfg);
+      if (window.DevAnalytics) DevAnalytics.ping(false);
       if (cloudCfg && cloudCfg.mode !== 'account') initCloudConnection(false);
       else if (!cloudCfg) setCloudUI('local');
       else renderAuthPanelUI();

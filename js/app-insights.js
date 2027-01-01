@@ -723,7 +723,7 @@
     }
 
     const cnyOn = (window.MilkFrogUI && MilkFrogUI.isCnyActive) ? MilkFrogUI.isCnyActive() : false;
-    const avSrc = cnyOn ? './assets/capybara-cny-avatar.png?v=2.6' : './assets/capybara-avatar.png?v=2.6';
+    const avSrc = cnyOn ? './assets/capybara-cny-avatar.png?v=2.6.1' : './assets/capybara-avatar.png?v=2.6.1';
 
     const maxM = Math.max(1000, ...d.monthly.flatMap(m => [m.inc, m.exp]));
     const barsSvg = d.monthly.map((m, i) => {
@@ -988,7 +988,7 @@
       finalizeDownload();
     };
     img.onerror = finalizeDownload;
-    img.src = cny ? './assets/capybara-cny-avatar.png?v=2.6' : './assets/capybara-avatar.png?v=2.6';
+    img.src = cny ? './assets/capybara-cny-avatar.png?v=2.6.1' : './assets/capybara-avatar.png?v=2.6.1';
   }
 
   function openNetWorthTrendShortcut() {

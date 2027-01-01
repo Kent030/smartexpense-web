@@ -11,3 +11,6 @@ window.SMARTEXPENSE_PUBLIC_FIREBASE = {
 
 // 可選填：你的意見回饋表單或 Discord 邀請連結（留空時點擊回饋會自動複製回饋範本）
 window.JUTUN_FEEDBACK_URL = "";
+
+// 可選填：開發者管理員 Email 白名單（連續點擊「更多」頁版本號 5 下開啟隱藏活躍儀表板；最終權限仍由 firestore.rules 嚴格把關）
+window.JUTUN_ADMIN_EMAILS = [];

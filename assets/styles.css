@@ -2394,3 +2394,59 @@
       border: 1px solid var(--sep); background: var(--bg-elev);
       color: var(--text); cursor: pointer;
     }
+
+
+    /* ==================== v2.6.1 隱藏開發者使用人數儀表板 ==================== */
+    .dev-self-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-sub); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .dev-kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .dev-kpi-card {
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      border-radius: 14px; padding: 10px 11px;
+    }
+    .dev-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-sec); }
+    .dev-kpi-val { font-size: 24px; font-weight: 900; color: var(--text); line-height: 1.2; margin: 2px 0; }
+    .dev-kpi-sub { font-size: 10.5px; color: var(--text-sec); }
+
+    .dev-sec-box {
+      background: var(--bg-sub); border: 1px solid var(--sep);
+      border-radius: 14px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .dev-sec-title { font-size: 12.5px; font-weight: 900; color: var(--text); margin-bottom: 8px; }
+    .dev-bar-row { margin-bottom: 7px; }
+    .dev-bar-row:last-child { margin-bottom: 0; }
+    .dev-bar-head {
+      display: flex; justify-content: space-between; font-size: 11.5px;
+      color: var(--text); margin-bottom: 3px;
+    }
+    .dev-bar-track {
+      height: 7px; border-radius: 999px; background: var(--bg-elev); overflow: hidden;
+    }
+    .dev-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .dev-promo-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 8px;
+      border-top: 1px dashed var(--sep);
+    }
+    .dev-trend-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end;
+      padding-top: 4px;
+    }
+    .dev-trend-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .dev-trend-num { font-size: 10px; font-weight: 800; color: var(--text); }
+    .dev-trend-bar-wrap { height: 60px; display: flex; align-items: flex-end; }
+    .dev-trend-bar {
+      width: 16px; border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #EA8B35 0%, #D97824 100%);
+    }
+    .dev-trend-lbl { font-size: 9.5px; color: var(--text-sec); }
+    .dev-trend-new { font-size: 9.5px; font-weight: 800; color: var(--income); }
+
+    .dev-stat-alert {
+      background: var(--amber-soft); border: 1px solid rgba(217, 130, 43, 0.34);
+      border-radius: 14px; padding: 12px; color: var(--text);
+    }

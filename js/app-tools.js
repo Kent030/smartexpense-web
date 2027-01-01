@@ -2217,10 +2217,10 @@
       const exportTxs = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
         ? await Promise.all(transactions.map(t => ReceiptDB.resolveTxForTransfer(t)))
         : transactions;
-      const payload = { app: 'JuTun-Bookkeeping-v2.6', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
+      const payload = { app: 'JuTun-Bookkeeping-v2.6.1', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `JuTun_v2.6_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `JuTun_v2.6.1_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {

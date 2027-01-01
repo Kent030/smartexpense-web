@@ -9,8 +9,8 @@
   <meta name="theme-color" id="metaThemeColor" content="#FAF6F0" />
   <title>橘豚記帳 · 穩穩記帳，慢慢變有錢</title>
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./favicon.png?v=2.6">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.6">
+  <link rel="icon" type="image/png" href="./favicon.png?v=2.6.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.6.1">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
@@ -53,12 +53,12 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.6">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.6.1">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
+      <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
       <div class="topbar-title-wrap">
         <h1 class="topbar-title" id="headerTitle">橘豚記帳</h1>
         <div class="topbar-sub" id="headerSub">穩穩記帳 · 慢慢變有錢</div>
@@ -524,11 +524,11 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.6</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.1</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -695,7 +695,7 @@
             </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
+                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
                 <span class="more-row-title">切換簡單／專業模式</span>
               </span>
               <span class="more-row-right">
@@ -756,7 +756,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.6 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.6.1 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1105,10 +1105,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v2.6</span>
+              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.1</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.6</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.6.1</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1744,7 +1744,7 @@
             </div>
             <div class="privacy-pillar">
               <span class="privacy-pillar-ico">📱</span>
-              <div><strong>未登入 100% 存於自己手機</strong><br>不登入帳號也能使用絕大多數功能，所有帳目僅儲存在你的瀏覽器本機空間，不會上傳任何伺服器。</div>
+              <div><strong>未登入 100% 存於自己手機</strong><br>不登入帳號也能使用絕大多數功能，所有帳目僅儲存在你的瀏覽器本機空間，不會上傳任何伺服器（僅於每日首次開啟時回報不含任何帳目、金額與個資的匿名裝置活躍統計，協助開發者了解使用人數並持續優化）。</div>
             </div>
             <div class="privacy-pillar">
               <span class="privacy-pillar-ico">🔒</span>
@@ -2372,7 +2372,7 @@
 
       <!-- Step 1: Welcome & Initial Balances (v2.5 橘豚公測歡迎頁) -->
       <div id="wizStep1">
-        <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
+        <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
         <h2 class="sheet-title" style="text-align:center;margin-bottom:5px;">🍊 歡迎來到「橘豚記帳」</h2>
         <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 10px;line-height:1.5;">
           先挑一個最適合你的介面風格（隨時可在「更多」切換）：
@@ -2571,6 +2571,24 @@
     </div>
   </div>
 
+  <!-- ==================== HIDDEN DEVELOPER ANALYTICS MODAL (v2.6.1) ==================== -->
+  <div class="modal-backdrop" id="devAnalyticsModal" onclick="if(event.target===this) closeDevAnalyticsModal()">
+    <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" style="margin:0;">📊 開發者使用人數儀表板</h2>
+          <div style="font-size:11px;color:var(--text-sec);margin-top:2px;">管理員帳號：<strong id="devAdminEmailTag">—</strong></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="mini-btn edit" onclick="refreshDevAnalytics()">🔄 刷新</button>
+          <button type="button" class="sheet-close" onclick="closeDevAnalyticsModal()">×</button>
+        </div>
+      </div>
+      <div id="devAnalyticsBody" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;"></div>
+    </div>
+  </div>
+
   <!-- ==================== INSTALL TO HOME SCREEN GUIDE MODAL (v2.5) ==================== -->
   <div class="modal-backdrop" id="installGuideModal" onclick="if(event.target===this) closeInstallGuideModal()">
     <div class="sheet">
@@ -2597,15 +2615,16 @@
     </div>
   </div>
 
-  <script src="./js/receipt-db.js?v=2.6"></script>
-  <script src="./js/sync-queue.js?v=2.6"></script>
-  <script src="./js/capybara-ui.js?v=2.6"></script>
-  <script src="./js/card-rewards.js?v=2.6"></script>
-  <script src="./js/app-insights.js?v=2.6"></script>
-  <script src="./js/app-core.js?v=2.6"></script>
-  <script src="./js/app-ledger.js?v=2.6"></script>
-  <script src="./js/app-quickadd.js?v=2.6"></script>
-  <script src="./js/app-tools.js?v=2.6"></script>
-  <script src="./js/app-features.js?v=2.6"></script>
+  <script src="./js/receipt-db.js?v=2.6.1"></script>
+  <script src="./js/sync-queue.js?v=2.6.1"></script>
+  <script src="./js/capybara-ui.js?v=2.6.1"></script>
+  <script src="./js/card-rewards.js?v=2.6.1"></script>
+  <script src="./js/app-insights.js?v=2.6.1"></script>
+  <script src="./js/app-core.js?v=2.6.1"></script>
+  <script src="./js/app-ledger.js?v=2.6.1"></script>
+  <script src="./js/app-quickadd.js?v=2.6.1"></script>
+  <script src="./js/app-tools.js?v=2.6.1"></script>
+  <script src="./js/dev-analytics.js?v=2.6.1.1"></script>
+  <script src="./js/app-features.js?v=2.6.1.1"></script>
 </body>
 </html>
