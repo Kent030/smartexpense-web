@@ -131,31 +131,11 @@
         const balLabel = a.group === 'credit'
           ? (bal < 0 ? `已刷 ${fmtMoney(Math.abs(bal))}` : '已繳清')
           : fmtMoney(bal);
-        let cardHintHtml = '';
-        if (a.group === 'credit') {
-          const hints = [];
-          const rate = Number(a.cashbackRate || 0);
-          const cap = Number(a.cashbackCap || 0);
-          if (rate > 0) {
-            if (cap > 0) {
-              const cyc = getCycleDateRange(viewYear, viewMonth);
-              const used = transactions.filter(t => t.type === 'expense' && t.accountId === a.id && isTxInCycle(t, cyc)).reduce((s, t) => s + Number(t.amount || 0), 0);
-              const remCap = Math.max(0, cap - used);
-              hints.push(remCap > 0 ? `🎁剩${fmtMoney(remCap)}` : '🎁已滿額');
-            } else {
-              hints.push(`🎁${rate}%`);
-            }
-          }
-          const bDay = parseInt(a.billingDay || 0, 10);
-          if (bDay >= 1 && bDay <= 28) {
-            const todayD = new Date().getDate();
-            const daysSinceBill = (todayD - bDay + 31) % 31;
-            const daysToBill = daysUntilBillingDay(bDay);
-            if (daysSinceBill >= 0 && daysSinceBill <= 3) hints.push('✨剛結帳');
-            else if (daysToBill <= 3) hints.push(`⏳${daysToBill}天結帳`);
-          }
-          if (hints.length) cardHintHtml = `<div class="qa-acc-hint">${hints.join(' · ')}</div>`;
-        }
+        const _qaAmt = (typeof evalMathExpr === 'function') ? evalMathExpr(kpExpr) : 0;
+        const _bestId = (window.CardRewards && CardRewards.getBestCardIdForExpense) ? CardRewards.getBestCardIdForExpense(qaCategory, _qaAmt) : '';
+        let cardHintHtml = (window.CardRewards && CardRewards.buildQaCardHintHtml)
+          ? CardRewards.buildQaCardHintHtml(a, qaCategory, _qaAmt, _bestId)
+          : '';
         const styleStr = isActive ? `border-color:${color};background:${color}1F;` : '';
         return `
           <button type="button" class="qa-acc-card ${isActive ? 'active' : ''}" style="${styleStr}" onclick="selectQaAccount('${escapeHtml(a.id)}')">
@@ -169,6 +149,9 @@
       }).join('');
       const acc = getAccountById(activeId);
       const balHint = document.getElementById('qaAccBalHint');
+      if (window.CardRewards && CardRewards.renderQaCardRecommendation) {
+        CardRewards.renderQaCardRecommendation(qaCategory, evalMathExpr(kpExpr));
+      }
       if (balHint && acc) {
         const b = calcAccountBalance(acc.id);
         balHint.textContent = acc.group === 'credit'
@@ -528,6 +511,7 @@
       const m = getCatMeta(qaType, id);
       qaSubcat = (m.subs && m.subs[0]) || '';
       renderQaCategories();
+      renderQaAccountCards();
       updateCalcDisplay();
       const box = document.getElementById('qaNewCatBox');
       if (box && box.style.display !== 'none' && qaNewCatMode === 'prefill') {
@@ -542,6 +526,9 @@
       else if (key === '=') { const v = evalMathExpr(kpExpr); kpExpr = v > 0 ? String(v) : ''; }
       else if (kpExpr.length < 22) kpExpr += key;
       updateCalcDisplay();
+      if (qaType === 'expense' && window.CardRewards && CardRewards.renderQaCardRecommendation) {
+        CardRewards.renderQaCardRecommendation(qaCategory, evalMathExpr(kpExpr));
+      }
     }
 
     function updateCalcDisplay() {

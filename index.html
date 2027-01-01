@@ -9,8 +9,8 @@
   <meta name="theme-color" id="metaThemeColor" content="#FAF6F0" />
   <title>橘豚記帳 · 穩穩記帳，慢慢變有錢</title>
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./favicon.png?v=2.5.2">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.5.2">
+  <link rel="icon" type="image/png" href="./favicon.png?v=2.6">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.6">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
@@ -53,12 +53,12 @@
       window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.5.2">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.6">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/capybara-avatar.png?v=2.5.2" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
+      <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
       <div class="topbar-title-wrap">
         <h1 class="topbar-title" id="headerTitle">橘豚記帳</h1>
         <div class="topbar-sub" id="headerSub">穩穩記帳 · 慢慢變有錢</div>
@@ -262,7 +262,7 @@
 
     <!-- ==================== TAB 2: ASSETS, ACCOUNTS & 統一ETF ==================== -->
     <section id="tab-accounts" class="tab-pane">
-      <div class="seg">
+      <div class="seg" id="accSubSeg">
         <button class="seg-btn active" id="accSegBank" onclick="switchAccSub('bank')">🏦 資產與帳戶</button>
         <button class="seg-btn" id="accSegEtf" onclick="switchAccSub('etf')">📈 台股 / ETF</button>
       </div>
@@ -272,7 +272,7 @@
         <div class="hero-card asset">
           <div class="hero-top">
             <span class="hero-label">總資產淨值（Net Worth）</span>
-            <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="hero-action-btn" onclick="openNetWorthTrendShortcut()">📈 趨勢</button><button type="button" class="hero-action-btn" onclick="openAccountModal()">＋ 新增</button></div>
+            <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="hero-action-btn pro-only" onclick="openNetWorthTrendShortcut()">📈 趨勢</button><button type="button" class="hero-action-btn pro-only" onclick="openCardDirectoryModal()">📚 卡庫</button><button type="button" class="hero-action-btn" onclick="openAccountModal()">＋ 新增</button></div>
           </div>
           <div class="hero-amount" id="netWorthVal">$0</div>
           <div class="hero-stats three">
@@ -280,7 +280,7 @@
               <div class="hero-stat-label">銀行與現金</div>
               <div class="hero-stat-val" id="totalCashBankVal" style="color:#6EE7B7">$0</div>
             </div>
-            <div>
+            <div class="pro-only">
               <div class="hero-stat-label">台股 ETF 淨值</div>
               <div class="hero-stat-val" id="totalEtfValHero" style="color:#93C5FD">$0</div>
             </div>
@@ -294,7 +294,7 @@
           <div class="alloc-legend" id="assetAllocLegend"></div>
         </div>
 
-        <div class="btn-row" style="margin-bottom:10px;">
+        <div class="btn-row pro-only-flex" style="margin-bottom:10px;">
           <button class="btn btn-primary" onclick="openPayCardModal()">💳 信用卡快速繳費</button>
           <button class="btn btn-soft" onclick="openQuickAdd('', 'transfer')">⇄ 一般轉帳</button>
         </div>
@@ -508,7 +508,7 @@
         </div>
         <div class="card" id="budgetCardRewardsCard" style="display:none;">
           <div class="card-header">
-            <h2 class="card-title">🎁 信用卡回饋消費上限</h2>
+            <h2 class="card-title">🎁 信用卡／簽帳卡回饋上限</h2>
             <span class="badge green" id="budgetTotalRewardBadge">預估 +$0</span>
           </div>
           <div id="budgetCardRewardsList"></div>
@@ -524,11 +524,11 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/capybara-avatar.png?v=2.5.2" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.5.2</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;">v2.6</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -542,6 +542,24 @@
           <div class="more-profile-actions">
             <button type="button" class="more-profile-btn" onclick="openMorePanel('cloud')">👤 帳號與雲端</button>
             <button type="button" class="more-profile-btn" onclick="openMorePanel('ledgers')">📚 切換／共享帳本</button>
+          </div>
+        </div>
+
+        <!-- 🍊 簡單模式 / 🚀 專業模式 雙介面切換卡 (v2.6) -->
+        <div class="mode-switch-card" id="moreModeSwitchCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:900;color:var(--text);">🎛️ 介面顯示模式</span>
+            <span class="badge blue" id="moreModeBadge">🚀 專業模式</span>
+          </div>
+          <div class="mode-pill-grid">
+            <button type="button" class="mode-pill-btn" id="modeBtnSimple" onclick="setUiMode('simple')">
+              <span class="mode-pill-title">🍊 簡單模式</span>
+              <span class="mode-pill-sub">只留記帳、預算與收支圖</span>
+            </button>
+            <button type="button" class="mode-pill-btn active" id="modeBtnPro" onclick="setUiMode('pro')">
+              <span class="mode-pill-title">🚀 專業模式</span>
+              <span class="mode-pill-sub">卡庫推薦、台股、淨資產</span>
+            </button>
           </div>
         </div>
 
@@ -607,7 +625,7 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openMorePanel('shortcuts')">
+            <button type="button" class="more-row pro-only-flex" onclick="openMorePanel('shortcuts')">
               <span class="more-row-left">
                 <span class="more-row-icon">🍎</span>
                 <span class="more-row-title">Apple Pay / iPhone 捷徑聯動</span>
@@ -617,7 +635,7 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openMorePanel('recurring')">
+            <button type="button" class="more-row pro-only-flex" onclick="openMorePanel('recurring')">
               <span class="more-row-left">
                 <span class="more-row-icon">🔁</span>
                 <span class="more-row-title">固定收支 / 訂閱自動入帳</span>
@@ -627,7 +645,7 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openMorePanel('compare')">
+            <button type="button" class="more-row pro-only-flex" onclick="openMorePanel('compare')">
               <span class="more-row-left">
                 <span class="more-row-icon">⚖️</span>
                 <span class="more-row-title">單價比價與聚餐分攤</span>
@@ -637,7 +655,7 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openMorePanel('receipts')">
+            <button type="button" class="more-row pro-only-flex" onclick="openMorePanel('receipts')">
               <span class="more-row-left">
                 <span class="more-row-icon">🖼️</span>
                 <span class="more-row-title">收據相簿</span>
@@ -647,7 +665,7 @@
                 <span class="more-chev">›</span>
               </span>
             </button>
-            <button type="button" class="more-row" onclick="openQuickTemplateModal()">
+            <button type="button" class="more-row pro-only-flex" onclick="openQuickTemplateModal()">
               <span class="more-row-left">
                 <span class="more-row-icon">⚡</span>
                 <span class="more-row-title">自訂首頁快捷記帳模板</span>
@@ -677,11 +695,22 @@
             </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.5.2" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
-                <span class="more-row-title">橘豚極簡介面（瘦身模式）</span>
+                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
+                <span class="more-row-title">切換簡單／專業模式</span>
               </span>
               <span class="more-row-right">
-                <span class="ios-switch on" id="moreSimpleModeSwitch"></span>
+                <span class="more-row-val accent" id="moreRowModeVal" style="margin-right:6px;">專業</span>
+                <span class="ios-switch" id="moreSimpleModeSwitch"></span>
+              </span>
+            </button>
+            <button type="button" class="more-row simple-only-flex" onclick="openMorePanel('backup')">
+              <span class="more-row-left">
+                <span class="more-row-icon">💾</span>
+                <span class="more-row-title">匯出報表與資料備份</span>
+              </span>
+              <span class="more-row-right">
+                <span class="more-row-val">CSV / JSON</span>
+                <span class="more-chev">›</span>
               </span>
             </button>
             <button type="button" class="more-row" onclick="toggleTheme()">
@@ -727,7 +756,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.5.2 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.6 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1076,10 +1105,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge">v2.5.2</span>
+              <span class="badge blue" id="appVersionBadge">v2.6</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.5.2</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.6</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1882,6 +1911,7 @@
             <span>付款 / 入帳帳戶</span>
             <span class="qa-sec-hint" id="qaAccBalHint">即時餘額</span>
           </div>
+          <div id="qaCardRecBar" class="qa-card-rec-bar" style="display:none;"></div>
           <div class="qa-acc-strip" id="qaAccountCards"></div>
           <div class="qa-inst-toggle-row" id="qaNonCreditInstToggleWrap" style="display:none;">
             <button type="button" class="qa-inst-toggle-btn" id="qaNonCreditInstToggleBtn" onclick="toggleManualQaInstallment()">📆 拆成分期（紙本 / 二十一世紀等）</button>
@@ -2342,12 +2372,22 @@
 
       <!-- Step 1: Welcome & Initial Balances (v2.5 橘豚公測歡迎頁) -->
       <div id="wizStep1">
-        <img src="./assets/capybara-avatar.png?v=2.5.2" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
+        <img src="./assets/capybara-avatar.png?v=2.6" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
         <h2 class="sheet-title" style="text-align:center;margin-bottom:5px;">🍊 歡迎來到「橘豚記帳」</h2>
-        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 12px;line-height:1.55;">
-          30 秒設定即可掌握真實餘額與每日可花金額<br>（資料預設僅存你手機本機，安全免費零廣告）
+        <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 10px;line-height:1.5;">
+          先挑一個最適合你的介面風格（隨時可在「更多」切換）：
         </p>
-        <button type="button" class="btn btn-soft" style="margin-bottom:12px;min-height:42px;font-size:13px;" onclick="startDemoPreviewMode()">✨ 先載入示範帳目逛逛（免填資料）</button>
+        <div class="mode-pill-grid" style="margin-bottom:11px;">
+          <button type="button" class="mode-pill-btn" id="wizModeSimple" onclick="pickWizardUiMode('simple')">
+            <span class="mode-pill-title">🍊 簡單模式</span>
+            <span class="mode-pill-sub">輕鬆記帳・新手／長輩首選</span>
+          </button>
+          <button type="button" class="mode-pill-btn active" id="wizModePro" onclick="pickWizardUiMode('pro')">
+            <span class="mode-pill-title">🚀 專業模式</span>
+            <span class="mode-pill-sub">88張卡推薦・台股・淨資產</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-soft" style="margin-bottom:11px;min-height:40px;font-size:12.5px;" onclick="startDemoPreviewMode()">✨ 先載入示範帳目逛逛（免填資料）</button>
         <div class="field"><label>🏦 主力銀行目前可用餘額 (TWD)</label><input type="number" id="wizBankBal" inputmode="decimal" placeholder="例：35000（可稍後再填）" /></div>
         <div class="field"><label>💵 手邊現金錢包金額 (TWD)</label><input type="number" id="wizCashBal" inputmode="decimal" placeholder="例：2000" /></div>
         <div class="btn-row">
@@ -2393,7 +2433,17 @@
         <button class="sheet-close" onclick="closeAccountModal()">×</button>
       </div>
       <input type="hidden" id="accEditId" />
-      <div class="field"><label>帳戶名稱 *</label><input type="text" id="accName" placeholder="例如：主力銀行活存、常用信用卡" /></div>
+      <button type="button" class="btn btn-soft pro-only" style="margin-bottom:10px;min-height:40px;font-size:12.5px;" onclick="openCardDirectoryModal()">📚 從 2027 台灣 88 張卡庫快速帶入（含簽帳卡）›</button>
+      <div id="accCardTaskTipBox" class="card-task-tip-box" style="display:none;"></div>
+      <input type="hidden" id="accOfficialUrl" />
+      <input type="hidden" id="accTaskTip" />
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="margin:0;">帳戶名稱 *</label>
+          <button type="button" class="mini-btn pro-only" style="background:var(--bg-sub);color:var(--accent);padding:3px 8px;font-size:11px;" onclick="searchAccCardBenefitOnline()">🔍 查 2027 權益</button>
+        </div>
+        <input type="text" id="accName" style="margin-top:5px;" placeholder="例如：主力銀行活存、台新 Richart 卡" />
+      </div>
       <div class="form-grid">
         <div class="field">
           <label>帳戶類別</label>
@@ -2421,9 +2471,29 @@
         <div class="field"><label>每月結帳日 (1~28)</label><input type="number" id="accBillingDay" inputmode="numeric" placeholder="例：15" /></div>
         <div class="field"><label>每月繳款截止日</label><input type="number" id="accDueDay" inputmode="numeric" placeholder="例：2" /></div>
       </div>
-      <div class="form-grid" id="accCashbackWrap" style="display:none;">
-        <div class="field"><label>🎁 刷卡回饋率 (%)</label><input type="number" id="accCashbackRate" inputmode="decimal" step="0.1" placeholder="例：3" /></div>
-        <div class="field"><label>每月回饋刷卡上限 (TWD)</label><input type="number" id="accCashbackCap" inputmode="numeric" placeholder="例：10000（0=無上限）" /></div>
+      <div id="accCashbackWrap" class="acc-reward-box pro-only" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:900;color:var(--text);">🎁 刷卡回饋公式（信用卡／簽帳卡皆可用）</span>
+          <button type="button" class="mini-btn edit" style="padding:3px 8px;font-size:11px;" onclick="reverseCalcCashbackCap()">🧮 反推上限</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>一般基本回饋 (%)</label><input type="number" id="accBaseRate" inputmode="decimal" step="0.01" placeholder="例：0.3 或 1" /></div>
+          <div class="field"><label>指定加碼回饋 (%)</label><input type="number" id="accCashbackRate" inputmode="decimal" step="0.01" placeholder="例：3.3" /></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>每月加碼刷卡上限 (TWD)</label><input type="number" id="accCashbackCap" inputmode="numeric" placeholder="0 = 無上限" /></div>
+          <div class="field">
+            <label>回饋單位</label>
+            <select id="accRewardUnit">
+              <option value="$">💰 刷卡金 / 現金 ($)</option>
+              <option value="點">✨ 點數 / 哩程 (點)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>適用加碼分類（未勾選分類自動改算一般基本回饋、不佔上限）</label>
+          <div id="accBonusCatsBox" class="chips" style="margin-top:4px;"></div>
+        </div>
       </div>
       <div id="accReconcileBox" style="display:none;background:var(--bg-sub);padding:12px;border-radius:14px;margin-bottom:12px;">
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">✨ 快速對齊網銀餘額（目前帳面：<span id="accCurrentBalHint">$0</span>）</div>
@@ -2481,6 +2551,26 @@
   <input type="file" id="quickCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCamera(event)" />
   <div class="toast" id="toast"></div>
 
+  <!-- ==================== 2027 TAIWAN CLOUD CARD DIRECTORY MODAL (v2.6) ==================== -->
+  <div class="modal-backdrop" id="cardDirModal" onclick="if(event.target===this) closeCardDirectoryModal()">
+    <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">📚 2027 台灣信用卡／簽帳卡庫</h2>
+        <button class="sheet-close" onclick="closeCardDirectoryModal()">×</button>
+      </div>
+      <div class="seg" style="margin-bottom:8px;">
+        <button type="button" class="seg-btn active" id="cardDirTabAll" onclick="setCardDirKind('all')">全部 (88)</button>
+        <button type="button" class="seg-btn" id="cardDirTabCredit" onclick="setCardDirKind('credit')">💳 信用卡 (75)</button>
+        <button type="button" class="seg-btn" id="cardDirTabDebit" onclick="setCardDirKind('debit')">🏦 簽帳卡 (13)</button>
+      </div>
+      <input type="text" id="cardDirSearchInput" class="card-dir-search" placeholder="🔍 搜銀行、卡名或通路（例：台新、大戶、LINE、加油、新光）" oninput="onCardDirSearch(this.value)" />
+      <div id="cardDirBankStrip" class="chips" style="margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;"></div>
+      <div id="cardDirSpecialNotice" class="card-task-tip-box" style="display:none;margin-bottom:8px;"></div>
+      <div id="cardDirList" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;"></div>
+    </div>
+  </div>
+
   <!-- ==================== INSTALL TO HOME SCREEN GUIDE MODAL (v2.5) ==================== -->
   <div class="modal-backdrop" id="installGuideModal" onclick="if(event.target===this) closeInstallGuideModal()">
     <div class="sheet">
@@ -2507,14 +2597,15 @@
     </div>
   </div>
 
-  <script src="./js/receipt-db.js?v=2.5.2"></script>
-  <script src="./js/sync-queue.js?v=2.5.2"></script>
-  <script src="./js/capybara-ui.js?v=2.5.2"></script>
-  <script src="./js/app-insights.js?v=2.5.2"></script>
-  <script src="./js/app-core.js?v=2.5.2"></script>
-  <script src="./js/app-ledger.js?v=2.5.2"></script>
-  <script src="./js/app-quickadd.js?v=2.5.2"></script>
-  <script src="./js/app-tools.js?v=2.5.2"></script>
-  <script src="./js/app-features.js?v=2.5.2"></script>
+  <script src="./js/receipt-db.js?v=2.6"></script>
+  <script src="./js/sync-queue.js?v=2.6"></script>
+  <script src="./js/capybara-ui.js?v=2.6"></script>
+  <script src="./js/card-rewards.js?v=2.6"></script>
+  <script src="./js/app-insights.js?v=2.6"></script>
+  <script src="./js/app-core.js?v=2.6"></script>
+  <script src="./js/app-ledger.js?v=2.6"></script>
+  <script src="./js/app-quickadd.js?v=2.6"></script>
+  <script src="./js/app-tools.js?v=2.6"></script>
+  <script src="./js/app-features.js?v=2.6"></script>
 </body>
 </html>

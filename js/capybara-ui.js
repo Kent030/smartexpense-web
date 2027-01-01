@@ -159,7 +159,7 @@
       <div class="mf-char-wrap mf-mood-${mood}">
         <div class="mf-ground-shadow"></div>
         <div class="mf-char-body ${meta.anim}">
-          <img src="./assets/capybara.png?v=2.5.2" alt="橘豚" class="mf-char-img" draggable="false" />
+          <img src="./assets/capybara.png?v=2.6" alt="橘豚" class="mf-char-img" draggable="false" />
           ${buildMoodOverlaySvg(mood, cny)}
         </div>
         ${showBadge ? `<span class="mf-mood-pill">${meta.badge}</span>` : ''}
@@ -370,19 +370,74 @@
     if (calBtn) calBtn.classList.toggle('active', next === 'calendar');
   }
 
-  function applySimpleModeUI() {
-    const isSimple = settings.simpleMode !== false;
-    document.body.classList.toggle('ui-simple-mode', isSimple);
-    const sw = document.getElementById('moreSimpleModeSwitch');
-    if (sw) sw.classList.toggle('on', isSimple);
+  function getCurrentUiMode() {
+    if (settings.uiMode === 'simple' || settings.uiMode === 'pro') return settings.uiMode;
+    return settings.simpleMode ? 'simple' : 'pro';
   }
 
-  function toggleSimpleMode() {
-    settings.simpleMode = !(settings.simpleMode !== false);
+  function applySimpleModeUI() {
+    const mode = getCurrentUiMode();
+    const isSimple = mode === 'simple';
+    settings.uiMode = mode;
+    settings.simpleMode = isSimple;
+    document.body.classList.toggle('ui-simple-mode', isSimple);
+
+    const sw = document.getElementById('moreSimpleModeSwitch');
+    if (sw) sw.classList.toggle('on', isSimple);
+    const bdg = document.getElementById('moreModeBadge');
+    if (bdg) {
+      bdg.textContent = isSimple ? '🍊 簡單模式' : '🚀 專業模式';
+      bdg.className = `badge ${isSimple ? 'green' : 'blue'}`;
+    }
+    const rowVal = document.getElementById('moreRowModeVal');
+    if (rowVal) rowVal.textContent = isSimple ? '簡單' : '專業';
+
+    ['modeBtnSimple', 'wizModeSimple'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', isSimple);
+    });
+    ['modeBtnPro', 'wizModePro'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', !isSimple);
+    });
+
+    if (isSimple) {
+      const etfPane = document.getElementById('acc-sub-etf');
+      if (etfPane && etfPane.style.display !== 'none' && typeof switchAccSub === 'function') {
+        switchAccSub('bank');
+      }
+      const nwPane = document.getElementById('rep-networth');
+      const budPane = document.getElementById('rep-budgets');
+      if (((nwPane && nwPane.style.display !== 'none') || (budPane && budPane.style.display !== 'none')) && typeof switchReportSub === 'function') {
+        switchReportSub('analytics');
+      }
+    }
+  }
+
+  function setUiMode(mode, silent = false) {
+    const next = (mode === 'simple') ? 'simple' : 'pro';
+    settings.uiMode = next;
+    settings.simpleMode = (next === 'simple');
     applySimpleModeUI();
     saveAllData(true);
     renderAll();
-    showToast(settings.simpleMode ? '🍊 已開啟「橘豚極簡模式」（介面瘦身）' : '🛠️ 已切換為「完整進階模式」');
+    if (!silent) {
+      showToast(next === 'simple'
+        ? '🍊 已切換為「簡單模式」：只留記帳、預算與收支圖，資料 100% 保留！'
+        : '🚀 已切換為「專業模式」：解鎖台灣卡庫推薦、台股 ETF、淨資產與對帳工具！');
+    }
+  }
+
+  function pickWizardUiMode(mode) {
+    const next = (mode === 'simple') ? 'simple' : 'pro';
+    settings.uiMode = next;
+    settings.simpleMode = (next === 'simple');
+    applySimpleModeUI();
+    saveLocalOnly();
+  }
+
+  function toggleSimpleMode() {
+    setUiMode(getCurrentUiMode() === 'simple' ? 'pro' : 'simple');
   }
 
   function applyCnyModeUI() {
@@ -391,7 +446,7 @@
     const sw = document.getElementById('moreCnyModeSwitch');
     if (sw) sw.classList.toggle('on', isCny);
 
-    const avSrc = isCny ? './assets/capybara-cny-avatar.png?v=2.5.2' : './assets/capybara-avatar.png?v=2.5.2';
+    const avSrc = isCny ? './assets/capybara-cny-avatar.png?v=2.6' : './assets/capybara-avatar.png?v=2.6';
     ['topbarMascotImg', 'moreProfileMascot', 'moreSimpleFrogIcon', 'wizHeroAvatar'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.getAttribute('src') !== avSrc) el.setAttribute('src', avSrc);
@@ -652,6 +707,8 @@
   global.toggleLedgerCalQuickBtn = toggleLedgerCalQuickBtn;
   global.applySimpleModeUI = applySimpleModeUI;
   global.toggleSimpleMode = toggleSimpleMode;
+  global.setUiMode = setUiMode;
+  global.pickWizardUiMode = pickWizardUiMode;
   global.applyCnyModeUI = applyCnyModeUI;
   global.toggleCnyMode = toggleCnyMode;
   global.dismissInAppBrowserBanner = dismissInAppBrowserBanner;

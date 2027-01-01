@@ -67,7 +67,7 @@
     let recurringRules = [];
     let categoryBudgets = {}; // { '飲食': 8000, ... }
     let customCats = { expense: [], income: [] };
-    let settings = { theme: 'light', simpleMode: true, cnyMode: false, heroMetric: 'expense', v2CozyInit: true, monthlyBudget: 15000, lastAccountId: 'acc_bank1', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
+    let settings = { theme: 'light', uiMode: 'pro', simpleMode: false, cnyMode: false, heroMetric: 'expense', v2CozyInit: true, monthlyBudget: 15000, lastAccountId: 'acc_bank1', etfIncludeFee: true, privacyMode: false, cycleStartDay: 1 };
     let compareItems = [];
     let splitState = { title: '合購分攤', members: ['我', '小明', '小華'], items: [] };
     let debts = [];
@@ -1299,14 +1299,18 @@ service cloud.firestore {
     function saveAllData(syncMeta = true) { saveLocalOnly(); if (syncMeta) syncMetaToCloud(); }
 
     function loadAll() {
-      try { const st = JSON.parse(localStorage.getItem(STORE_SETTINGS) || 'null'); if (st) settings = { ...settings, ...st }; } catch {}
+      let _loadedRawSettings = null;
+      try { _loadedRawSettings = JSON.parse(localStorage.getItem(STORE_SETTINGS) || 'null'); if (_loadedRawSettings) settings = { ...settings, ..._loadedRawSettings }; } catch {}
       try {
         if (!localStorage.getItem('smartexpense_v2_cozy_init')) {
           settings.theme = 'light';
-          settings.simpleMode = true;
           settings.heroMetric = 'expense';
           settings.v2CozyInit = true;
           localStorage.setItem('smartexpense_v2_cozy_init', '1');
+        }
+        if (!_loadedRawSettings || (_loadedRawSettings.uiMode !== 'simple' && _loadedRawSettings.uiMode !== 'pro')) {
+          settings.uiMode = 'pro';
+          settings.simpleMode = false;
         }
       } catch {}
       applyTheme(settings.theme); applyPrivacyUI();

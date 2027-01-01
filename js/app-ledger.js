@@ -944,6 +944,9 @@
     }
 
     function calcCardMonthlyReward(acc, year = viewYear, month = viewMonth) {
+      if (window.CardRewards && CardRewards.calcCardRewardStats) {
+        return CardRewards.calcCardRewardStats(acc, year, month, false);
+      }
       const rate = Number(acc.cashbackRate || 0);
       const cap = Number(acc.cashbackCap || 0);
       const monthSpent = transactions
@@ -957,7 +960,7 @@
       const estReward = rate > 0 ? Math.round((eligible * rate) / 100) : 0;
       const capPct = cap > 0 ? Math.min(100, Math.round((monthSpent / cap) * 100)) : 0;
       const remaining = cap > 0 ? Math.max(0, cap - monthSpent) : null;
-      return { rate, cap, monthSpent, eligible, estReward, capPct, remaining };
+      return { rate, bonusRate: rate, baseRate: 0, cap, unit: '$', hasBonusCats: false, bonusCats: [], monthSpent, bonusSpent: monthSpent, generalSpent: 0, eligible, estReward, capPct, remaining };
     }
 
     function calcCreditCardBreakdown(accId) {
@@ -1439,10 +1442,12 @@
 
     // ==================== ACCOUNT MODAL ====================
     function toggleCreditFields() {
-      const isCredit = document.getElementById('accGroup').value === 'credit';
+      const grp = document.getElementById('accGroup').value;
+      const isCredit = grp === 'credit';
+      const supportsRewards = (grp === 'credit' || grp === 'bank');
       document.getElementById('accLimitWrap').style.display = isCredit ? 'block' : 'none';
       document.getElementById('accBillingWrap').style.display = isCredit ? 'grid' : 'none';
-      document.getElementById('accCashbackWrap').style.display = isCredit ? 'grid' : 'none';
+      document.getElementById('accCashbackWrap').style.display = supportsRewards ? 'block' : 'none';
     }
     function openAccountModal(id = '') {
       const acc = id ? accounts.find(a => a.id === id) : null;
@@ -1455,8 +1460,22 @@
       document.getElementById('accLimit').value = acc ? (acc.creditLimit || '') : '';
       document.getElementById('accBillingDay').value = acc ? (acc.billingDay || '') : '';
       document.getElementById('accDueDay').value = acc ? (acc.dueDay || '') : '';
+      document.getElementById('accBaseRate').value = acc && acc.baseRate !== undefined && acc.baseRate !== '' ? acc.baseRate : '';
       document.getElementById('accCashbackRate').value = acc && acc.cashbackRate ? acc.cashbackRate : '';
       document.getElementById('accCashbackCap').value = acc && acc.cashbackCap ? acc.cashbackCap : '';
+      document.getElementById('accRewardUnit').value = (acc && acc.rewardUnit === '點') ? '點' : '$';
+      document.getElementById('accOfficialUrl').value = (acc && acc.officialUrl) || '';
+      document.getElementById('accTaskTip').value = (acc && acc.taskTip) || '';
+      if (window.CardRewards) CardRewards.setModalBonusCats((acc && acc.bonusCats) || []);
+      const tipBox = document.getElementById('accCardTaskTipBox');
+      if (tipBox) {
+        if (acc && acc.taskTip) {
+          tipBox.style.display = 'block';
+          tipBox.innerHTML = `📌 <strong>權益備忘：</strong>${escapeHtml(acc.taskTip)}`;
+        } else {
+          tipBox.style.display = 'none';
+        }
+      }
       document.getElementById('accDeleteBtn').style.display = (acc && accounts.length > 1) ? 'inline-flex' : 'none';
       toggleCreditFields();
       const recBox = document.getElementById('accReconcileBox');
@@ -1477,14 +1496,21 @@
       const creditLimit = parseFloat(document.getElementById('accLimit').value) || 0;
       const billingDay = parseInt(document.getElementById('accBillingDay').value, 10) || 0;
       const dueDay = parseInt(document.getElementById('accDueDay').value, 10) || 0;
+      const baseRateRaw = document.getElementById('accBaseRate').value;
+      const baseRate = baseRateRaw === '' ? 0 : (parseFloat(baseRateRaw) || 0);
       const cashbackRate = parseFloat(document.getElementById('accCashbackRate').value) || 0;
       const cashbackCap = parseFloat(document.getElementById('accCashbackCap').value) || 0;
+      const rewardUnit = document.getElementById('accRewardUnit')?.value === '點' ? '點' : '$';
+      const bonusCats = window.CardRewards ? CardRewards.getModalBonusCats() : [];
+      const officialUrl = (document.getElementById('accOfficialUrl')?.value || '').trim();
+      const taskTip = (document.getElementById('accTaskTip')?.value || '').trim();
       if (!name) { showToast('請輸入帳戶名稱'); return; }
+      const rewardFields = { baseRate, cashbackRate, cashbackCap, rewardUnit, bonusCats, officialUrl, taskTip };
       if (id) {
         const idx = accounts.findIndex(a => a.id === id);
-        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit, billingDay, dueDay, cashbackRate, cashbackCap };
+        if (idx >= 0) accounts[idx] = { ...accounts[idx], name, group, color, initialBalance, creditLimit, billingDay, dueDay, ...rewardFields };
       } else {
-        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit, billingDay, dueDay, cashbackRate, cashbackCap });
+        accounts.push({ id: 'acc_' + Date.now(), name, group, color, initialBalance, creditLimit, billingDay, dueDay, ...rewardFields });
       }
       saveAllData(true); closeAccountModal(); renderAll(); showToast(id ? '已更新帳戶' : '已新增帳戶');
     }
@@ -1857,27 +1883,31 @@
       }
       document.getElementById('categoryBudgetsList').innerHTML = listHtml;
 
-      // Credit Card Cashback Cap Cards inside Budgets tab
-      const rewardCards = accounts.filter(a => a.group === 'credit' && (Number(a.cashbackRate || 0) > 0 || Number(a.cashbackCap || 0) > 0));
+      // Credit & Debit Card Category-Aware Cashback Board inside Budgets tab (v2.6)
+      const rewardCards = accounts.filter(a => window.CardRewards ? CardRewards.isRewardAccount(a) : (a.group === 'credit' && (Number(a.cashbackRate || 0) > 0 || Number(a.cashbackCap || 0) > 0)));
       const rwCardWrap = document.getElementById('budgetCardRewardsCard');
       if (rwCardWrap) {
         if (!rewardCards.length) {
           rwCardWrap.style.display = 'none';
         } else {
           rwCardWrap.style.display = 'block';
-          let totalEstRw = 0;
+          let totalEstCash = 0, totalEstPts = 0;
           const rwHtml = rewardCards.map(a => {
             const rw = calcCardMonthlyReward(a);
-            totalEstRw += rw.estReward;
+            if (rw.unit === '點') totalEstPts += rw.estReward;
+            else totalEstCash += rw.estReward;
+            const rwStr = window.CardRewards ? CardRewards.fmtRewardVal(rw.estReward, rw.unit) : fmtMoney(rw.estReward);
             const fillCol = rw.cap > 0 ? (rw.capPct >= 100 ? 'var(--expense)' : (rw.capPct >= 80 ? 'var(--amber)' : '#10B981')) : 'var(--accent)';
+            const catDesc = rw.hasBonusCats ? `加碼 ${rw.bonusRate}%（${rw.bonusCats.slice(0, 3).join('·')}${rw.bonusCats.length > 3 ? '…' : ''}）` : `全通路 ${rw.rate}%`;
+            const splitHint = rw.hasBonusCats && rw.generalSpent > 0 ? ` · 一般消費 ${fmtMoney(rw.generalSpent)}（不佔上限）` : '';
             return `
               <div class="mb-budget-card" onclick="openAccountModal('${a.id}')">
                 <div class="mb-budget-top">
                   <div class="mb-budget-left">
-                    <div class="mb-budget-icon" style="background:${a.color || '#E11D48'}28;color:${a.color || '#E11D48'}">💳</div>
+                    <div class="mb-budget-icon" style="background:${a.color || '#E11D48'}28;color:${a.color || '#E11D48'}">${a.group === 'credit' ? '💳' : '🏦'}</div>
                     <div>
                       <div class="mb-budget-name">${escapeHtml(a.name)}</div>
-                      <div style="font-size:11px;color:var(--income);font-weight:700;">回饋 ${rw.rate}% · 預估 +${fmtMoney(rw.estReward)}</div>
+                      <div style="font-size:11px;color:var(--income);font-weight:700;">${escapeHtml(catDesc)} · 預估 +${rwStr}</div>
                     </div>
                   </div>
                   <div class="mb-budget-spent">${fmtMoney(rw.monthSpent)}</div>
@@ -1885,12 +1915,15 @@
                 ${rw.cap > 0 ? `
                   <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${rw.capPct}%;background:${fillCol}"></div></div>
                   <div class="mb-budget-foot">
-                    <span>回饋刷卡上限 ${fmtMoney(rw.cap)}</span>
+                    <span>加碼已刷 ${fmtMoney(rw.bonusSpent)} / ${fmtMoney(rw.cap)}${splitHint}</span>
                     <span style="color:${rw.remaining === 0 ? 'var(--expense)' : 'var(--text-sec)'}">${rw.remaining === 0 ? '已刷滿上限' : '還可刷 ' + fmtMoney(rw.remaining)}</span>
-                  </div>` : `<div class="mb-budget-foot"><span>無刷卡上限</span><span>點此調整回饋設定</span></div>`}
+                  </div>` : `<div class="mb-budget-foot"><span>無刷卡上限${splitHint}</span><span>點此調整回饋</span></div>`}
               </div>`;
           }).join('');
-          document.getElementById('budgetTotalRewardBadge').textContent = `本月預估 +${fmtMoney(totalEstRw)}`;
+          const bdgParts = [];
+          if (totalEstCash > 0 || totalEstPts === 0) bdgParts.push(`+${fmtMoney(totalEstCash)}`);
+          if (totalEstPts > 0) bdgParts.push(`+${totalEstPts.toLocaleString('zh-TW')}點`);
+          document.getElementById('budgetTotalRewardBadge').textContent = `本月預估 ${bdgParts.join(' / ')}`;
           document.getElementById('budgetCardRewardsList').innerHTML = rwHtml;
         }
       }

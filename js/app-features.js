@@ -2202,7 +2202,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.5.2';
+    const APP_VERSION = 'v2.6';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -2358,6 +2358,7 @@ ${result.info.notes || ''}
     handleIncomingShareLink();
     handleQuickUrlParams();
     if (window.CapybaraUI) { CapybaraUI.initInAppBrowserGuide(); CapybaraUI.syncDemoBannerUI(); }
+      if (window.CardRewards && CardRewards.loadCloudCardDirectory) CardRewards.loadCloudCardDirectory();
       setTimeout(() => openOnboardingWizard(false), 450);
     window.addEventListener('load', () => {
       const effCfg = getEffectiveFirebaseConfig();
