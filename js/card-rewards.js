@@ -24,7 +24,7 @@
       }
     } catch {}
     try {
-      const res = await fetch('./data/tw-cards.json?v=2.6.1', { cache: 'no-cache' });
+      const res = await fetch('./data/tw-cards.json?v=2.6.3', { cache: 'no-cache' });
       if (res && res.ok) {
         const data = await res.json();
         if (data && Array.isArray(data.cards) && data.cards.length) {
