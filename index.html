@@ -9,8 +9,8 @@
   <meta name="theme-color" id="metaThemeColor" content="#FAF6F0" />
   <title>橘豚記帳 · 穩穩記帳，慢慢變有錢</title>
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./favicon.png?v=2.6.1">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.6.1">
+  <link rel="icon" type="image/png" href="./favicon.png?v=2.6.3">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.6.3">
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
@@ -19,6 +19,7 @@
   <script src="./firebase-config.js"></script>
   <script>
     (function () {
+      var _coldViewportNudged = false;
       function syncAppViewportHeight() {
         var isStandalone = window.navigator.standalone === true ||
           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
@@ -27,38 +28,79 @@
         var docEl = document.documentElement;
         if (isStandalone && isIOS) {
           docEl.classList.add('ios-pwa-standalone');
-          var isLandscape = window.innerWidth > window.innerHeight;
-          var physH = isLandscape
-            ? Math.min(window.screen.width, window.screen.height)
-            : Math.max(window.screen.width, window.screen.height);
+          docEl.classList.remove('ios-pwa-translucent');
+          // 若正在輸入（鍵盤彈出），避免跟著鍵盤縮小整個 App 高度
+          var ae = document.activeElement;
+          var isTyping = !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+          var vv = window.visualViewport;
+          var vvH = (vv && vv.height > 0) ? Math.round(vv.height) : 0;
           var winH = window.innerHeight || 0;
-          // 僅當舊捷徑仍為 black-translucent 全螢幕覆蓋（winH 幾乎等於實體螢幕高度 physH）時才補高度與頂部防霧化留白；
-          // 新捷徑（status-bar-style=default）網頁從狀態列下方開始，直接用 100% 貼齊實際可視區，底欄絕對不跑出螢幕外！
-          var isTranslucentOverlay = winH > 0 && physH > 0 && (physH - winH) < 18;
-          docEl.classList.toggle('ios-pwa-translucent', isTranslucentOverlay);
-          if (isTranslucentOverlay) {
-            docEl.style.setProperty('--app-h', Math.max(winH, physH) + 'px');
+          if (isTyping && vvH > 0 && winH > 0 && (winH - vvH) > 140) {
             return;
           }
-          docEl.style.setProperty('--app-h', '100%');
+          var bestH = (vvH > 0 && winH > 0) ? Math.min(vvH, winH) : (vvH || winH);
+          if (bestH > 200) {
+            docEl.style.setProperty('--app-h', bestH + 'px');
+          } else {
+            docEl.style.setProperty('--app-h', '100%');
+          }
+          try { if (window.scrollY !== 0) window.scrollTo(0, 0); } catch (e) {}
           return;
         }
         docEl.classList.remove('ios-pwa-standalone');
         docEl.classList.remove('ios-pwa-translucent');
         docEl.style.setProperty('--app-h', '100dvh');
       }
+      function nudgeIOSColdStartViewport() {
+        if (_coldViewportNudged) return;
+        var isStandalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (!isStandalone || !isIOS) return;
+        _coldViewportNudged = true;
+        var vpMeta = document.querySelector('meta[name="viewport"]');
+        if (vpMeta) {
+          var orig = vpMeta.getAttribute('content') || 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+          // 模擬切出再切回 App 的 WebKit 重算：微調 viewport meta 1 幀後立即還原，強制 iOS 重算底欄可視高度
+          vpMeta.setAttribute('content', orig.replace('maximum-scale=1.0', 'maximum-scale=1.0001'));
+          requestAnimationFrame(function () {
+            vpMeta.setAttribute('content', orig);
+            syncAppViewportHeight();
+            setTimeout(syncAppViewportHeight, 120);
+            setTimeout(syncAppViewportHeight, 400);
+          });
+        }
+      }
       window.__syncAppViewportHeight = syncAppViewportHeight;
       syncAppViewportHeight();
+      window.addEventListener('DOMContentLoaded', function () {
+        syncAppViewportHeight();
+        requestAnimationFrame(syncAppViewportHeight);
+      });
+      window.addEventListener('load', function () {
+        syncAppViewportHeight();
+        setTimeout(nudgeIOSColdStartViewport, 80);
+        setTimeout(syncAppViewportHeight, 300);
+        setTimeout(syncAppViewportHeight, 800);
+      });
+      window.addEventListener('pageshow', function () {
+        syncAppViewportHeight();
+        setTimeout(syncAppViewportHeight, 120);
+      });
       window.addEventListener('resize', syncAppViewportHeight);
-      window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 120); });
+      window.addEventListener('orientationchange', function () { setTimeout(syncAppViewportHeight, 150); });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+      }
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.6.1">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.6.3">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
+      <img src="./assets/capybara-avatar.png?v=2.6.3" alt="橘豚" id="topbarMascotImg" class="topbar-mascot" onclick="switchTab('ledger')" title="橘豚記帳" />
       <div class="topbar-title-wrap">
         <h1 class="topbar-title" id="headerTitle">橘豚記帳</h1>
         <div class="topbar-sub" id="headerSub">穩穩記帳 · 慢慢變有錢</div>
@@ -524,11 +566,11 @@
         <!-- Top Profile & Active Ledger Hero Card (v20.2 CNY Mascot Edition) -->
         <div class="more-profile-card">
           <div class="more-profile-top">
-            <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
+            <img src="./assets/capybara-avatar.png?v=2.6.3" alt="橘豚" class="more-profile-mascot" id="moreProfileMascot" onclick="openMorePanel('cloud')" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.1</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.3</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -695,7 +737,7 @@
             </button>
             <button type="button" class="more-row" onclick="toggleSimpleMode()">
               <span class="more-row-left">
-                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
+                <span class="more-row-icon"><img src="./assets/capybara-avatar.png?v=2.6.3" alt="橘豚" id="moreSimpleFrogIcon" class="more-mini-frog" /></span>
                 <span class="more-row-title">切換簡單／專業模式</span>
               </span>
               <span class="more-row-right">
@@ -756,7 +798,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.6.1 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.6.3 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1105,10 +1147,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.1</span>
+              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.3</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.6.1</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.6.3</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -2372,7 +2414,7 @@
 
       <!-- Step 1: Welcome & Initial Balances (v2.5 橘豚公測歡迎頁) -->
       <div id="wizStep1">
-        <img src="./assets/capybara-avatar.png?v=2.6.1" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
+        <img src="./assets/capybara-avatar.png?v=2.6.3" alt="橘豚" id="wizHeroAvatar" class="wiz-hero-avatar" />
         <h2 class="sheet-title" style="text-align:center;margin-bottom:5px;">🍊 歡迎來到「橘豚記帳」</h2>
         <p style="font-size:12.5px;color:var(--text-sec);text-align:center;margin:0 0 10px;line-height:1.5;">
           先挑一個最適合你的介面風格（隨時可在「更多」切換）：
@@ -2615,16 +2657,16 @@
     </div>
   </div>
 
-  <script src="./js/receipt-db.js?v=2.6.1"></script>
-  <script src="./js/sync-queue.js?v=2.6.1"></script>
-  <script src="./js/capybara-ui.js?v=2.6.1"></script>
-  <script src="./js/card-rewards.js?v=2.6.1"></script>
-  <script src="./js/app-insights.js?v=2.6.1"></script>
-  <script src="./js/app-core.js?v=2.6.1"></script>
-  <script src="./js/app-ledger.js?v=2.6.1"></script>
-  <script src="./js/app-quickadd.js?v=2.6.1"></script>
-  <script src="./js/app-tools.js?v=2.6.1"></script>
-  <script src="./js/dev-analytics.js?v=2.6.1.1"></script>
-  <script src="./js/app-features.js?v=2.6.1.1"></script>
+  <script src="./js/receipt-db.js?v=2.6.3"></script>
+  <script src="./js/sync-queue.js?v=2.6.3"></script>
+  <script src="./js/capybara-ui.js?v=2.6.3"></script>
+  <script src="./js/card-rewards.js?v=2.6.3"></script>
+  <script src="./js/app-insights.js?v=2.6.3"></script>
+  <script src="./js/app-core.js?v=2.6.3"></script>
+  <script src="./js/app-ledger.js?v=2.6.3"></script>
+  <script src="./js/app-quickadd.js?v=2.6.3"></script>
+  <script src="./js/app-tools.js?v=2.6.3"></script>
+  <script src="./js/dev-analytics.js?v=2.6.3.1"></script>
+  <script src="./js/app-features.js?v=2.6.3.1"></script>
 </body>
 </html>
