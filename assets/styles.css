@@ -2544,3 +2544,17 @@
       user-select: auto !important;
       -webkit-user-select: auto !important;
     }
+
+
+    /* ==================== v2.6.6 資料防丟護盾與時光機快照清單 ==================== */
+    .orphan-alert-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(239, 68, 68, 0.10); border: 1px solid rgba(239, 68, 68, 0.32);
+      color: var(--text); font-size: 12px; line-height: 1.45;
+    }
+    .safety-snap-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px; border-radius: 12px; margin-bottom: 6px;
+      background: var(--bg-sub); border: 1px solid var(--sep);
+    }

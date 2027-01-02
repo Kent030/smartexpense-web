@@ -16,6 +16,42 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script>
+    (function () {
+      window.__JUTUN_BOOT_OK = false;
+      window.__JUTUN_LOCAL_LOADED = false;
+      window.__JUTUN_SCRIPT_ERRORS = [];
+      window.addEventListener('error', function (ev) {
+        try {
+          window.__JUTUN_SCRIPT_ERRORS.push(String(ev && ev.message ? ev.message : 'Script error'));
+        } catch (e) {}
+      });
+      window.__jutunSafeCacheReload = async function () {
+        try {
+          if ('caches' in window) {
+            var ks = await caches.keys();
+            await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+          }
+          if ('serviceWorker' in navigator) {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (r) { return r.unregister(); }));
+          }
+        } catch (e) {}
+        location.replace(location.origin + location.pathname + '?_recover=' + Date.now());
+      };
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+          if (window.__JUTUN_BOOT_OK) return;
+          if (document.getElementById('jutunBootGuardBanner')) return;
+          var bar = document.createElement('div');
+          bar.id = 'jutunBootGuardBanner';
+          bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#B91C1C;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.28);';
+          bar.innerHTML = '<span>🛡️ 偵測到程式尚未完整載入，已自動鎖定雲端寫入保護您的資料（帳目完全安全）</span><button type="button" onclick="window.__jutunSafeCacheReload()" style="flex-shrink:0;background:#fff;color:#B91C1C;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer;">安全重載</button>';
+          document.body.appendChild(bar);
+        }, 2500);
+      });
+    })();
+  </script>
   <script src="./firebase-config.js"></script>
   <script>
     (function () {
@@ -95,7 +131,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.6.4">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.6.6">
 </head>
 <body>
   <header class="topbar">
@@ -570,7 +606,7 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.5</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.7</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -584,6 +620,7 @@
           <div class="more-profile-actions">
             <button type="button" class="more-profile-btn" onclick="openMorePanel('cloud')">👤 帳號與雲端</button>
             <button type="button" class="more-profile-btn" onclick="openMorePanel('ledgers')">📚 切換／共享帳本</button>
+            <button type="button" class="more-profile-btn" id="moreDevDashboardBtn" style="display:none;grid-column:1 / -1;background:linear-gradient(135deg,rgba(217,120,36,0.14),rgba(77,126,166,0.14));border-color:rgba(217,120,36,0.38);color:var(--accent);" onclick="openDevAnalyticsModal()">📊 開發者活躍儀表板（僅本人可見）</button>
           </div>
         </div>
 
@@ -798,7 +835,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.6.5 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.6.7 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1198,10 +1235,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.5</span>
+              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.7</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.6.5</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.6.7</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1815,6 +1852,27 @@
 
         <!-- Panel 11: Backup, CSV Export & Universal Account Presets -->
         <div class="more-panel" id="more-panel-backup" style="display:none;">
+          <!-- 🛡️ v2.6.6 資料防丟護盾與時光機自動還原 -->
+          <div class="card" id="safetyShieldCard">
+            <div class="card-header" style="margin-bottom:8px;">
+              <h2 class="card-title">🛡️ 資料防丟護盾與時光機</h2>
+              <span class="badge green" id="safetyShieldBadge">五重防護運作中</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sec);line-height:1.55;margin-bottom:10px;">
+              系統已啟用<strong>啟動寫入鎖、防空白覆蓋攔截、示範隔離、每日雲端鏡像與本機 5 份時光機快照</strong>。即使遇到網路異常或更新中斷，也不會把您的雲端資料蓋成空白。
+            </div>
+            <div id="orphanAccAlertBox" style="display:none;margin-bottom:10px;"></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-primary" style="min-height:38px;font-size:12.5px;" onclick="createManualSafetySnapshot()">📸 立即建立還原點</button>
+              <button type="button" class="btn btn-soft" style="min-height:38px;font-size:12.5px;" onclick="repairOrphanAccountsFromTx(true)">🔧 檢查遺失帳戶</button>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+              <span>⏪ 可還原的自動快照（雲端鏡像 ＋ 本機時光機）</span>
+              <button type="button" class="mini-btn" style="background:var(--bg-sub);color:var(--text);" onclick="refreshSafetyShieldPanel(true)">🔄 重新整理</button>
+            </div>
+            <div id="safetySnapshotsList"><div class="empty-state" style="padding:12px;">正在檢查還原點...</div></div>
+          </div>
+
           <div class="card">
             <div class="card-header"><h2 class="card-title">📊 匯出報表與 JSON 備份還原</h2></div>
             <button type="button" class="btn btn-green" style="margin-bottom:8px;" onclick="exportTransactionsCSV()">📊 匯出 CSV 明細報表（Excel）</button>
@@ -2734,11 +2792,11 @@
   <script src="./js/capybara-ui.js?v=2.6.4"></script>
   <script src="./js/card-rewards.js?v=2.6.4"></script>
   <script src="./js/app-insights.js?v=2.6.4"></script>
-  <script src="./js/app-core.js?v=2.6.4"></script>
+  <script src="./js/app-core.js?v=2.6.7"></script>
   <script src="./js/app-ledger.js?v=2.6.4"></script>
   <script src="./js/app-quickadd.js?v=2.6.4"></script>
-  <script src="./js/app-tools.js?v=2.6.4"></script>
-  <script src="./js/dev-analytics.js?v=2.6.4"></script>
-  <script src="./js/app-features.js?v=2.6.5"></script>
+  <script src="./js/app-tools.js?v=2.6.6"></script>
+  <script src="./js/dev-analytics.js?v=2.6.7"></script>
+  <script src="./js/app-features.js?v=2.6.7"></script>
 </body>
 </html>

@@ -1,10 +1,13 @@
-// ==================== 橘豚記帳 JuTun v2.6.4 · 隱藏開發者活躍統計儀表板 ====================
+// ==================== 橘豚記帳 JuTun v2.6.7 · 隱藏開發者活躍統計儀表板 ====================
 (function (global) {
   const STORE_DEV_ID = 'jutun_v261_device_id';
   const STORE_FIRST_SEEN = 'jutun_v261_first_seen';
   const STORE_ACQ_SOURCE = 'jutun_v261_acq_source';
   const STORE_LAST_SIG = 'jutun_v261_last_ping_sig';
   const STORE_HIDE_SELF = 'jutun_v261_dev_hide_self';
+  const STORE_ADMIN_UID = 'jutun_v267_verified_admin_uid';
+  const BUILTIN_ADMIN_SHA256 = ['f3c7102d518c96c4718011e43fc7f95f2fed5340de6247db29e0a22a4b9c998f'];
+  const BUILTIN_ADMIN_FNV = ['836c295a_edc603aa'];
 
   const SOURCE_LABELS = {
     ig: '📸 Instagram',
@@ -20,6 +23,12 @@
   let _tapTimer = null;
   let _pingDebounce = null;
   let _cachedRows = [];
+  let _isVerifiedAdmin = false;
+  let _pendingUrlDevOpen = false;
+  try {
+    const _sp = new URLSearchParams(location.search || '');
+    if (location.hash === '#dev' || _sp.get('dev') === '1') _pendingUrlDevOpen = true;
+  } catch {}
 
   function todayYMD() {
     const d = new Date();
@@ -117,7 +126,7 @@
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     const uiMode = (typeof settings !== 'undefined' && settings.uiMode === 'simple') ? 'simple' : 'pro';
     const signedIn = (typeof isAccountAuthActive === 'function') ? !!isAccountAuthActive() : false;
-    const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION).slice(0, 16) : 'v2.6.4';
+    const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION).slice(0, 16) : 'v2.6.7';
 
     return {
       firstSeen: getFirstSeenDate(),
@@ -175,18 +184,92 @@
     return raw.map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
   }
 
+  function fnv1a32Hex_(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  function calcAdminFnvPair_(email) {
+    const s = 'jutun-dev-admin:' + email;
+    const rev = s.split('').reverse().join('');
+    return fnv1a32Hex_(s, 0x811c9dc5) + '_' + fnv1a32Hex_(rev, 0x9e3779b1);
+  }
+
+  async function calcAdminSha256_(email) {
+    try {
+      if (!window.crypto || !crypto.subtle) return '';
+      const data = new TextEncoder().encode('jutun-dev-admin:' + email);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return '';
+    }
+  }
+
   function isCurrentUserAllowedToTrigger() {
     if (typeof isAccountAuthActive !== 'function' || !isAccountAuthActive()) return false;
     const email = String(fbAuthUser?.email || '').trim().toLowerCase();
     if (!email) return false;
+    if (_isVerifiedAdmin) return true;
     const allowList = getAdminEmailList();
-    // 若尚未在 firebase-config.js 填寫白名單，允許已登入者觸發並由 Firestore Rules 進行伺服器端最終權限把關
     if (!allowList.length) return true;
     return allowList.includes(email);
   }
 
+  async function syncAdminEntryUI() {
+    const btn = document.getElementById('moreDevDashboardBtn');
+    const verBadge = document.getElementById('moreMenuVerBadge');
+    const signedIn = (typeof isAccountAuthActive === 'function' && isAccountAuthActive() && typeof fbAuthUser !== 'undefined' && fbAuthUser);
+    if (!signedIn) {
+      _isVerifiedAdmin = false;
+      if (btn) btn.style.display = 'none';
+      if (verBadge) verBadge.title = '';
+      return false;
+    }
+
+    const email = String(fbAuthUser.email || '').trim().toLowerCase();
+    const uid = String(fbAuthUser.uid || '');
+    const allowList = getAdminEmailList();
+    let matched = false;
+
+    if (email && allowList.includes(email)) {
+      matched = true;
+    } else if (uid && localStorage.getItem(STORE_ADMIN_UID) === uid) {
+      matched = true;
+    } else if (email) {
+      if (BUILTIN_ADMIN_FNV.includes(calcAdminFnvPair_(email))) {
+        const sha = await calcAdminSha256_(email);
+        if (!sha || BUILTIN_ADMIN_SHA256.includes(sha)) matched = true;
+      }
+    }
+
+    _isVerifiedAdmin = matched;
+    if (btn) btn.style.display = matched ? 'flex' : 'none';
+    if (verBadge) verBadge.title = matched ? '開發者專屬：點一下即可開啟儀表板' : '';
+
+    if (matched && _pendingUrlDevOpen) {
+      _pendingUrlDevOpen = false;
+      try {
+        const cleanUrl = location.origin + location.pathname;
+        history.replaceState({}, '', cleanUrl);
+      } catch {}
+      setTimeout(() => { openDevAnalyticsModal(); }, 180);
+    }
+    return matched;
+  }
+
   function onVersionBadgeTap(ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
+    // 開發者已登入驗證時：單點 1 下直接開啟儀表板，免連點 5 下！
+    if (_isVerifiedAdmin) {
+      openDevAnalyticsModal();
+      return;
+    }
+    // 一般用戶或尚未驗證之新管理員帳號：維持原本隱藏 5 連點備用入口
     _tapCount++;
     if (_tapTimer) clearTimeout(_tapTimer);
     _tapTimer = setTimeout(() => { _tapCount = 0; }, 2600);
@@ -198,6 +281,17 @@
       }
     }
   }
+
+  // 電腦版開發者專屬快捷鍵：Ctrl + Shift + D（Mac: Cmd + Shift + D）一鍵開關儀表板
+  document.addEventListener('keydown', (e) => {
+    if (!_isVerifiedAdmin) return;
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key || '').toLowerCase() === 'd') {
+      e.preventDefault();
+      const modal = document.getElementById('devAnalyticsModal');
+      if (modal && modal.classList.contains('open')) closeDevAnalyticsModal();
+      else openDevAnalyticsModal();
+    }
+  });
 
   function buildRulesWithEmail(email) {
     const safeEmail = String(email || '你的開發者Email@gmail.com').trim().toLowerCase();
@@ -347,6 +441,12 @@ service cloud.firestore {
 
     try {
       const snap = await fbDb.collection('telemetry_devices').get();
+      if (typeof fbAuthUser !== 'undefined' && fbAuthUser?.uid) {
+        try { localStorage.setItem(STORE_ADMIN_UID, fbAuthUser.uid); } catch {}
+        _isVerifiedAdmin = true;
+        const btn = document.getElementById('moreDevDashboardBtn');
+        if (btn) btn.style.display = 'flex';
+      }
       _cachedRows = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
       renderDevAnalyticsBody();
     } catch (err) {
@@ -524,7 +624,8 @@ service cloud.firestore {
     onVersionBadgeTap,
     openDevAnalyticsModal,
     closeDevAnalyticsModal,
-    refreshDevAnalytics
+    refreshDevAnalytics,
+    syncAdminEntryUI
   };
   global.onVersionBadgeTap = onVersionBadgeTap;
   global.openDevAnalyticsModal = openDevAnalyticsModal;

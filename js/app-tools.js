@@ -2217,10 +2217,10 @@
       const exportTxs = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
         ? await Promise.all(transactions.map(t => ReceiptDB.resolveTxForTransfer(t)))
         : transactions;
-      const payload = { app: 'JuTun-Bookkeeping-v2.6.4', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
+      const payload = { app: 'JuTun-Bookkeeping-v2.6.6', exportedAt: new Date().toISOString(), accounts, transactions: exportTxs, etfHoldings, etfPrices, bankReportedBal, recurringRules, categoryBudgets, customCats, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, settings, compareItems, splitState };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = `JuTun_v2.6.4_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = `JuTun_v2.6.6_Backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('已下載完整 JSON 備份');
     }
     function importBackupJSON(ev) {
@@ -2229,6 +2229,7 @@
       r.onload = async e => {
         try {
           const d = JSON.parse(e.target.result);
+          if (typeof createSafetySnapshot === 'function') createSafetySnapshot('匯入 JSON 備份前備份', true, false);
           if (Array.isArray(d.accounts)) accounts = d.accounts;
           if (Array.isArray(d.transactions)) transactions = d.transactions;
           if (Array.isArray(d.etfHoldings)) etfHoldings = d.etfHoldings;
@@ -2244,14 +2245,16 @@
           if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
           if (Array.isArray(d.netWorthSnapshots)) netWorthSnapshots = d.netWorthSnapshots;
           if (d.settings) { settings = { ...settings, ...d.settings }; applyTheme(settings.theme); applyPrivacyUI(); }
-          saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true);
-          renderAll(); showToast('備份還原成功');
+          markIntentionalMetaEdit_(10000);
+          saveLocalOnly(); if (fbDb && cloudCfg) await pushAllLocalToCloud(true, true);
+          renderAll(); showToast('✅ 備份還原成功（還原前已自動留存時光機快照）');
         } catch { showToast('JSON 格式錯誤'); }
       };
       r.readAsText(f); ev.target.value = '';
     }
     function clearAllData() {
-      if (!confirm('確定清空本機所有明細？')) return;
+      if (!confirm('確定清空本機所有明細？（系統會先自動保留一份時光機還原點）')) return;
+      if (typeof createSafetySnapshot === 'function') createSafetySnapshot('清空本機明細前備份', false, false);
       transactions = []; if (window.ReceiptDB && ReceiptDB.clear) ReceiptDB.clear(); if (window.OfflineSyncQueue && OfflineSyncQueue.clear) OfflineSyncQueue.clear(); saveLocalOnly(); renderAll(); showToast('已清空本機明細');
     }
 

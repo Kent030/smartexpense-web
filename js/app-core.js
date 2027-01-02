@@ -23,6 +23,12 @@
     const STORE_ONBOARD   = 'smartexpense_v196_onboarded';
     const STORE_LEGACY_KEY = 'smartexpense_v20_last_legacy_key';
     const STORE_FB_CONFIG  = 'smartexpense_v20_fb_config';
+    const STORE_SAFETY_SNAPS = 'smartexpense_v266_safety_snaps';
+    const STORE_LAST_AUTO_BAK = 'smartexpense_v266_last_auto_bak';
+    let __cloudHydratedPath = '';
+    let __lastKnownCloudMeta = null;
+    let __allowIntentionalMetaUntil = 0;
+    let __cachedCloudSafetySnap = null;
 
     // ==================== BUILT-IN CATEGORIES & TAGS ====================
     const BASE_EXPENSE_CATS = [
@@ -366,19 +372,212 @@
     }
 
     function applyUniversalBankPreset() {
-      if (!confirm('套用「大眾通用帳戶組（主力銀行、主力信用卡、現金、行動支付）」嗎？（現有明細會保留）')) return;
+      if (!confirm('套用「大眾通用帳戶組（主力銀行、主力信用卡、現金、行動支付）」嗎？（現有明細會保留，系統會先自動建立還原點）')) return;
+      createSafetySnapshot('套用大眾帳戶範本前備份', true, false);
+      markIntentionalMetaEdit_(8000);
       accounts = buildUniversalDefaultAccounts();
       settings.lastAccountId = 'acc_bank1';
       saveAllData(true); renderAll();
-      showToast('✅ 已套用大眾通用帳戶組！');
+      showToast('✅ 已套用大眾通用帳戶組！（已自動建立還原點）');
     }
 
     function applyPersonalBankPreset() {
-      if (!confirm('套用「中信簽帳卡、台新簽帳卡、台新信用卡、現金」帳戶組嗎？（現有明細會保留）')) return;
+      if (!confirm('套用「中信簽帳卡、台新簽帳卡、台新信用卡、現金」帳戶組嗎？（現有明細會保留，系統會先自動建立還原點）')) return;
+      createSafetySnapshot('套用個人帳戶範本前備份', true, false);
+      markIntentionalMetaEdit_(8000);
       accounts = buildPersonalDefaultAccounts();
       settings.lastAccountId = 'acc_ctbc';
       saveAllData(true); renderAll();
-      showToast('✅ 已套用雙銀行中轉帳戶組！');
+      showToast('✅ 已套用雙銀行中轉帳戶組！（已自動建立還原點）');
+    }
+
+    // ==================== v2.6.6 ZERO-DATA-LOSS SAFETY SHIELD & TIME-MACHINE ====================
+    function isDemoModeActive_() {
+      try { return localStorage.getItem('smartexpense_v25_demo_mode') === '1'; } catch { return false; }
+    }
+
+    function markIntentionalMetaEdit_(ms = 6000) {
+      __allowIntentionalMetaUntil = Math.max(__allowIntentionalMetaUntil, Date.now() + ms);
+    }
+
+    function getCurrentLedgerPathKey_() {
+      if (!cloudCfg) return '';
+      if (cloudCfg.mode === 'account' && fbAuthUser?.uid) {
+        return cloudCfg.isShared
+          ? `shared:${cloudCfg.ledgerId || 'shared'}`
+          : `user:${fbAuthUser.uid}:${cloudCfg.ledgerId || 'main'}`;
+      }
+      if (cloudCfg.syncKey) return `legacy:${cloudCfg.syncKey}`;
+      return '';
+    }
+
+    function getCloudBackupDocRef_() {
+      if (!fbDb || !isAccountAuthActive() || !cloudCfg || cloudCfg.mode !== 'account' || cloudCfg.isShared) return null;
+      const lid = (cloudCfg.ledgerId || 'main') + '__autobackup';
+      return fbDb.collection('users').doc(fbAuthUser.uid).collection('ledgers').doc(lid);
+    }
+
+    function isUniversalDefaultAccountsOnly_(accs) {
+      if (!Array.isArray(accs) || !accs.length) return true;
+      const defIds = new Set(['acc_bank1', 'acc_credit', 'acc_cash', 'acc_ewallet']);
+      if (accs.length > 4) return false;
+      return accs.every(a => a && defIds.has(a.id) && Number(a.initialBalance || 0) === 0);
+    }
+
+    function summarizeMetaRichness_(d) {
+      const accs = Array.isArray(d?.accounts) ? d.accounts : [];
+      const etfs = Array.isArray(d?.etfHoldings) ? d.etfHoldings : [];
+      const gls  = Array.isArray(d?.savingGoals) ? d.savingGoals : [];
+      const dbs  = Array.isArray(d?.debts) ? d.debts : [];
+      const lns  = Array.isArray(d?.loans) ? d.loans : [];
+      const recs = Array.isArray(d?.recurringRules) ? d.recurringRules : [];
+      const nws  = Array.isArray(d?.netWorthSnapshots) ? d.netWorthSnapshots : [];
+      const hasNonDefaultAcc = accs.length > 0 && !isUniversalDefaultAccountsOnly_(accs);
+      const score = (hasNonDefaultAcc ? 3 : 0) + etfs.length * 2 + gls.length * 2 + dbs.length + lns.length + recs.length + nws.length;
+      return {
+        accCount: accs.length,
+        hasNonDefaultAcc,
+        etfCount: etfs.length,
+        goalCount: gls.length,
+        debtCount: dbs.length,
+        loanCount: lns.length,
+        recCount: recs.length,
+        nwCount: nws.length,
+        score
+      };
+    }
+
+    function detectCatastrophicMetaDrop_(prevRich, nextRich, nextAccounts) {
+      if (!nextRich || nextRich.accCount === 0) return '帳戶清單為空';
+      if (!prevRich) return '';
+      if (prevRich.hasNonDefaultAcc && isUniversalDefaultAccountsOnly_(nextAccounts)) {
+        return '原本的自訂帳戶與餘額即將被空白預設帳戶覆蓋';
+      }
+      const cols = [
+        ['台股/ETF 持股', prevRich.etfCount, nextRich.etfCount],
+        ['存錢目標', prevRich.goalCount, nextRich.goalCount],
+        ['借還款紀錄', prevRich.debtCount, nextRich.debtCount],
+        ['貸款資料', prevRich.loanCount, nextRich.loanCount],
+        ['固定收支規則', prevRich.recCount, nextRich.recCount]
+      ];
+      const wipedNames = [];
+      let multiItemWiped = '';
+      cols.forEach(([label, p, n]) => {
+        if (p >= 1 && n === 0) {
+          wipedNames.push(`${label}(原 ${p} 筆)`);
+          if (p >= 2) multiItemWiped = `${label}從 ${p} 筆突降為 0`;
+        }
+      });
+      if (wipedNames.length >= 2) return `多項資料同時歸零：${wipedNames.join('、')}`;
+      if (multiItemWiped) return multiItemWiped;
+      return '';
+    }
+
+    function readLocalSafetySnapshots_() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORE_SAFETY_SNAPS) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function buildCurrentSafetySnapshotObj_(reason = '自動備份') {
+      const strippedTxs = (window.ReceiptDB && ReceiptDB.stripForLocalStorage)
+        ? ReceiptDB.stripForLocalStorage(transactions)
+        : transactions.map(t => ({ ...t, photo: '' }));
+      const base = {
+        id: 'snap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        reason: String(reason || '自動備份').slice(0, 40),
+        txCount: transactions.length,
+        accounts: JSON.parse(JSON.stringify(accounts || [])),
+        settings: JSON.parse(JSON.stringify(settings || {})),
+        etfHoldings: JSON.parse(JSON.stringify(etfHoldings || [])),
+        etfPrices: JSON.parse(JSON.stringify(etfPrices || {})),
+        bankReportedBal: JSON.parse(JSON.stringify(bankReportedBal || {})),
+        recurringRules: JSON.parse(JSON.stringify(recurringRules || [])),
+        categoryBudgets: JSON.parse(JSON.stringify(categoryBudgets || {})),
+        customCats: JSON.parse(JSON.stringify(customCats || { expense: [], income: [] })),
+        debts: JSON.parse(JSON.stringify(debts || [])),
+        savingGoals: JSON.parse(JSON.stringify(savingGoals || [])),
+        loans: JSON.parse(JSON.stringify(loans || [])),
+        merchantRules: JSON.parse(JSON.stringify(merchantRules || {})),
+        quickTemplates: JSON.parse(JSON.stringify(quickTemplates || [])),
+        netWorthSnapshots: JSON.parse(JSON.stringify(netWorthSnapshots || []))
+      };
+      try {
+        const txJson = JSON.stringify(strippedTxs);
+        if (txJson.length < 320000) base.transactions = strippedTxs;
+      } catch {}
+      return base;
+    }
+
+    async function mirrorSnapshotToCloudSafetyDoc_(snapObj) {
+      const bakRef = getCloudBackupDocRef_();
+      if (!bakRef || !navigator.onLine || !window.__JUTUN_BOOT_OK || isDemoModeActive_()) return false;
+      const newRich = summarizeMetaRichness_(snapObj);
+      if (newRich.accCount === 0 || (newRich.score === 0 && (snapObj.txCount || 0) === 0)) return false;
+      try {
+        const curSnap = await bakRef.get();
+        if (curSnap.exists) {
+          const prevRich = summarizeMetaRichness_(curSnap.data());
+          const dropMsg = detectCatastrophicMetaDrop_(prevRich, newRich, snapObj.accounts);
+          if (dropMsg) {
+            console.warn('[JuTun Guard] Refused to overwrite cloud safety mirror with degraded state:', dropMsg);
+            return false;
+          }
+        }
+        const cloudCopy = { ...snapObj };
+        delete cloudCopy.transactions;
+        cloudCopy.backedUpAt = Date.now();
+        await bakRef.set(cloudCopy, { merge: false });
+        __cachedCloudSafetySnap = cloudCopy;
+        return true;
+      } catch (e) {
+        console.warn('[JuTun Guard] Cloud mirror backup skipped:', e?.message || e);
+        return false;
+      }
+    }
+
+    function createSafetySnapshot(reason = '自動備份', alsoCloud = false, showNotice = false) {
+      if (!window.__JUTUN_BOOT_OK || isDemoModeActive_()) return null;
+      if (!Array.isArray(accounts) || !accounts.length) return null;
+      const snap = buildCurrentSafetySnapshotObj_(reason);
+      const list = readLocalSafetySnapshots_();
+      const nextList = [snap, ...list].slice(0, 5).map((item, idx) => {
+        if (idx >= 2 && item && item.transactions) {
+          const copy = { ...item };
+          delete copy.transactions;
+          return copy;
+        }
+        return item;
+      });
+      try {
+        localStorage.setItem(STORE_SAFETY_SNAPS, JSON.stringify(nextList));
+      } catch {
+        try {
+          const slim = nextList.slice(0, 3).map(item => {
+            const copy = { ...item };
+            delete copy.transactions;
+            return copy;
+          });
+          localStorage.setItem(STORE_SAFETY_SNAPS, JSON.stringify(slim));
+        } catch {}
+      }
+      if (alsoCloud) {
+        mirrorSnapshotToCloudSafetyDoc_(snap);
+      }
+      if (showNotice) showToast('📸 已建立安全還原點（本機＋雲端鏡像）！');
+      return snap;
+    }
+
+    function maybeRunPeriodicSafetyBackup_(reason = '每日自動安全備份') {
+      if (!window.__JUTUN_BOOT_OK || isDemoModeActive_()) return;
+      const rich = summarizeMetaRichness_({ accounts, etfHoldings, savingGoals, debts, loans, recurringRules, netWorthSnapshots });
+      if (rich.score === 0 && transactions.length === 0) return;
+      const lastTs = parseInt(localStorage.getItem(STORE_LAST_AUTO_BAK) || '0', 10) || 0;
+      if (Date.now() - lastTs < 6 * 3600 * 1000) return;
+      localStorage.setItem(STORE_LAST_AUTO_BAK, String(Date.now()));
+      createSafetySnapshot(reason, true, false);
     }
 
     // ==================== v20.0 FIREBASE AUTH + STRICT CLOUD SYNC ====================
@@ -522,6 +721,7 @@ service cloud.firestore {
       const legKeyWrap = document.getElementById('newLedgerLegacyKeyWrap');
       if (typeWrap) typeWrap.style.display = signedIn ? 'block' : 'none';
       if (legKeyWrap) legKeyWrap.style.display = signedIn ? 'none' : 'block';
+      if (window.DevAnalytics && DevAnalytics.syncAdminEntryUI) DevAnalytics.syncAdminEntryUI();
     }
 
     function setCloudUI(state, errMsg = '') {
@@ -636,7 +836,7 @@ service cloud.firestore {
             localStorage.setItem(STORE_CLOUD, JSON.stringify(cloudCfg));
             localStorage.setItem(STORE_FB_CONFIG, JSON.stringify(cfg));
             await bindUserProfileAndLedger(false);
-            if (window.DevAnalytics) DevAnalytics.maybePingOnStateChange();
+            if (window.DevAnalytics) { DevAnalytics.maybePingOnStateChange(); if (DevAnalytics.syncAdminEntryUI) DevAnalytics.syncAdminEntryUI(); }
             if (pendingSharedJoin) {
               const p = pendingSharedJoin;
               pendingSharedJoin = null;
@@ -894,21 +1094,31 @@ service cloud.firestore {
         const ledgerRef = getLedgerDocRef();
         if (!ledgerRef) { setCloudUI('local'); return; }
 
+        const activePathKey = getCurrentLedgerPathKey_();
+        __cloudHydratedPath = '';
+        __lastKnownCloudMeta = null;
+
         const metaSnap = await ledgerRef.get();
-        if (!metaSnap.exists) {
+        if (metaSnap.exists) {
+          __cloudHydratedPath = activePathKey;
+          __lastKnownCloudMeta = summarizeMetaRichness_(metaSnap.data());
+        } else {
           if (cloudCfg.mode === 'account' && !cloudCfg.isShared && transactions.length > 0 && !isNewSetup) {
             const doImport = confirm(`🎉 歡迎登入個人帳號！\n\n偵測到這台手機目前有 ${transactions.length} 筆本機記帳明細，要直接一鍵匯入到你的雲端主帳本嗎？\n（按取消則建立空白雲端帳本）`);
+            __cloudHydratedPath = activePathKey;
             if (doImport) {
-              await pushAllLocalToCloud(true);
+              await pushAllLocalToCloud(true, true);
             } else {
+              createSafetySnapshot('建立空白雲端帳本前備份', false, false);
               transactions = [];
               accounts = buildUniversalDefaultAccounts();
               etfHoldings = []; debts = []; savingGoals = []; loans = []; recurringRules = []; categoryBudgets = {};
               saveLocalOnly();
-              await pushAllLocalToCloud(true);
+              await pushAllLocalToCloud(true, true);
             }
           } else {
-            await pushAllLocalToCloud(true);
+            __cloudHydratedPath = activePathKey;
+            await pushAllLocalToCloud(true, true);
           }
         }
 
@@ -946,11 +1156,14 @@ service cloud.firestore {
           if (d.merchantRules && typeof d.merchantRules === 'object') merchantRules = { ...merchantRules, ...d.merchantRules };
           if (Array.isArray(d.quickTemplates) && d.quickTemplates.length) quickTemplates = d.quickTemplates;
           if (Array.isArray(d.netWorthSnapshots)) netWorthSnapshots = d.netWorthSnapshots;
+          __cloudHydratedPath = activePathKey;
+          __lastKnownCloudMeta = summarizeMetaRichness_(d);
           saveLocalOnly();
           suppressRemoteWrite = false;
           cloudLastSync = nowTimeStr();
           setCloudUI('connected');
           renderAll();
+          setTimeout(() => maybeRunPeriodicSafetyBackup_('雲端同步自動安全備份'), 1200);
         }, err => setCloudUI('error', err.message));
 
         unsubTx = ledgerRef.collection('transactions').onSnapshot(snap => {
@@ -1078,16 +1291,39 @@ service cloud.firestore {
 
     async function syncMetaToCloud() {
       if (suppressRemoteWrite || !cloudCfg) return;
+      if (!window.__JUTUN_BOOT_OK || isDemoModeActive_()) {
+        console.warn('[JuTun Guard] Blocked syncMetaToCloud (boot incomplete or demo mode)');
+        return;
+      }
+      if (!Array.isArray(accounts) || !accounts.length) {
+        console.warn('[JuTun Guard] Blocked syncMetaToCloud (empty accounts)');
+        return;
+      }
       const ref = fbDb ? getLedgerDocRef() : null;
       if (!navigator.onLine || !fbDb || !ref) {
         if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueMeta(); setCloudUI('queued'); }
         return;
+      }
+      const pathKey = getCurrentLedgerPathKey_();
+      if (cloudCfg.mode === 'account' && __cloudHydratedPath !== pathKey) {
+        console.warn('[JuTun Guard] Blocked syncMetaToCloud before initial cloud read completed');
+        return;
+      }
+      const nextRich = summarizeMetaRichness_({ accounts, etfHoldings, savingGoals, debts, loans, recurringRules, netWorthSnapshots });
+      if (Date.now() > __allowIntentionalMetaUntil && __lastKnownCloudMeta) {
+        const dropMsg = detectCatastrophicMetaDrop_(__lastKnownCloudMeta, nextRich, accounts);
+        if (dropMsg) {
+          console.warn('[JuTun Guard] Blocked catastrophic meta overwrite:', dropMsg);
+          showToast(`🛡️ 防呆保護已攔截異常覆蓋（${dropMsg}），雲端資料完全保留！`);
+          return;
+        }
       }
       try {
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
           recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, updatedAt: Date.now()
         }, { merge: true });
+        __lastKnownCloudMeta = nextRich;
         if (window.OfflineSyncQueue) OfflineSyncQueue.markMetaDone();
         cloudLastSync = nowTimeStr();
         setCloudUI((window.OfflineSyncQueue && OfflineSyncQueue.hasPending()) ? 'queued' : 'connected');
@@ -1103,6 +1339,7 @@ service cloud.firestore {
 
     async function syncTxUpsertToCloud(tx) {
       if (suppressRemoteWrite || !cloudCfg || !tx?.id) return;
+      if (!window.__JUTUN_BOOT_OK || isDemoModeActive_()) return;
       const ref = fbDb ? getLedgerDocRef() : null;
       if (!navigator.onLine || !fbDb || !ref) {
         if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueUpsertTx(tx); setCloudUI('queued'); }
@@ -1126,6 +1363,7 @@ service cloud.firestore {
 
     async function syncTxDeleteFromCloud(txId) {
       if (suppressRemoteWrite || !cloudCfg || !txId) return;
+      if (!window.__JUTUN_BOOT_OK || isDemoModeActive_()) return;
       const ref = fbDb ? getLedgerDocRef() : null;
       if (!navigator.onLine || !fbDb || !ref) {
         if (window.OfflineSyncQueue) { OfflineSyncQueue.enqueueDeleteTx(txId); setCloudUI('queued'); }
@@ -1215,15 +1453,60 @@ service cloud.firestore {
       }
     }
 
-    async function pushAllLocalToCloud(silent = false) {
+    async function pushAllLocalToCloud(silent = false, forceAllow = false) {
       const ref = getLedgerDocRef();
       if (!fbDb || !cloudCfg || !ref) { if (!silent) showToast('請先登入帳號或連線 Firebase'); return; }
+      if (!window.__JUTUN_BOOT_OK) {
+        if (!silent) showToast('🛡️ 安全保護：程式尚未完成初始化，已禁止推送以免覆蓋雲端資料！');
+        return;
+      }
+      if (isDemoModeActive_()) {
+        if (!silent) showToast('🛡️ 示範模式無法推上雲端，請先退出示範模式再同步');
+        return;
+      }
+      if (!Array.isArray(accounts) || !accounts.length) {
+        if (!silent) showToast('🛡️ 安全保護：本機帳戶為空，已攔截覆蓋雲端！請改按「⬇️ 重新拉取」');
+        return;
+      }
       try {
         setCloudUI('syncing');
+        const localRich = summarizeMetaRichness_({ accounts, etfHoldings, savingGoals, debts, loans, recurringRules, netWorthSnapshots });
+        if (!forceAllow) {
+          try {
+            const remoteSnap = await ref.get();
+            if (remoteSnap.exists) {
+              const rData = remoteSnap.data() || {};
+              const remoteRich = summarizeMetaRichness_(rData);
+              const dropMsg = detectCatastrophicMetaDrop_(remoteRich, localRich, accounts);
+              if (dropMsg) {
+                if (silent) {
+                  console.warn('[JuTun Guard] Silent pushAllLocalToCloud aborted:', dropMsg);
+                  setCloudUI('connected');
+                  return;
+                }
+                const ok = confirm(
+                  `🛡️ 防呆保護攔截警告！\n\n偵測到這次「同步推上雲端」可能覆蓋較完整的雲端資料：\n• 異常原因：${dropMsg}\n• 雲端現有：帳戶 ${remoteRich.accCount} 個 / ETF ${remoteRich.etfCount} 檔 / 存錢目標 ${remoteRich.goalCount} 個\n• 本機目前：帳戶 ${localRich.accCount} 個 / ETF ${localRich.etfCount} 檔 / 存錢目標 ${localRich.goalCount} 個\n\n👉 強烈建議點「取消」，並改按「⬇️ 重新拉取」取回雲端資料！\n確定仍要用本機資料強制覆蓋雲端嗎？`
+                );
+                if (!ok) {
+                  setCloudUI('connected');
+                  showToast('🛡️ 已取消覆蓋，雲端資料完好無損！');
+                  return;
+                }
+                const bakRef = getCloudBackupDocRef_();
+                if (bakRef) {
+                  try { await bakRef.set({ ...rData, reason: '強制覆蓋前雲端自動保留', backedUpAt: Date.now() }, { merge: false }); } catch {}
+                }
+              }
+            }
+          } catch {}
+        }
+        createSafetySnapshot('同步推上雲端前備份', false, false);
         await ref.set({
           accounts, settings, etfHoldings, etfPrices, bankReportedBal,
           recurringRules, categoryBudgets, customCats, compareItems, splitState, debts, savingGoals, loans, merchantRules, quickTemplates, netWorthSnapshots, updatedAt: Date.now()
         }, { merge: true });
+        __cloudHydratedPath = getCurrentLedgerPathKey_();
+        __lastKnownCloudMeta = localRich;
         for (let i = 0; i < transactions.length; i += 400) {
           const slice = transactions.slice(i, i + 400);
           const resolvedSlice = (window.ReceiptDB && ReceiptDB.resolveTxForTransfer)
@@ -1278,6 +1561,10 @@ service cloud.firestore {
 
     // ==================== LOAD / SAVE / THEME / PRIVACY ====================
     function saveLocalOnly() {
+      if (!window.__JUTUN_BOOT_OK && !window.__JUTUN_LOCAL_LOADED) {
+        console.warn('[JuTun Guard] Blocked saveLocalOnly before loadAll completed');
+        return;
+      }
       try {
         const _storableTxs = (window.ReceiptDB && ReceiptDB.stripForLocalStorage) ? ReceiptDB.stripForLocalStorage(transactions) : transactions;
         localStorage.setItem(STORE_TX, JSON.stringify(_storableTxs));
@@ -1344,6 +1631,7 @@ service cloud.firestore {
       try { const qt = JSON.parse(localStorage.getItem(STORE_TEMPLATES) || 'null'); quickTemplates = (Array.isArray(qt) && qt.length) ? qt : buildDefaultQuickTemplates(); } catch { quickTemplates = buildDefaultQuickTemplates(); }
       try { const nws = JSON.parse(localStorage.getItem(STORE_NW_SNAPS) || 'null'); netWorthSnapshots = Array.isArray(nws) ? nws : []; } catch { netWorthSnapshots = []; }
       try { cloudCfg = JSON.parse(localStorage.getItem(STORE_CLOUD) || 'null'); populateCloudInputs(); } catch { cloudCfg = null; }
+      window.__JUTUN_LOCAL_LOADED = true;
       saveLocalOnly();
     }
 
@@ -1446,6 +1734,7 @@ service cloud.firestore {
       if (titleEl) titleEl.textContent = MORE_PANEL_TITLES[panelKey] || '功能詳情';
       scrollAppToTop();
       renderTools();
+      if (panelKey === 'backup' && typeof refreshSafetyShieldPanel === 'function') refreshSafetyShieldPanel(false);
     }
 
     function closeMorePanel(silent = false) {
@@ -1469,6 +1758,7 @@ service cloud.firestore {
     function renderMoreMenuStatuses() {
       const verBadge = document.getElementById('moreMenuVerBadge');
       if (verBadge) verBadge.textContent = APP_VERSION;
+      if (window.DevAnalytics && DevAnalytics.syncAdminEntryUI) DevAnalytics.syncAdminEntryUI();
 
       const cloudEl = document.getElementById('moreRowCloudStatus');
       if (cloudEl) {

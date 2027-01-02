@@ -2473,8 +2473,211 @@
       }
     }
 
+    // ==================== v2.6.6 SAFETY SHIELD UI, ORPHAN ACCOUNT REPAIR & TIME-MACHINE ====================
+    function findOrphanAccountIds_() {
+      const existing = new Set((accounts || []).map(a => a.id));
+      const found = new Set();
+      (transactions || []).forEach(t => {
+        if (t?.accountId && !existing.has(t.accountId)) found.add(t.accountId);
+        if (t?.fromAccountId && !existing.has(t.fromAccountId)) found.add(t.fromAccountId);
+        if (t?.toAccountId && !existing.has(t.toAccountId)) found.add(t.toAccountId);
+      });
+      (debts || []).forEach(d => {
+        if (d?.accountId && !existing.has(d.accountId)) found.add(d.accountId);
+      });
+      return [...found];
+    }
+
+    function repairOrphanAccountsFromTx(manual = true) {
+      const missingIds = findOrphanAccountIds_();
+      if (!missingIds.length) {
+        if (manual) showToast('✅ 檢查完成：所有歷史消費明細皆已正確對應到帳戶！');
+        return 0;
+      }
+      if (manual && !confirm(`偵測到 ${missingIds.length} 個歷史消費用到的帳戶遺失（${missingIds.join('、')}）。\n\n要立即一鍵自動補回這些帳戶，讓歷史明細與餘額重新接軌嗎？`)) {
+        return 0;
+      }
+      createSafetySnapshot('自動補回遺失帳戶前備份', true, false);
+      const knownTemplates = {
+        acc_ctbc:    { id: 'acc_ctbc',    name: '中信簽帳卡（主力）', group: 'bank',    initialBalance: 0, creditLimit: 0, color: '#0D9488' },
+        acc_taishin: { id: 'acc_taishin', name: '台新簽帳卡（繳卡費中轉）', group: 'bank', initialBalance: 0, creditLimit: 0, color: '#F59E0B' },
+        acc_card:    { id: 'acc_card',    name: '台新信用卡', group: 'credit', initialBalance: 0, creditLimit: 50000, billingDay: 15, dueDay: 2, color: '#E11D48' },
+        acc_cash:    { id: 'acc_cash',    name: '現金錢包', group: 'cash', initialBalance: 0, creditLimit: 0, color: '#10B981' },
+        acc_bank1:   { id: 'acc_bank1',   name: '主力銀行帳戶', group: 'bank', initialBalance: 0, creditLimit: 0, color: '#0D9488' },
+        acc_credit:  { id: 'acc_credit',  name: '主力信用卡', group: 'credit', initialBalance: 0, creditLimit: 50000, billingDay: 15, dueDay: 2, color: '#E11D48' },
+        acc_ewallet: { id: 'acc_ewallet', name: '行動支付 / 票證', group: 'ewallet', initialBalance: 0, creditLimit: 0, color: '#2563EB' }
+      };
+      if (isUniversalDefaultAccountsOnly_(accounts) && missingIds.some(id => ['acc_ctbc', 'acc_taishin', 'acc_card'].includes(id))) {
+        accounts = [];
+      }
+      missingIds.forEach((id, idx) => {
+        if (knownTemplates[id]) {
+          accounts.push({ ...knownTemplates[id] });
+        } else {
+          accounts.push({
+            id,
+            name: `已復原帳戶 #${idx + 1}`,
+            group: /card|credit/i.test(id) ? 'credit' : (/cash/i.test(id) ? 'cash' : 'bank'),
+            initialBalance: 0,
+            creditLimit: /card|credit/i.test(id) ? 50000 : 0,
+            color: '#6366F1'
+          });
+        }
+      });
+      markIntentionalMetaEdit_(8000);
+      saveAllData(true);
+      renderAll();
+      refreshSafetyShieldPanel(false);
+      showToast(`🔧 已自動補回 ${missingIds.length} 個遺失帳戶！請到「錢包」確認餘額即可`);
+      return missingIds.length;
+    }
+
+    function createManualSafetySnapshot() {
+      const snap = createSafetySnapshot('手動建立還原點', true, true);
+      if (snap) refreshSafetyShieldPanel(false);
+    }
+
+    function fmtSnapTime_(ts) {
+      if (!ts) return '未知時間';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function refreshSafetyShieldPanel(fetchCloud = false) {
+      const listEl = document.getElementById('safetySnapshotsList');
+      const alertEl = document.getElementById('orphanAccAlertBox');
+      if (alertEl) {
+        const orphans = findOrphanAccountIds_();
+        if (orphans.length > 0) {
+          alertEl.style.display = 'block';
+          alertEl.innerHTML = `<div class="orphan-alert-box"><div><strong>⚠️ 偵測到 ${orphans.length} 個歷史消費帳戶遺失</strong><div style="font-size:11px;margin-top:2px;">明細中找不到對應帳戶（${escapeHtml(orphans.slice(0, 4).join('、'))}），點右側即可一鍵自動接回。</div></div><button type="button" class="mini-btn ok" style="flex-shrink:0;padding:6px 10px;" onclick="repairOrphanAccountsFromTx(true)">🔧 一鍵補回</button></div>`;
+        } else {
+          alertEl.style.display = 'none';
+          alertEl.innerHTML = '';
+        }
+      }
+      if (!listEl) return;
+
+      if (fetchCloud || !__cachedCloudSafetySnap) {
+        const bakRef = getCloudBackupDocRef_();
+        if (bakRef && navigator.onLine) {
+          try {
+            const snap = await bakRef.get();
+            __cachedCloudSafetySnap = snap.exists ? snap.data() : null;
+          } catch {}
+        }
+      }
+
+      const rows = [];
+      if (__cachedCloudSafetySnap && Array.isArray(__cachedCloudSafetySnap.accounts)) {
+        const cs = __cachedCloudSafetySnap;
+        rows.push({
+          id: '__CLOUD_MIRROR__',
+          badge: '☁️ 雲端安全鏡像',
+          badgeCls: 'green',
+          ts: cs.backedUpAt || cs.ts || 0,
+          reason: cs.reason || '雲端自動保留',
+          accCnt: cs.accounts.length,
+          etfCnt: Array.isArray(cs.etfHoldings) ? cs.etfHoldings.length : 0,
+          goalCnt: Array.isArray(cs.savingGoals) ? cs.savingGoals.length : 0,
+          txCnt: Number(cs.txCount || 0)
+        });
+      }
+      const locals = readLocalSafetySnapshots_();
+      locals.forEach(ls => {
+        rows.push({
+          id: ls.id,
+          badge: '📱 本機時光機',
+          badgeCls: 'blue',
+          ts: ls.ts || 0,
+          reason: ls.reason || '自動備份',
+          accCnt: Array.isArray(ls.accounts) ? ls.accounts.length : 0,
+          etfCnt: Array.isArray(ls.etfHoldings) ? ls.etfHoldings.length : 0,
+          goalCnt: Array.isArray(ls.savingGoals) ? ls.savingGoals.length : 0,
+          txCnt: Number(ls.txCount || 0)
+        });
+      });
+
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="empty-state" style="padding:12px;">尚無時光機快照，點上方「📸 立即建立還原點」即可立刻存下第一份安全快照！</div>';
+        return;
+      }
+
+      listEl.innerHTML = rows.map(r => `
+        <div class="safety-snap-row">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge ${r.badgeCls}" style="font-size:10px;padding:2px 7px;">${r.badge}</span>
+              <strong style="font-size:12px;color:var(--text);">${fmtSnapTime_(r.ts)}</strong>
+            </div>
+            <div style="font-size:11px;color:var(--text-sec);margin-top:3px;">
+              ${escapeHtml(r.reason)} · 帳戶 ${r.accCnt} / ETF ${r.etfCnt} / 目標 ${r.goalCnt}${r.txCnt ? ` / 當時明細 ${r.txCnt} 筆` : ''}
+            </div>
+          </div>
+          <button type="button" class="mini-btn edit" style="flex-shrink:0;padding:5px 9px;" onclick="restoreSafetySnapshot('${escapeHtml(r.id)}')">⏪ 還原</button>
+        </div>`).join('');
+    }
+
+    async function restoreSafetySnapshot(snapId) {
+      let target = null;
+      if (snapId === '__CLOUD_MIRROR__') {
+        if (!__cachedCloudSafetySnap) {
+          const bakRef = getCloudBackupDocRef_();
+          if (bakRef) {
+            try {
+              const s = await bakRef.get();
+              if (s.exists) __cachedCloudSafetySnap = s.data();
+            } catch {}
+          }
+        }
+        target = __cachedCloudSafetySnap;
+      } else {
+        target = readLocalSafetySnapshots_().find(x => x.id === snapId);
+      }
+      if (!target || !Array.isArray(target.accounts) || !target.accounts.length) {
+        showToast('找不到可還原的快照內容');
+        return;
+      }
+      const label = snapId === '__CLOUD_MIRROR__' ? '雲端安全鏡像' : `本機快照（${fmtSnapTime_(target.ts)}）`;
+      const keepNewerTx = transactions.length > 0;
+      const msg = `確定從【${label}】還原嗎？\n\n• 將恢復：帳戶 ${target.accounts.length} 個、ETF ${(target.etfHoldings || []).length} 檔、存錢目標 ${(target.savingGoals || []).length} 個與各項設定\n• ${keepNewerTx ? `目前的 ${transactions.length} 筆消費明細會完整保留不會被刪除` : '若快照內含明細將一併恢復'}`;
+      if (!confirm(msg)) return;
+
+      createSafetySnapshot('還原快照前自動備份', false, false);
+      accounts = JSON.parse(JSON.stringify(target.accounts));
+      if (Array.isArray(target.etfHoldings)) etfHoldings = JSON.parse(JSON.stringify(target.etfHoldings));
+      if (target.etfPrices && typeof target.etfPrices === 'object') etfPrices = { ...etfPrices, ...target.etfPrices };
+      if (target.bankReportedBal && typeof target.bankReportedBal === 'object') bankReportedBal = { ...target.bankReportedBal };
+      if (Array.isArray(target.recurringRules)) recurringRules = JSON.parse(JSON.stringify(target.recurringRules));
+      if (target.categoryBudgets && typeof target.categoryBudgets === 'object') categoryBudgets = { ...target.categoryBudgets };
+      if (target.customCats && typeof target.customCats === 'object') customCats = { expense: target.customCats.expense || [], income: target.customCats.income || [] };
+      if (Array.isArray(target.debts)) debts = JSON.parse(JSON.stringify(target.debts));
+      if (Array.isArray(target.savingGoals)) savingGoals = JSON.parse(JSON.stringify(target.savingGoals));
+      if (Array.isArray(target.loans)) loans = JSON.parse(JSON.stringify(target.loans));
+      if (target.merchantRules && typeof target.merchantRules === 'object') merchantRules = { ...target.merchantRules, ...target.merchantRules };
+      if (Array.isArray(target.quickTemplates) && target.quickTemplates.length) quickTemplates = JSON.parse(JSON.stringify(target.quickTemplates));
+      if (Array.isArray(target.netWorthSnapshots)) netWorthSnapshots = JSON.parse(JSON.stringify(target.netWorthSnapshots));
+      if (target.settings && typeof target.settings === 'object') {
+        settings = { ...settings, ...target.settings };
+        applyTheme(settings.theme); applyPrivacyUI();
+        if (typeof applySimpleModeUI === 'function') applySimpleModeUI();
+        if (typeof applyCnyModeUI === 'function') applyCnyModeUI();
+      }
+      if (!transactions.length && Array.isArray(target.transactions) && target.transactions.length) {
+        transactions = JSON.parse(JSON.stringify(target.transactions));
+      }
+
+      markIntentionalMetaEdit_(10000);
+      saveLocalOnly();
+      if (fbDb && cloudCfg) await pushAllLocalToCloud(true, true);
+      renderAll();
+      refreshSafetyShieldPanel(false);
+      showToast(`⏪ 已從「${label}」成功還原並同步至雲端！`);
+    }
+
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.6.5';
+    const APP_VERSION = 'v2.6.7';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
@@ -2582,12 +2785,15 @@ ${result.info.notes || ''}
         return;
       }
       showToast('🔄 正在安全備份並更新至最新版（資料不會遺失）...');
-      // 1. Flush all state to localStorage + best-effort cloud sync (max 1.2s)
-      saveLocalOnly();
-      if (fbDb && cloudCfg) {
-        try {
-          await Promise.race([syncMetaToCloud(), new Promise(r => setTimeout(r, 1200))]);
-        } catch {}
+      // 1. Save automatic safety snapshot + flush only when app booted cleanly & not demo mode
+      if (window.__JUTUN_BOOT_OK && !isDemoModeActive_()) {
+        createSafetySnapshot('版本更新前自動備份', false, false);
+        saveLocalOnly();
+        if (fbDb && cloudCfg) {
+          try {
+            await Promise.race([syncMetaToCloud(), new Promise(r => setTimeout(r, 1200))]);
+          } catch {}
+        }
       }
       // 2. Clear ONLY static file Cache Storage & Service Worker (NEVER touches localStorage!)
       try {
@@ -2621,10 +2827,12 @@ ${result.info.notes || ''}
 
     // ==================== INIT ====================
     loadAll();
+    window.__JUTUN_BOOT_OK = true;
     if (!Object.keys(merchantRules).length && transactions.length) learnMerchantsFromHistory(false);
     if (localStorage.getItem(STORE_PIN)) openPinOverlay('unlock');
     try { applyHeroExtraDrawerState(localStorage.getItem('smartexpense_v202_hero_open') === '1'); } catch {}
     renderAll();
+    setTimeout(() => maybeRunPeriodicSafetyBackup_('啟動自動安全備份'), 2500);
     fetchExchangeRates(false);
     handlePostOtaCleanup();
     handleIncomingShareLink();
