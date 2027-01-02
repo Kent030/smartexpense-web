@@ -93,14 +93,14 @@
     }
     html {
       margin: 0; padding: 0; width: 100%;
-      height: var(--app-h); min-height: var(--app-h);
+      height: var(--app-h); max-height: var(--app-h);
       overflow: hidden; overscroll-behavior: none;
       background: var(--bg);
     }
     body {
-      position: relative;
-      margin: 0; padding: 0; width: 100%;
-      height: var(--app-h); min-height: var(--app-h);
+      position: fixed; top: 0; left: 0; right: 0;
+      width: 100%; height: var(--app-h); max-height: var(--app-h);
+      margin: 0; padding: 0;
       background: var(--bg); color: var(--text);
       display: flex; flex-direction: column;
       overflow: hidden; overscroll-behavior: none;
@@ -2449,4 +2449,98 @@
     .dev-stat-alert {
       background: var(--amber-soft); border: 1px solid rgba(217, 130, 43, 0.34);
       border-radius: 14px; padding: 12px; color: var(--text);
+    }
+
+
+    /* ==================== v2.6.4 存錢目標日曆打卡 ＆ 年度回顧圖卡預覽彈窗 ==================== */
+    .goal-cal-select {
+      max-width: 170px; padding: 5px 9px; border-radius: 10px;
+      border: 1px solid var(--sep); background: var(--bg-sub); color: var(--text);
+      font-size: 12px; font-weight: 700; outline: none;
+    }
+    .goal-cal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .goal-cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+      text-align: center; font-size: 11px; font-weight: 800; color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+    .goal-cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .goal-cal-cell {
+      min-height: 46px; border-radius: 10px; padding: 4px 2px;
+      border: 1px solid var(--sep); background: var(--bg-sub);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .goal-cal-cell.muted {
+      opacity: 0.35; cursor: default; border-color: transparent; background: transparent;
+    }
+    .goal-cal-cell.today {
+      border-color: var(--accent);
+    }
+    .goal-cal-cell.has-save {
+      background: var(--income-soft);
+      border-color: rgba(69, 133, 90, 0.32);
+    }
+    .goal-cal-cell.selected {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 120, 36, 0.28);
+    }
+    .gc-top {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 2px;
+    }
+    .gc-day { font-size: 11.5px; font-weight: 800; color: var(--text); }
+    .gc-check { font-size: 9px; font-weight: 900; color: var(--income); }
+    .gc-amt {
+      font-size: 9.5px; font-weight: 800; color: var(--income);
+      line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .goal-cal-cell.selected .gc-day,
+    .goal-cal-cell.selected .gc-check,
+    .goal-cal-cell.selected .gc-amt { color: #fff; }
+
+    .goal-cal-daybar {
+      margin-top: 10px; padding: 10px 11px; border-radius: 14px;
+      background: var(--bg-sub); border: 1px solid var(--sep);
+    }
+    .goal-cal-log-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 0; border-top: 1px dashed var(--sep);
+    }
+    .goal-pace-card {
+      margin-top: 10px; padding: 10px 11px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(69, 133, 90, 0.08) 0%, rgba(217, 120, 36, 0.08) 100%);
+      border: 1px solid var(--sep);
+    }
+    .goal-pace-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+      text-align: center;
+    }
+    .goal-pace-grid > div {
+      background: var(--bg-elev); border-radius: 10px; padding: 6px 4px;
+      border: 1px solid var(--sep);
+    }
+    .goal-pace-grid span { display: block; font-size: 10px; color: var(--text-sec); }
+    .goal-pace-grid strong { display: block; font-size: 12.5px; font-weight: 900; color: var(--text); margin-top: 2px; }
+
+    .wrapped-save-tip {
+      background: var(--amber-soft); border: 1px solid rgba(217, 130, 43, 0.30);
+      border-radius: 12px; padding: 8px 10px; font-size: 11.5px; line-height: 1.48;
+      color: var(--text); margin-bottom: 10px; flex-shrink: 0;
+    }
+    .wrapped-preview-wrap {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      text-align: center; background: var(--bg-sub); border-radius: 16px;
+      padding: 10px; border: 1px solid var(--sep);
+    }
+    #wrappedPosterPreviewImg {
+      width: 100%; max-width: 340px; height: auto; border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      -webkit-touch-callout: default !important;
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
     }
