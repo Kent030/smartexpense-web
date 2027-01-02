@@ -1,28 +1,28 @@
-const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.6.3';
+const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.6.4';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=2.6.3',
-  './assets/capybara.png?v=2.6.3',
-  './assets/capybara-avatar.png?v=2.6.3',
-  './assets/capybara-cny-avatar.png?v=2.6.3',
-  './js/receipt-db.js?v=2.6.3',
-  './js/sync-queue.js?v=2.6.3',
-  './js/capybara-ui.js?v=2.6.3',
-  './data/tw-cards.json?v=2.6.3',
-  './js/card-rewards.js?v=2.6.3',
-  './js/app-insights.js?v=2.6.3',
-  './js/app-core.js?v=2.6.3',
-  './js/app-ledger.js?v=2.6.3',
-  './js/app-quickadd.js?v=2.6.3',
-  './js/app-tools.js?v=2.6.3',
-  './js/dev-analytics.js?v=2.6.3',
-  './js/app-features.js?v=2.6.3',
+  './assets/styles.css?v=2.6.4',
+  './assets/capybara.png?v=2.6.4',
+  './assets/capybara-avatar.png?v=2.6.4',
+  './assets/capybara-cny-avatar.png?v=2.6.4',
+  './js/receipt-db.js?v=2.6.4',
+  './js/sync-queue.js?v=2.6.4',
+  './js/capybara-ui.js?v=2.6.4',
+  './data/tw-cards.json?v=2.6.4',
+  './js/card-rewards.js?v=2.6.4',
+  './js/app-insights.js?v=2.6.4',
+  './js/app-core.js?v=2.6.4',
+  './js/app-ledger.js?v=2.6.4',
+  './js/app-quickadd.js?v=2.6.4',
+  './js/app-tools.js?v=2.6.4',
+  './js/dev-analytics.js?v=2.6.4',
+  './js/app-features.js?v=2.6.4',
   './firebase-config.js',
   './manifest.webmanifest',
-  './apple-touch-icon.png?v=2.6.3',
-  './icon-512.png?v=2.6.3',
-  './favicon.png?v=2.6.3'
+  './apple-touch-icon.png?v=2.6.4',
+  './icon-512.png?v=2.6.4',
+  './favicon.png?v=2.6.4'
 ];
 
 self.addEventListener('install', event => {
