@@ -2558,3 +2558,410 @@
       padding: 9px 10px; border-radius: 12px; margin-bottom: 6px;
       background: var(--bg-sub); border: 1px solid var(--sep);
     }
+
+
+    /* ==========================================================================
+       🍊 橘豚記帳 JuTun v2.7.0 · 暖暖日系手帳視覺系統 (Warm Japanese Techo UI)
+       ========================================================================== */
+
+    /* 1. 全站溫潤日系圓體（數字保持等寬對齊，徹底告別冰冷黑體工具感） */
+    * {
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    :root, [data-theme="light"] {
+      --bg: #FBF7F0;
+      --bg-elev: #FFFDF9;
+      --bg-sub: #F5EEE2;
+      --bg-hover: #EDE2D0;
+      --bg-glass: rgba(251, 247, 240, 0.94);
+      --tab-glass: rgba(255, 253, 248, 0.96);
+      --text: #3A2C23;
+      --text-sec: #847060;
+      --text-muted: #AE9B8A;
+      --sep: rgba(154, 112, 72, 0.16);
+      --shadow: 0 7px 22px rgba(138, 96, 52, 0.08), 0 1px 3px rgba(138, 96, 52, 0.05);
+      --radius: 22px;
+      --techo-dot: rgba(176, 134, 90, 0.16);
+      --techo-card-border: rgba(164, 120, 76, 0.18);
+      --techo-btn-lip: rgba(160, 78, 16, 0.34);
+    }
+
+    [data-theme="dark"] {
+      --bg: #1B1714;
+      --bg-elev: #26201C;
+      --bg-sub: #322A24;
+      --bg-hover: #40352E;
+      --sep: rgba(255, 232, 204, 0.12);
+      --radius: 22px;
+      --techo-dot: rgba(242, 184, 120, 0.08);
+      --techo-card-border: rgba(255, 224, 188, 0.12);
+      --techo-btn-lip: rgba(0, 0, 0, 0.42);
+    }
+
+    /* 2. 日系點點方格手帳紙底紋（溫潤不搶眼、保留高可讀性） */
+    main {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--techo-dot) 1.15px, transparent 1.15px);
+      background-size: 18px 18px;
+      background-position: 0 4px;
+    }
+
+    /* 3. 頂部標題列：柔和暖紙毛玻璃＋溫暖虛線底邊 */
+    .topbar {
+      border-bottom: 1px dashed var(--techo-card-border);
+      box-shadow: 0 2px 12px rgba(138, 96, 52, 0.04);
+    }
+    .topbar-title {
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+    .cloud-pill {
+      border-radius: 999px;
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: 0 2px 6px rgba(138, 96, 52, 0.06);
+    }
+
+    /* 4. 奶油厚卡（溫潤立體浮雕＋細緻焦糖邊框） */
+    .card,
+    .day-group,
+    .more-list,
+    .more-tile,
+    .acc-card,
+    .goal-card,
+    .mode-switch-card,
+    .more-maint-details,
+    .inbox-card,
+    .upcoming-card {
+      border-radius: 22px;
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: var(--shadow);
+    }
+    [data-theme="light"] .card,
+    [data-theme="light"] .day-group,
+    [data-theme="light"] .more-list,
+    [data-theme="light"] .more-tile,
+    [data-theme="light"] .acc-card,
+    [data-theme="light"] .mode-switch-card {
+      background: #FFFDF9;
+      box-shadow: 0 6px 20px rgba(138, 96, 52, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+
+    /* 首頁橘豚主卡：加上日系手帳和紙暖框質感 */
+    .hero-card {
+      border-radius: 26px !important;
+      border: 1.5px solid var(--hero-pill-border) !important;
+      box-shadow: 0 10px 28px rgba(154, 102, 46, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+    }
+    [data-theme="dark"] .hero-card {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+    }
+    .mf-speech-bubble {
+      border-radius: 16px;
+      border: 1.2px dashed var(--hero-pill-border);
+      box-shadow: 0 3px 10px rgba(138, 96, 52, 0.06);
+    }
+
+    /* 5. 和紙縫線風「日期群組標題」與明細列 */
+    .day-header {
+      background: linear-gradient(90deg, rgba(245, 232, 212, 0.65) 0%, rgba(250, 242, 229, 0.52) 100%);
+      border-bottom: 1.2px dashed var(--techo-card-border);
+      padding: 9px 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    [data-theme="dark"] .day-header {
+      background: rgba(54, 44, 37, 0.72);
+    }
+    .tx-row {
+      border-bottom: 1px dashed var(--sep);
+      transition: background 0.14s ease;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .cat-circle {
+      border-radius: 15px;
+      box-shadow: inset 0 -2px 0 rgba(120, 80, 40, 0.08);
+    }
+
+    /* 6. 圓潤雙色手繪感圖示底托（馬卡龍柔色系） */
+    .techo-ico {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(120, 80, 40, 0.09);
+    }
+    .techo-ico svg { width: 21px; height: 21px; display: block; }
+    .techo-ico.peach  { background: #FFEEE0; color: #D46F24; }
+    .techo-ico.matcha { background: #E7F4EB; color: #3D8054; }
+    .techo-ico.honey  { background: #FFF4D4; color: #C98216; }
+    .techo-ico.sky    { background: #E7F1FA; color: #3E77A6; }
+    .techo-ico.berry  { background: #FCEBF0; color: #C95472; }
+    .techo-ico.lilac  { background: #F1ECFA; color: #7E5FB0; }
+
+    [data-theme="dark"] .techo-ico.peach  { background: rgba(242, 164, 82, 0.18); color: #F5AE63; }
+    [data-theme="dark"] .techo-ico.matcha { background: rgba(118, 196, 136, 0.18); color: #82CE94; }
+    [data-theme="dark"] .techo-ico.honey  { background: rgba(240, 188, 66, 0.18); color: #F3C75A; }
+    [data-theme="dark"] .techo-ico.sky    { background: rgba(126, 178, 219, 0.18); color: #8DC0E8; }
+    [data-theme="dark"] .techo-ico.berry  { background: rgba(232, 132, 156, 0.18); color: #F099AE; }
+    [data-theme="dark"] .techo-ico.lilac  { background: rgba(181, 156, 224, 0.18); color: #C4ADEA; }
+
+    .mf-quick-bar { gap: 9px; margin-bottom: 14px; }
+    .mf-quick-btn {
+      padding: 11px 6px 10px;
+      border-radius: 19px;
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: 0 4px 12px rgba(138, 96, 52, 0.07), 0 2px 0 rgba(164, 120, 76, 0.11);
+      gap: 6px;
+      font-weight: 800;
+    }
+    .mf-quick-btn:active {
+      transform: translateY(1.5px) scale(0.97);
+      box-shadow: 0 1px 4px rgba(138, 96, 52, 0.06);
+    }
+
+    .mf-ledger-head-title {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 900;
+    }
+    .techo-inline-ico {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .techo-inline-ico svg { width: 15px; height: 15px; display: block; }
+    .mf-tiny-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px;
+      border: 1.2px solid var(--techo-card-border);
+      background: var(--bg-elev);
+      box-shadow: 0 2px 6px rgba(138, 96, 52, 0.06);
+      font-weight: 800;
+    }
+    .techo-pill-svg { width: 13px; height: 13px; color: var(--accent); flex-shrink: 0; }
+
+    /* 7. 軟糖 Q 彈立體按鈕 ＆ 計算機按鍵 */
+    .btn {
+      border-radius: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: translateY(1.5px) scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(180deg, #E88A35 0%, #D4721E 100%);
+      box-shadow: 0 4px 12px rgba(212, 114, 30, 0.26), 0 3px 0 #B35B13;
+    }
+    .btn-primary:active { box-shadow: 0 1px 4px rgba(212, 114, 30, 0.22), 0 1px 0 #B35B13; }
+    [data-festive="cny"] .btn-primary {
+      background: linear-gradient(180deg, #DC483B 0%, #C23228 100%);
+      box-shadow: 0 4px 12px rgba(194, 50, 40, 0.26), 0 3px 0 #942018;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #529B6B 0%, #3E8255 100%);
+      box-shadow: 0 4px 12px rgba(62, 130, 85, 0.24), 0 3px 0 #2E6440;
+    }
+    .btn-green:active { box-shadow: 0 1px 4px rgba(62, 130, 85, 0.20), 0 1px 0 #2E6440; }
+    .btn-soft {
+      border: 1.2px solid rgba(217, 120, 36, 0.22);
+      box-shadow: 0 2px 0 rgba(217, 120, 36, 0.12);
+    }
+    .btn-gray {
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: 0 2px 0 rgba(138, 96, 52, 0.10);
+    }
+    .mini-btn {
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    /* 計算機按鍵：手帳軟墊立體感 */
+    .k-btn {
+      border-radius: 15px;
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: 0 2.5px 0 rgba(148, 108, 66, 0.16);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .k-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0.5px 0 rgba(148, 108, 66, 0.14);
+    }
+
+    /* 8. 柔潤手帳表單輸入框與分段膠囊 */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    select,
+    textarea {
+      border-radius: 14px;
+      border: 1.3px solid var(--techo-card-border);
+      background: var(--bg-sub);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    [data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    [data-theme="light"] select,
+    [data-theme="light"] textarea {
+      background: #FAF4E9;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-elev);
+      box-shadow: 0 0 0 3.5px var(--accent-soft);
+    }
+    .seg {
+      border-radius: 16px;
+      border: 1px solid var(--techo-card-border);
+      padding: 4px;
+    }
+    .seg-btn { border-radius: 12px; font-weight: 800; }
+    .chip {
+      border-radius: 999px;
+      border: 1.2px solid var(--techo-card-border);
+      font-weight: 700;
+    }
+    .sheet {
+      border-radius: 28px 28px 0 0;
+      border-top: 1.5px solid var(--techo-card-border);
+    }
+    .sheet-handle {
+      width: 42px; height: 5px; border-radius: 999px;
+      background: rgba(164, 120, 76, 0.28);
+    }
+
+    /* 9. 底部導覽列：圓潤雙色圖示 ＋ 小橘子綠葉「＋ 記一筆」鈕 */
+    .tabbar {
+      border-top: 1px dashed var(--techo-card-border);
+      box-shadow: 0 -4px 18px rgba(138, 96, 52, 0.06);
+    }
+    .tab-btn .tab-svg-fill { fill: transparent; transition: fill 0.16s ease; }
+    .tab-btn.active .tab-svg-fill { fill: currentColor; fill-opacity: 0.18; }
+    .tab-btn.active span { font-weight: 900; }
+
+    .fab-btn {
+      position: relative;
+      border-radius: 22px !important;
+      border: 2.5px solid #FFFDF9 !important;
+      box-shadow: 0 8px 20px rgba(202, 104, 24, 0.34), 0 3px 0 #AF5812 !important;
+    }
+    [data-theme="dark"] .fab-btn {
+      border-color: #2B231D !important;
+    }
+    /* 小橘子葉子裝飾點綴 */
+    .fab-btn::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      right: 7px;
+      width: 12px;
+      height: 8px;
+      border-radius: 10px 2px 10px 2px;
+      background: linear-gradient(135deg, #74C365 0%, #45964C 100%);
+      border: 1.5px solid #FFFDF9;
+      transform: rotate(-18deg);
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(45, 105, 50, 0.28);
+    }
+    [data-theme="dark"] .fab-btn::after { border-color: #2B231D; }
+    [data-festive="cny"] .fab-btn::after {
+      background: linear-gradient(135deg, #FBD36B 0%, #E5A524 100%);
+    }
+    .fab-btn:active {
+      transform: translateY(1.5px) scale(0.93) !important;
+    }
+
+    /* 10. 「更多」頁手帳索引卡片與馬卡龍柔色圖示底托 */
+    .more-profile-card {
+      border-radius: 24px !important;
+      border: 1.5px solid var(--hero-pill-border) !important;
+    }
+    .more-profile-btn {
+      border-radius: 14px;
+      border: 1.2px solid var(--techo-card-border);
+      box-shadow: 0 2px 0 rgba(138, 96, 52, 0.08);
+    }
+    .more-tile {
+      padding: 14px 13px 13px;
+      box-shadow: 0 5px 15px rgba(138, 96, 52, 0.07), 0 2px 0 rgba(164, 120, 76, 0.10);
+    }
+    .more-tile:active { transform: translateY(1.5px) scale(0.97); }
+    .more-tile-title { font-weight: 900; }
+
+    .more-group-head {
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .more-row {
+      border-bottom: 1px dashed var(--sep);
+    }
+    .more-row:last-child { border-bottom: none; }
+    .more-row-icon {
+      width: 32px; height: 32px; border-radius: 11px;
+      font-size: 16px;
+      background: #FFF1E2;
+      box-shadow: inset 0 -1.5px 0 rgba(138, 96, 52, 0.08);
+    }
+    .more-list .more-row:nth-child(5n+2) .more-row-icon { background: #E9F5ED; }
+    .more-list .more-row:nth-child(5n+3) .more-row-icon { background: #EBF3FC; }
+    .more-list .more-row:nth-child(5n+4) .more-row-icon { background: #FFF5D8; }
+    .more-list .more-row:nth-child(5n+5) .more-row-icon { background: #F4EEFA; }
+    [data-theme="dark"] .more-row-icon,
+    [data-theme="dark"] .more-list .more-row:nth-child(n) .more-row-icon {
+      background: var(--bg-sub);
+    }
+    .mode-pill-btn {
+      border-radius: 16px;
+      border: 1.3px solid var(--techo-card-border);
+    }
+
+    /* 11. 奶油橘豚對話氣泡 Toast（取代原本黑底系統條） */
+    .toast {
+      background: linear-gradient(135deg, #FFFDF7 0%, #FFF3DC 100%);
+      color: #3A2A1E;
+      border: 1.5px solid rgba(217, 120, 36, 0.38);
+      box-shadow: 0 10px 28px rgba(138, 92, 46, 0.22), 0 2px 0 rgba(217, 120, 36, 0.16);
+      padding: 11px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    [data-theme="dark"] .toast {
+      background: linear-gradient(135deg, #352A22 0%, #2B221B 100%);
+      color: #FBF4EB;
+      border-color: rgba(242, 164, 82, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46);
+    }
+
+    /* 12. 橘豚空畫面小貼紙：每個空白區塊都有溫柔陪伴感 */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px 16px;
+      margin: 4px 0;
+      border-radius: 18px;
+      background: rgba(245, 236, 222, 0.46);
+      border: 1.5px dashed var(--techo-card-border);
+      color: var(--text-sec);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    [data-theme="dark"] .empty-state {
+      background: rgba(50, 42, 36, 0.42);
+    }
+    .empty-state::before {
+      content: '';
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: #FFF6E6 url('./capybara-avatar.png?v=2.6.4') center / cover no-repeat;
+      border: 2px solid rgba(217, 120, 36, 0.30);
+      box-shadow: 0 4px 12px rgba(138, 96, 52, 0.14);
+      flex-shrink: 0;
+    }

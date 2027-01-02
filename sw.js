@@ -1,8 +1,8 @@
-const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.6.7';
+const CACHE_NAME = 'jutun-bookkeeping-pwa-v2.7.0';
 const ASSETS = [
   './',
   './index.html',
-  './assets/styles.css?v=2.6.6',
+  './assets/styles.css?v=2.7.0',
   './assets/capybara.png?v=2.6.4',
   './assets/capybara-avatar.png?v=2.6.4',
   './assets/capybara-cny-avatar.png?v=2.6.4',
@@ -17,7 +17,7 @@ const ASSETS = [
   './js/app-quickadd.js?v=2.6.4',
   './js/app-tools.js?v=2.6.6',
   './js/dev-analytics.js?v=2.6.7',
-  './js/app-features.js?v=2.6.7',
+  './js/app-features.js?v=2.7.0',
   './firebase-config.js',
   './manifest.webmanifest',
   './apple-touch-icon.png?v=2.6.4',

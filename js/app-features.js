@@ -2677,7 +2677,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.6.7';
+    const APP_VERSION = 'v2.7.0';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 

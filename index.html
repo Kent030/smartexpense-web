@@ -131,7 +131,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./assets/styles.css?v=2.6.6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css?v=2.7.0">
 </head>
 <body>
   <header class="topbar">
@@ -296,18 +299,32 @@
             <div class="cal-selected-bar" id="calSelectedBar"></div>
           </div>
 
-          <!-- 瘦身 3 鍵日常工具列（一眼就懂：載具 / 掃發票 / 語音快捷） -->
+          <!-- 暖暖日系手帳 3 鍵日常工具列（圓潤雙色手繪感圖示） -->
           <div class="mf-quick-bar">
             <button type="button" class="mf-quick-btn" onclick="openCarrierModal()">
-              <span class="mf-q-ico">📱</span>
+              <span class="mf-q-ico techo-ico peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="5" width="16" height="14" rx="4" fill="currentColor" fill-opacity="0.14"/>
+                  <path d="M8 9v6M11 9v6M14 9v4M16.5 9v6"/>
+                </svg>
+              </span>
               <span>載具條碼</span>
             </button>
             <button type="button" class="mf-quick-btn" onclick="openInvoiceScannerQuick()">
-              <span class="mf-q-ico">🧾</span>
+              <span class="mf-q-ico techo-ico matcha" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15.5l-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6V5A1.5 1.5 0 0 1 6 3.5z" fill="currentColor" fill-opacity="0.14"/>
+                  <path d="M9 8.5h6M9 12h4.5"/>
+                </svg>
+              </span>
               <span>掃發票</span>
             </button>
             <button type="button" class="mf-quick-btn" id="homeQuickExtrasBtn" onclick="toggleHomeQuickExtras()">
-              <span class="mf-q-ico">⚡</span>
+              <span class="mf-q-ico techo-ico honey" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13.5 3.5L6.5 13h5l-1 7.5 7-9.5h-5l1-7.5z" fill="currentColor" fill-opacity="0.18"/>
+                </svg>
+              </span>
               <span>快捷／語音</span>
             </button>
           </div>
@@ -321,10 +338,19 @@
 
         <div class="ledger-col-main">
           <div class="mf-ledger-head">
-            <span class="mf-ledger-head-title">📒 近期消費明細</span>
+            <span class="mf-ledger-head-title">
+              <span class="techo-inline-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3.5" fill="currentColor" fill-opacity="0.15"/><path d="M9 8h6M9 12h6M9 16h3.5M3.5 8h2M3.5 12h2M3.5 16h2"/></svg></span>
+              近期消費明細
+            </span>
             <div class="mf-ledger-head-tools">
-              <button type="button" class="mf-tiny-pill" id="ledgerCalQuickBtn" onclick="toggleLedgerCalQuickBtn()">📅 月曆</button>
-              <button type="button" class="mf-tiny-pill" id="ledgerSearchToggleBtn" onclick="toggleLedgerSearchDrawer()">🔍 搜尋篩選</button>
+              <button type="button" class="mf-tiny-pill" id="ledgerCalQuickBtn" onclick="toggleLedgerCalQuickBtn()">
+                <svg class="techo-pill-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="currentColor" fill-opacity="0.12"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>
+                月曆
+              </button>
+              <button type="button" class="mf-tiny-pill" id="ledgerSearchToggleBtn" onclick="toggleLedgerSearchDrawer()">
+                <svg class="techo-pill-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity="0.12"/><path d="M16 16l4 4"/></svg>
+                搜尋篩選
+              </button>
             </div>
           </div>
           <div id="ledgerSearchDrawer" style="display:none;margin-bottom:8px;">
@@ -606,7 +632,7 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="moreRowAccountTitle">帳號登入與雲端同步</span>
-                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.7</span>
+                <span class="badge blue" id="moreMenuVerBadge" style="flex-shrink:0;cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.7.0</span>
                 <span class="badge amber" id="moreStreakBadge" style="display:none;flex-shrink:0;">🔥 連續 1 天</span>
               </div>
               <div style="font-size:12px;color:var(--text-sec);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -642,11 +668,17 @@
           </div>
         </div>
 
-        <!-- 2x2 Frequent Tools Quick-Access Grid -->
+        <!-- 2x2 Frequent Tools Quick-Access Grid (暖暖日系手帳雙色圖示) -->
         <div class="more-grid-2x2" id="moreProGrid2x2">
           <button type="button" class="more-tile" onclick="openMorePanel('goals')">
             <div class="more-tile-top">
-              <span class="more-tile-ico">🐷</span>
+              <span class="more-tile-ico techo-ico berry" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" fill="currentColor" fill-opacity="0.15"/>
+                  <path d="M9.5 6.5c.7-1.6 1.6-2.5 2.5-2.5s1.8.9 2.5 2.5"/>
+                  <path d="M12 10v6M9.5 12.5h5"/>
+                </svg>
+              </span>
               <span class="more-chev">›</span>
             </div>
             <div class="more-tile-title">存錢罐目標</div>
@@ -654,7 +686,12 @@
           </button>
           <button type="button" class="more-tile" onclick="openMorePanel('loans')">
             <div class="more-tile-top">
-              <span class="more-tile-ico">🏦</span>
+              <span class="more-tile-ico techo-ico sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 10l8-5.5L20 10" fill="currentColor" fill-opacity="0.16"/>
+                  <path d="M6 10v7.5M10 10v7.5M14 10v7.5M18 10v7.5M4 19.5h16"/>
+                </svg>
+              </span>
               <span class="more-chev">›</span>
             </div>
             <div class="more-tile-title">貸款與分期</div>
@@ -662,7 +699,13 @@
           </button>
           <button type="button" class="more-tile" onclick="openMorePanel('debts')">
             <div class="more-tile-top">
-              <span class="more-tile-ico">🤝</span>
+              <span class="more-tile-ico techo-ico matcha" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="3" fill="currentColor" fill-opacity="0.16"/>
+                  <circle cx="16.5" cy="10" r="2.5" fill="currentColor" fill-opacity="0.16"/>
+                  <path d="M4 18.5c.6-2.7 2.6-4.2 5-4.2s4.4 1.5 5 4.2M15.5 14.8c2 .3 3.7 1.5 4.2 3.7"/>
+                </svg>
+              </span>
               <span class="more-chev">›</span>
             </div>
             <div class="more-tile-title">借還款追蹤</div>
@@ -670,11 +713,16 @@
           </button>
           <button type="button" class="more-tile" onclick="openMorePanel('invoice')">
             <div class="more-tile-top">
-              <span class="more-tile-ico">🧾</span>
+              <span class="more-tile-ico techo-ico peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+                  <rect x="7.5" y="7.5" width="9" height="9" rx="2" fill="currentColor" fill-opacity="0.16"/>
+                </svg>
+              </span>
               <span class="more-chev">›</span>
             </div>
             <div class="more-tile-title">掃描電子發票</div>
-            <div class="more-tile-sub" style="color:var(--accent);">📷 相機即時掃描</div>
+            <div class="more-tile-sub" style="color:var(--accent);">相機即時掃描</div>
           </button>
         </div>
 
@@ -835,7 +883,7 @@
                 <span class="more-row-title">App 版本與一鍵更新</span>
               </span>
               <span class="more-row-right">
-                <span class="more-row-val" id="moreRowOtaStatus">v2.6.7 最新</span>
+                <span class="more-row-val" id="moreRowOtaStatus">v2.7.0 最新</span>
                 <span class="more-chev">›</span>
               </span>
             </button>
@@ -1235,10 +1283,10 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📲 App 版本與一鍵無損更新</h2>
-              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.6.7</span>
+              <span class="badge blue" id="appVersionBadge" style="cursor:pointer;user-select:none;" onclick="onVersionBadgeTap(event)">v2.7.0</span>
             </div>
             <div class="sync-status-card" id="otaStatusBox" style="margin-bottom:10px;">
-              目前版本：<strong>v2.6.7</strong> · 遠端狀態：尚未檢查<br>
+              目前版本：<strong>v2.7.0</strong> · 遠端狀態：尚未檢查<br>
               <span style="color:var(--text-sec)">一鍵更新只會刷新網頁程式碼與介面，<strong>絕不刪除你的記帳明細、帳戶、ETF 或 Firebase 連線設定</strong>，以後不用再刪桌面圖示重裝！</span>
             </div>
             <div class="btn-row">
@@ -1933,11 +1981,11 @@
   <!-- ==================== 5-SLOT BOTTOM TAB BAR ==================== -->
   <nav class="tabbar" aria-label="主導覽列">
     <button class="tab-btn active" data-tab="ledger" onclick="switchTab('ledger')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="tab-svg-fill" x="5" y="3.5" width="14" height="17" rx="3.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5M3.5 8.5h1.5M3.5 12.5h1.5M3.5 16.5h1.5"/></svg>
       <span>明細</span>
     </button>
     <button class="tab-btn" data-tab="accounts" onclick="switchTab('accounts')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="tab-svg-fill" x="3" y="6" width="18" height="13" rx="4"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor"/></svg>
       <span>錢包</span>
     </button>
     <div class="fab-wrap">
@@ -1945,11 +1993,11 @@
       <span class="fab-caption">記一筆</span>
     </div>
     <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="tab-svg-fill" d="M20.5 14.5A8.8 8.8 0 1 1 9.5 3.5"/><path class="tab-svg-fill" d="M21 11.5A8.5 8.5 0 0 0 12.5 3v8.5z"/></svg>
       <span>報表</span>
     </button>
     <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="tab-svg-fill" x="4" y="4" width="6.5" height="6.5" rx="2.2"/><rect class="tab-svg-fill" x="13.5" y="4" width="6.5" height="6.5" rx="2.2"/><rect class="tab-svg-fill" x="4" y="13.5" width="6.5" height="6.5" rx="2.2"/><circle class="tab-svg-fill" cx="16.75" cy="16.75" r="3.25"/></svg>
       <span>更多</span>
     </button>
   </nav>
@@ -2797,6 +2845,6 @@
   <script src="./js/app-quickadd.js?v=2.6.4"></script>
   <script src="./js/app-tools.js?v=2.6.6"></script>
   <script src="./js/dev-analytics.js?v=2.6.7"></script>
-  <script src="./js/app-features.js?v=2.6.7"></script>
+  <script src="./js/app-features.js?v=2.7.0"></script>
 </body>
 </html>
