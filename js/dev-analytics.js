@@ -1,4 +1,4 @@
-// ==================== 橘豚記帳 JuTun v2.6.3 · 隱藏開發者活躍統計儀表板 ====================
+// ==================== 橘豚記帳 JuTun v2.6.4 · 隱藏開發者活躍統計儀表板 ====================
 (function (global) {
   const STORE_DEV_ID = 'jutun_v261_device_id';
   const STORE_FIRST_SEEN = 'jutun_v261_first_seen';
@@ -117,7 +117,7 @@
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     const uiMode = (typeof settings !== 'undefined' && settings.uiMode === 'simple') ? 'simple' : 'pro';
     const signedIn = (typeof isAccountAuthActive === 'function') ? !!isAccountAuthActive() : false;
-    const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION).slice(0, 16) : 'v2.6.3';
+    const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION).slice(0, 16) : 'v2.6.4';
 
     return {
       firstSeen: getFirstSeenDate(),

@@ -395,17 +395,33 @@
       } catch {}
     }
 
-    // ==================== v18 SAVING GOALS (PIGGY BANK) ====================
+    // ==================== v2.6.4 SAVING GOALS + DAILY CALENDAR TRACKER ====================
+    let goalCalYear = new Date().getFullYear();
+    let goalCalMonth = new Date().getMonth(); // 0..11
+    let goalCalSelectedDate = todayStr();
+    let goalCalFilterId = '__ALL__';
+
+    function fmtGoalCalCompact(n) {
+      const v = Math.round(Number(n || 0));
+      if (v === 0) return '';
+      const abs = Math.abs(v);
+      const sign = v < 0 ? '-' : '';
+      if (abs >= 10000) return `${sign}${(abs / 10000).toFixed(abs % 10000 === 0 ? 0 : 1)}萬`;
+      return `${sign}$${abs.toLocaleString('zh-TW')}`;
+    }
+
     function addSavingGoal() {
       const emoji = (document.getElementById('goalEmojiInput').value || '').trim() || '🐷';
       const name = (document.getElementById('goalNameInput').value || '').trim();
       const target = parseFloat(document.getElementById('goalTargetInput').value);
-      const saved = parseFloat(document.getElementById('goalSavedInput').value) || 0;
+      const saved = Math.max(0, Math.round(parseFloat(document.getElementById('goalSavedInput').value) || 0));
       const deadline = document.getElementById('goalDeadlineInput').value || '';
       if (!name || !(target > 0)) { showToast('請輸入目標名稱與大於 0 的目標金額'); return; }
+      const initLogs = saved > 0 ? [{ id: 'gl_' + Date.now(), date: todayStr(), amount: saved, note: '初始金額' }] : [];
+      const newId = 'goal_' + Date.now();
       savingGoals.unshift({
-        id: 'goal_' + Date.now(),
-        emoji, name, target: Math.round(target), saved: Math.max(0, Math.round(saved)), deadline, createdAt: Date.now()
+        id: newId,
+        emoji, name, target: Math.round(target), saved, deadline, logs: initLogs, createdAt: Date.now()
       });
       document.getElementById('goalNameInput').value = '';
       document.getElementById('goalTargetInput').value = '';
@@ -416,25 +432,279 @@
       showToast(`🐷 已建立存錢目標「${name}」！`);
     }
 
-    function depositToSavingGoal(id) {
+    function depositToSavingGoal(id, dateOverride = '') {
       const g = savingGoals.find(x => x.id === id);
       if (!g) return;
-      const raw = prompt(`要存入多少金額到「${g.emoji} ${g.name}」？（輸入負數可取出）`, '1000');
+      const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(dateOverride) ? dateOverride : todayStr();
+      const dateLabel = targetDate === todayStr() ? '今天' : targetDate;
+      const raw = prompt(`在【${dateLabel}】要存入多少金額到「${g.emoji} ${g.name}」？（輸入負數可取出）`, '350');
       if (raw === null) return;
       const amt = Math.round(parseFloat(raw) || 0);
       if (amt === 0) return;
+      if (!Array.isArray(g.logs)) g.logs = [];
+      g.logs.push({ id: 'gl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), date: targetDate, amount: amt });
       g.saved = Math.max(0, Number(g.saved || 0) + amt);
+      goalCalSelectedDate = targetDate;
+      const dObj = parseLocalDate(targetDate);
+      if (dObj) { goalCalYear = dObj.getFullYear(); goalCalMonth = dObj.getMonth(); }
       saveAllData(true);
       renderAll();
-      showToast(amt > 0 ? `🎉 已存入 ${fmtMoneyRaw(amt)} 到「${g.name}」！` : `已從「${g.name}」調整 ${fmtMoneyRaw(amt)}`);
+      showToast(amt > 0 ? `🎉 ${dateLabel} 已存入 ${fmtMoneyRaw(amt)} 到「${g.name}」！` : `已從「${g.name}」調整 ${fmtMoneyRaw(amt)}`);
+    }
+
+    function editGoalDepositLog(goalId, logId) {
+      const g = savingGoals.find(x => x.id === goalId);
+      if (!g || !Array.isArray(g.logs)) return;
+      const log = g.logs.find(l => l.id === logId);
+      if (!log) return;
+      const raw = prompt(`修改 ${log.date}「${g.emoji} ${g.name}」的存錢金額：`, String(log.amount));
+      if (raw === null) return;
+      const newAmt = Math.round(parseFloat(raw) || 0);
+      if (newAmt === 0) {
+        deleteGoalDepositLog(goalId, logId);
+        return;
+      }
+      const diff = newAmt - Number(log.amount || 0);
+      log.amount = newAmt;
+      g.saved = Math.max(0, Number(g.saved || 0) + diff);
+      saveAllData(true);
+      renderAll();
+      showToast(`✏️ 已更新 ${log.date} 存錢金額為 ${fmtMoneyRaw(newAmt)}`);
+    }
+
+    function deleteGoalDepositLog(goalId, logId) {
+      const g = savingGoals.find(x => x.id === goalId);
+      if (!g || !Array.isArray(g.logs)) return;
+      const idx = g.logs.findIndex(l => l.id === logId);
+      if (idx < 0) return;
+      if (!confirm('確定刪除這筆存錢紀錄？')) return;
+      const removed = g.logs.splice(idx, 1)[0];
+      g.saved = Math.max(0, Number(g.saved || 0) - Number(removed.amount || 0));
+      saveAllData(true);
+      renderAll();
+      showToast('已刪除該筆存錢紀錄');
     }
 
     function deleteSavingGoal(id) {
       if (!confirm('確定刪除此存錢目標？')) return;
       savingGoals = savingGoals.filter(g => g.id !== id);
+      if (goalCalFilterId === id) goalCalFilterId = '__ALL__';
       saveAllData(true);
       renderAll();
       showToast('已刪除存錢目標');
+    }
+
+    function shiftGoalCalMonth(delta) {
+      goalCalMonth += delta;
+      if (goalCalMonth < 0) { goalCalMonth = 11; goalCalYear--; }
+      else if (goalCalMonth > 11) { goalCalMonth = 0; goalCalYear++; }
+      renderGoalCalendar();
+    }
+
+    function setGoalCalFilter(val) {
+      goalCalFilterId = val || '__ALL__';
+      renderGoalCalendar();
+    }
+
+    function selectGoalCalDate(dateStr) {
+      goalCalSelectedDate = dateStr;
+      renderGoalCalendar();
+    }
+
+    function focusGoalCalendar(goalId) {
+      goalCalFilterId = goalId;
+      renderGoalCalendar();
+      document.getElementById('goalCalendarCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function quickDepositGoalCalDate() {
+      if (!savingGoals.length) {
+        showToast('請先在下方建立一個存錢目標，就可以天天打卡存錢囉！');
+        document.getElementById('goalNameInput')?.focus();
+        return;
+      }
+      let targetGoal = (goalCalFilterId !== '__ALL__') ? savingGoals.find(g => g.id === goalCalFilterId) : null;
+      if (!targetGoal) {
+        if (savingGoals.length === 1) {
+          targetGoal = savingGoals[0];
+        } else {
+          const choices = savingGoals.map((g, i) => `${i + 1}. ${g.emoji || '🐷'} ${g.name}`).join('
+');
+          const pick = prompt(`請輸入要存入的目標編號（1~${savingGoals.length}）：
+${choices}`, '1');
+          if (pick === null) return;
+          const idx = Math.max(0, Math.min(savingGoals.length - 1, (parseInt(pick, 10) || 1) - 1));
+          targetGoal = savingGoals[idx];
+        }
+      }
+      if (targetGoal) depositToSavingGoal(targetGoal.id, goalCalSelectedDate);
+    }
+
+    function renderGoalCalendar() {
+      const gridEl = document.getElementById('goalCalGrid');
+      if (!gridEl) return;
+      const selEl = document.getElementById('goalCalFilterSelect');
+      if (selEl) {
+        if (goalCalFilterId !== '__ALL__' && !savingGoals.some(g => g.id === goalCalFilterId)) {
+          goalCalFilterId = '__ALL__';
+        }
+        selEl.innerHTML = `<option value="__ALL__">全部目標合計</option>` +
+          savingGoals.map(g => `<option value="${escapeHtml(g.id)}" ${goalCalFilterId === g.id ? 'selected' : ''}>${escapeHtml(g.emoji || '🐷')} ${escapeHtml(g.name)}</option>`).join('');
+        selEl.value = goalCalFilterId;
+      }
+
+      const activeGoals = goalCalFilterId === '__ALL__'
+        ? savingGoals
+        : savingGoals.filter(g => g.id === goalCalFilterId);
+
+      // Gather logs by YYYY-MM-DD
+      const dayTotals = {};
+      const dayLogs = {};
+      activeGoals.forEach(g => {
+        const logs = Array.isArray(g.logs) ? g.logs : [];
+        logs.forEach(l => {
+          if (!l || !l.date) return;
+          const amt = Number(l.amount || 0);
+          dayTotals[l.date] = (dayTotals[l.date] || 0) + amt;
+          if (!dayLogs[l.date]) dayLogs[l.date] = [];
+          dayLogs[l.date].push({ goal: g, log: l });
+        });
+      });
+
+      const ymPrefix = `${goalCalYear}-${String(goalCalMonth + 1).padStart(2, '0')}`;
+      const lblEl = document.getElementById('goalCalMonthLabel');
+      if (lblEl) lblEl.textContent = `${goalCalYear} / ${String(goalCalMonth + 1).padStart(2, '0')}`;
+
+      let monthSum = 0;
+      let monthActiveDays = 0;
+      Object.entries(dayTotals).forEach(([ds, amt]) => {
+        if (ds.startsWith(ymPrefix + '-')) {
+          monthSum += amt;
+          if (amt > 0) monthActiveDays++;
+        }
+      });
+      const sumEl = document.getElementById('goalCalMonthTotal');
+      if (sumEl) sumEl.textContent = fmtMoney(monthSum);
+      const daysEl = document.getElementById('goalCalMonthDays');
+      if (daysEl) daysEl.textContent = `已打卡 ${monthActiveDays} 天`;
+
+      // Build 7-column calendar cells (including subtle prev/next month padding)
+      const firstDay = new Date(goalCalYear, goalCalMonth, 1);
+      const startDow = firstDay.getDay(); // 0=Sun
+      const daysInMonth = new Date(goalCalYear, goalCalMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(goalCalYear, goalCalMonth, 0).getDate();
+      const today = todayStr();
+
+      const cells = [];
+      for (let i = startDow - 1; i >= 0; i--) {
+        cells.push(`<div class="goal-cal-cell muted"><span class="gc-day">${String(prevMonthDays - i).padStart(2, '0')}</span></div>`);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${ymPrefix}-${String(d).padStart(2, '0')}`;
+        const amt = dayTotals[ds] || 0;
+        const isSel = ds === goalCalSelectedDate;
+        const isToday = ds === today;
+        const hasVal = amt !== 0;
+        const cls = ['goal-cal-cell', isSel ? 'selected' : '', isToday ? 'today' : '', hasVal ? 'has-save' : ''].filter(Boolean).join(' ');
+        cells.push(`
+          <button type="button" class="${cls}" onclick="selectGoalCalDate('${ds}')">
+            <div class="gc-top">
+              <span class="gc-day">${String(d).padStart(2, '0')}</span>
+              ${amt > 0 ? '<span class="gc-check">✓</span>' : ''}
+            </div>
+            <div class="gc-amt">${hasVal ? fmtGoalCalCompact(amt) : ''}</div>
+          </button>`);
+      }
+      const trailing = (7 - (cells.length % 7)) % 7;
+      for (let i = 1; i <= trailing; i++) {
+        cells.push(`<div class="goal-cal-cell muted"><span class="gc-day">${String(i).padStart(2, '0')}</span></div>`);
+      }
+      gridEl.innerHTML = cells.join('');
+
+      // Selected day detail bar (matching screenshot bottom bar)
+      const dayBar = document.getElementById('goalCalDayBar');
+      if (dayBar) {
+        const selEntries = dayLogs[goalCalSelectedDate] || [];
+        const selTotal = dayTotals[goalCalSelectedDate] || 0;
+        const mdLabel = goalCalSelectedDate.slice(5).replace('-', ' / ');
+        const isSelToday = goalCalSelectedDate === today;
+        const logRowsHtml = selEntries.length
+          ? selEntries.map(item => `
+              <div class="goal-cal-log-row">
+                <span style="font-size:12px;color:var(--text);">${escapeHtml(item.goal.emoji || '🐷')} ${escapeHtml(item.goal.name)}${item.log.note ? ` · <span style="color:var(--text-sec)">${escapeHtml(item.log.note)}</span>` : ''}</span>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <strong style="font-size:12.5px;color:${item.log.amount >= 0 ? 'var(--income)' : 'var(--expense)'};">${fmtMoney(item.log.amount)}</strong>
+                  <button type="button" class="mini-btn edit" style="padding:2px 6px;font-size:10.5px;" onclick="editGoalDepositLog('${escapeHtml(item.goal.id)}','${escapeHtml(item.log.id)}')">✏️</button>
+                  <button type="button" class="mini-btn del" style="padding:2px 6px;font-size:10.5px;" onclick="deleteGoalDepositLog('${escapeHtml(item.goal.id)}','${escapeHtml(item.log.id)}')">刪</button>
+                </div>
+              </div>`).join('')
+          : `<div style="font-size:11.5px;color:var(--text-sec);padding:4px 0 2px;">這天還沒有存錢紀錄，點右側「＋ 存入」立即打卡！</div>`;
+
+        dayBar.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div>
+              <span style="font-size:14px;font-weight:900;color:var(--text);">${mdLabel}</span>
+              <span style="font-size:11px;color:var(--text-sec);margin-left:5px;">${isSelToday ? '(今日存錢)' : '(補登 / 查看)'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${selTotal !== 0 ? `<strong style="font-size:13.5px;color:var(--income);">${fmtMoney(selTotal)}</strong>` : ''}
+              <button type="button" class="mini-btn ok" style="padding:5px 10px;font-size:12px;" onclick="quickDepositGoalCalDate()">＋ 存入這一天</button>
+            </div>
+          </div>
+          ${logRowsHtml}`;
+      }
+
+      // Single-goal daily pace card (matching screenshot 1 right screen)
+      const paceBox = document.getElementById('goalCalPaceBox');
+      if (paceBox) {
+        if (goalCalFilterId !== '__ALL__' && activeGoals.length === 1) {
+          const g = activeGoals[0];
+          const pct = Math.min(100, Math.round((Number(g.saved || 0) / Math.max(1, Number(g.target || 1))) * 100));
+          const remain = Math.max(0, Number(g.target || 0) - Number(g.saved || 0));
+          let daysLeftTxt = '未設期限';
+          let dailyNeedTxt = '自由節奏';
+          let cheerTxt = remain === 0 ? '🎉 太棒了！這個存錢目標已經 100% 達成！' : '每天順手存一點零錢，積少成多很有感！';
+          if (g.deadline) {
+            const dl = parseLocalDate(g.deadline);
+            const now0 = parseLocalDate(today);
+            if (dl && now0) {
+              const dLeft = Math.ceil((dl - now0) / 86400000);
+              if (remain === 0) {
+                daysLeftTxt = dLeft >= 0 ? `提前 ${dLeft} 天達標` : '已達標';
+                dailyNeedTxt = '$0';
+              } else if (dLeft > 0) {
+                const perDay = Math.ceil(remain / dLeft);
+                daysLeftTxt = `${dLeft} 天`;
+                dailyNeedTxt = `${fmtMoney(perDay)} / 天`;
+                cheerTxt = perDay <= 200
+                  ? `🍊 節奏很輕鬆！每天只要存 ${fmtMoney(perDay)} 就能準時達標`
+                  : `🔥 距離 ${g.deadline} 還剩 ${dLeft} 天，建議每天存 ${fmtMoney(perDay)} 加速衝刺`;
+              } else {
+                daysLeftTxt = '已到期';
+                dailyNeedTxt = fmtMoney(remain);
+                cheerTxt = '📌 目標日期已到，可繼續補齊剩餘金額或調整新計畫';
+              }
+            }
+          }
+          paceBox.style.display = 'block';
+          paceBox.innerHTML = `
+            <div class="goal-pace-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <strong style="font-size:12.5px;">${escapeHtml(g.emoji || '🐷')} ${escapeHtml(g.name)} 達成率分析</strong>
+                <span class="badge ${pct >= 100 ? 'green' : 'blue'}">${pct}%</span>
+              </div>
+              <div class="mb-budget-track"><div class="mb-budget-fill" style="width:${pct}%;background:${pct >= 100 ? '#10B981' : '#3B82F6'}"></div></div>
+              <div class="goal-pace-grid">
+                <div><span>剩餘金額</span><strong>${fmtMoney(remain)}</strong></div>
+                <div><span>剩餘天數</span><strong>${daysLeftTxt}</strong></div>
+                <div><span>每日所需</span><strong style="color:var(--accent);">${dailyNeedTxt}</strong></div>
+              </div>
+              <div style="font-size:11px;color:var(--text-sec);margin-top:6px;">${cheerTxt}</div>
+            </div>`;
+        } else {
+          paceBox.style.display = 'none';
+        }
+      }
     }
 
     function renderSavingGoals() {
@@ -450,6 +720,8 @@
       const elRem = document.getElementById('goalsTotalRemainVal'); if (elRem) elRem.textContent = fmtMoney(totalRemain);
       const elPct = document.getElementById('goalsSummaryPctBadge'); if (elPct) elPct.textContent = `${totalPct}%`;
 
+      renderGoalCalendar();
+
       if (!savingGoals.length) {
         listEl.innerHTML = '<div class="empty-state">尚未建立存錢目標，幫自己設一個旅遊基金或願望清單吧！</div>';
         return;
@@ -462,8 +734,9 @@
         if (remain > 0 && g.deadline) {
           const dl = parseLocalDate(g.deadline);
           if (dl && dl > now) {
-            const monthsLeft = Math.max(1, Math.ceil((dl - now) / (86400000 * 30)));
-            paceHint = `距 ${g.deadline} 建議月存 ${fmtMoney(Math.ceil(remain / monthsLeft))}`;
+            const daysLeft = Math.max(1, Math.ceil((dl - now) / 86400000));
+            const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30));
+            paceHint = `剩 ${daysLeft} 天 · 每日需存 ${fmtMoney(Math.ceil(remain / daysLeft))}（月存 ${fmtMoney(Math.ceil(remain / monthsLeft))}）`;
           }
         }
         return `
@@ -481,6 +754,7 @@
               <span>目標 ${fmtMoney(g.target)}</span>
             </div>
             <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" class="mini-btn edit" onclick="focusGoalCalendar('${g.id}')">📅 日曆</button>
               <button type="button" class="mini-btn ok" onclick="depositToSavingGoal('${g.id}')">＋ 存入</button>
               <button type="button" class="mini-btn del" onclick="deleteSavingGoal('${g.id}')">刪</button>
             </div>
@@ -2202,7 +2476,7 @@
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.6.3';
+    const APP_VERSION = 'v2.6.4';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 

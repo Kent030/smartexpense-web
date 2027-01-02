@@ -723,7 +723,7 @@
     }
 
     const cnyOn = (window.MilkFrogUI && MilkFrogUI.isCnyActive) ? MilkFrogUI.isCnyActive() : false;
-    const avSrc = cnyOn ? './assets/capybara-cny-avatar.png?v=2.6.3' : './assets/capybara-avatar.png?v=2.6.3';
+    const avSrc = cnyOn ? './assets/capybara-cny-avatar.png?v=2.6.4' : './assets/capybara-avatar.png?v=2.6.4';
 
     const maxM = Math.max(1000, ...d.monthly.flatMap(m => [m.inc, m.exp]));
     const barsSvg = d.monthly.map((m, i) => {
@@ -964,11 +964,19 @@
 
     const finalizeDownload = () => {
       const url = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `JuTun_Wrapped_${d.year}.png`;
-      a.click();
-      showToast(`🖼️ 已輸出 ${d.year} 年度回顧圖卡（PNG）！`);
+      _lastWrappedPosterUrl = url;
+      _lastWrappedPosterName = `JuTun_Wrapped_${d.year}.png`;
+      const imgEl = document.getElementById('wrappedPosterPreviewImg');
+      const titleEl = document.getElementById('wrappedPosterModalTitle');
+      const modal = document.getElementById('wrappedPosterModal');
+      if (imgEl && modal) {
+        imgEl.src = url;
+        if (titleEl) titleEl.textContent = `🖼️ ${d.year} 年度回顧圖卡（PNG 圖片）`;
+        modal.classList.add('open');
+        showToast(`🖼️ ${d.year} 回顧圖卡已產生！點下方「儲存到相簿」或長按圖片即可保存`);
+        return;
+      }
+      saveAnnualWrappedPosterFile();
     };
 
     const img = new Image();
@@ -988,7 +996,62 @@
       finalizeDownload();
     };
     img.onerror = finalizeDownload;
-    img.src = cny ? './assets/capybara-cny-avatar.png?v=2.6.3' : './assets/capybara-avatar.png?v=2.6.3';
+    img.src = cny ? './assets/capybara-cny-avatar.png?v=2.6.4' : './assets/capybara-avatar.png?v=2.6.4';
+  }
+
+  let _lastWrappedPosterUrl = '';
+  let _lastWrappedPosterName = 'JuTun_Wrapped.png';
+
+  function closeWrappedPosterModal() {
+    document.getElementById('wrappedPosterModal')?.classList.remove('open');
+  }
+
+  function dataUrlToPngBlob_(dataUrl) {
+    const parts = dataUrl.split(',');
+    const bin = atob(parts[1] || '');
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: 'image/png' });
+  }
+
+  async function shareAnnualWrappedPoster() {
+    if (!_lastWrappedPosterUrl) { showToast('請先產生年度回顧圖卡'); return; }
+    try {
+      const blob = dataUrlToPngBlob_(_lastWrappedPosterUrl);
+      const file = new File([blob], _lastWrappedPosterName, { type: 'image/png' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({
+          files: [file],
+          title: '橘豚記帳 · 年度財務回顧圖卡'
+        });
+        showToast('✅ 已開啟系統分享面板（可選「儲存影像」存到相簿）！');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    saveAnnualWrappedPosterFile();
+  }
+
+  function saveAnnualWrappedPosterFile() {
+    if (!_lastWrappedPosterUrl) { showToast('請先產生年度回顧圖卡'); return; }
+    try {
+      const blob = dataUrlToPngBlob_(_lastWrappedPosterUrl);
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = _lastWrappedPosterName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+      const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      showToast(isIOS
+        ? '📁 已送出 PNG 下載（若要直接存進相簿，請點左側「📤 儲存到相簿」或長按圖片）'
+        : `🖼️ 已下載 ${_lastWrappedPosterName}！`);
+    } catch {
+      showToast('請長按上方圖片並選擇「加入照片」即可保存！');
+    }
   }
 
   function openNetWorthTrendShortcut() {
@@ -1026,6 +1089,9 @@
   global.setAnnualMerchantTab = setAnnualMerchantTab;
   global.copyAnnualWrappedText = copyAnnualWrappedText;
   global.downloadAnnualWrappedPoster = downloadAnnualWrappedPoster;
+  global.closeWrappedPosterModal = closeWrappedPosterModal;
+  global.shareAnnualWrappedPoster = shareAnnualWrappedPoster;
+  global.saveAnnualWrappedPosterFile = saveAnnualWrappedPosterFile;
   global.openNetWorthTrendShortcut = openNetWorthTrendShortcut;
   global.openAnnualWrappedShortcut = openAnnualWrappedShortcut;
 })(window);

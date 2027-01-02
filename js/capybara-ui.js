@@ -159,7 +159,7 @@
       <div class="mf-char-wrap mf-mood-${mood}">
         <div class="mf-ground-shadow"></div>
         <div class="mf-char-body ${meta.anim}">
-          <img src="./assets/capybara.png?v=2.6.3" alt="橘豚" class="mf-char-img" draggable="false" />
+          <img src="./assets/capybara.png?v=2.6.4" alt="橘豚" class="mf-char-img" draggable="false" />
           ${buildMoodOverlaySvg(mood, cny)}
         </div>
         ${showBadge ? `<span class="mf-mood-pill">${meta.badge}</span>` : ''}
@@ -446,7 +446,7 @@
     const sw = document.getElementById('moreCnyModeSwitch');
     if (sw) sw.classList.toggle('on', isCny);
 
-    const avSrc = isCny ? './assets/capybara-cny-avatar.png?v=2.6.3' : './assets/capybara-avatar.png?v=2.6.3';
+    const avSrc = isCny ? './assets/capybara-cny-avatar.png?v=2.6.4' : './assets/capybara-avatar.png?v=2.6.4';
     ['topbarMascotImg', 'moreProfileMascot', 'moreSimpleFrogIcon', 'wizHeroAvatar'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.getAttribute('src') !== avSrc) el.setAttribute('src', avSrc);
