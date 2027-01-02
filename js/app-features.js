@@ -528,10 +528,8 @@
         if (savingGoals.length === 1) {
           targetGoal = savingGoals[0];
         } else {
-          const choices = savingGoals.map((g, i) => `${i + 1}. ${g.emoji || '🐷'} ${g.name}`).join('
-');
-          const pick = prompt(`請輸入要存入的目標編號（1~${savingGoals.length}）：
-${choices}`, '1');
+          const choices = savingGoals.map((g, i) => `${i + 1}. ${g.emoji || '🐷'} ${g.name}`).join('\n');
+          const pick = prompt(`請輸入要存入的目標編號（1~${savingGoals.length}）：\n${choices}`, '1');
           if (pick === null) return;
           const idx = Math.max(0, Math.min(savingGoals.length - 1, (parseInt(pick, 10) || 1) - 1));
           targetGoal = savingGoals[idx];
@@ -2476,7 +2474,7 @@ ${choices}`, '1');
     }
 
     // ==================== APP OTA ONE-CLICK UPDATE (ZERO DATA LOSS) ====================
-    const APP_VERSION = 'v2.6.4';
+    const APP_VERSION = 'v2.6.5';
     let remoteVersionInfo = null;
     let lastOtaCheckAt = 0;
 
